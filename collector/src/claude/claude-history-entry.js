@@ -1,12 +1,34 @@
 import { agentKeyOf } from "../office/domain/agent-key.js";
+import { PATH_LIMIT } from "../shared/text/field-limits.js";
 import { clip } from "../shared/text/clip.js";
 import { summarizeTool } from "../shared/claude/summarize-tool.js";
 import { ENTRY_TEXT } from "../shared/terminal/entry-text-ids.js";
+import { TOOL_RESULT } from "../shared/terminal/tool-results.js";
+import { SHELL_TOOLS } from "../shared/claude/tool-names.js";
+import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
+import { isShellCallOk, shellOutputOf } from "./work/shell-call.js";
 
 const TEXT_LIMIT = 4_000;
 const TOOL_NAME_LIMIT = 60;
+const TOOL_USE_ID_LIMIT = 100;
+const OUTPUT_LINE_LIMIT = 12;
+const OUTPUT_CHAR_LIMIT = 1_500;
 const BACKGROUND_NOTICE = "<task-notification>";
+
+const toolUseIdOf = (payload) => (typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null);
+
+function rootOf(payload) {
+  const root = payload.office?.repoRoot ?? payload.cwd;
+  return typeof root === "string" ? root.slice(0, PATH_LIMIT) : "";
+}
+
+// The end of a command's output is where it says how it went; it may quote a credential the command used, so it is masked.
+function outputTailOf(text) {
+  const lines = String(text ?? "").trimEnd().split("\n");
+  const tail = lines.slice(-OUTPUT_LINE_LIMIT).join("\n");
+  return redactSecrets(tail.length > OUTPUT_CHAR_LIMIT ? `…${tail.slice(-OUTPUT_CHAR_LIMIT)}` : tail);
+}
 
 // Claude Code also reports finished background tasks through UserPromptSubmit; those are not something the user typed.
 function promptEntry(prompt) {
@@ -14,14 +36,17 @@ function promptEntry(prompt) {
   return { kind: "prompt", text: clip(prompt, TEXT_LIMIT) };
 }
 
+function toolEntry(payload) {
+  const { toolName, summaryId, subject, detail } = summarizeTool(payload.tool_name, payload.tool_input, rootOf(payload));
+  return { kind: "tool", toolName, summaryId, subject, detail, toolUseId: toolUseIdOf(payload) };
+}
+
 function entryOf(payload) {
   switch (payload.hook_event_name) {
     case "UserPromptSubmit":
       return promptEntry(payload.prompt);
-    case "PreToolUse": {
-      const { toolName, summaryId, subject, detail } = summarizeTool(payload.tool_name, payload.tool_input);
-      return { kind: "tool", toolName, summaryId, subject, detail };
-    }
+    case "PreToolUse":
+      return toolEntry(payload);
     case "PostToolUseFailure": {
       const toolName = payload.tool_name == null ? null : clip(String(payload.tool_name), TOOL_NAME_LIMIT);
       return { kind: "error", textId: ENTRY_TEXT.TOOL_FAILED, subject: toolName, detail: clip(payload.error, TEXT_LIMIT) };
@@ -36,6 +61,21 @@ function entryOf(payload) {
   }
 }
 
+function finishedTool(payload) {
+  if (!SHELL_TOOLS.has(payload.tool_name)) return { result: TOOL_RESULT.OK };
+  const response = payload.tool_response;
+  return { result: isShellCallOk(response) ? TOOL_RESULT.OK : TOOL_RESULT.FAILED, output: outputTailOf(shellOutputOf(response)) };
+}
+
+// How a tool call ended, to be written into the entry made when it started.
+function outcomeOf(payload) {
+  const toolUseId = toolUseIdOf(payload);
+  if (!toolUseId) return null;
+  if (payload.hook_event_name === "PostToolUse") return { toolUseId, fields: finishedTool(payload) };
+  if (payload.hook_event_name === "PostToolUseFailure") return { toolUseId, fields: { result: TOOL_RESULT.FAILED, output: outputTailOf(payload.error) } };
+  return null;
+}
+
 const isEmpty = (entry) => (entry.kind === "tool" ? !entry.toolName : !entry.textId && !entry.text);
 
 function claudeAgentKey(payload) {
@@ -44,7 +84,9 @@ function claudeAgentKey(payload) {
 
 export function claudeHistoryEntry(payload, now = Date.now()) {
   if (!payload || typeof payload !== "object" || !payload.session_id) return null;
-  const entry = entryOf(payload);
-  if (!entry || isEmpty(entry)) return null;
-  return { agentKey: claudeAgentKey(payload), entry: { at: now, detail: "", ...entry } };
+  const made = entryOf(payload);
+  const entry = made && !isEmpty(made) ? { at: now, detail: "", ...made } : null;
+  const outcome = outcomeOf(payload);
+  if (!entry && !outcome) return null;
+  return { agentKey: claudeAgentKey(payload), entry, outcome };
 }

@@ -5,15 +5,24 @@ const AGENT_LIMIT = 300;
 export function createSessionHistory() {
   const byAgent = new Map();
 
-  function add(agentKey, entry) {
-    const entries = byAgent.get(agentKey) ?? [];
+  const entriesOf = (agentKey) => byAgent.get(agentKey) ?? [];
+
+  function keep(agentKey, entries) {
     byAgent.delete(agentKey);
-    byAgent.set(agentKey, [...entries, entry].slice(-ENTRY_LIMIT));
+    byAgent.set(agentKey, entries.slice(-ENTRY_LIMIT));
     if (byAgent.size > AGENT_LIMIT) byAgent.delete(byAgent.keys().next().value);
   }
 
-  return {
-    add,
-    of: (agentKey) => byAgent.get(agentKey) ?? [],
-  };
+  const add = (agentKey, entry) => keep(agentKey, [...entriesOf(agentKey), entry]);
+
+  // The tool's result goes into the entry made when it started; false when that entry is gone or was never made.
+  function settle(agentKey, toolUseId, outcome) {
+    const entries = entriesOf(agentKey);
+    const index = toolUseId ? entries.findLastIndex((entry) => entry.toolUseId === toolUseId) : -1;
+    if (index === -1) return false;
+    byAgent.set(agentKey, entries.with(index, { ...entries[index], ...outcome }));
+    return true;
+  }
+
+  return { add, settle, of: entriesOf };
 }

@@ -3,6 +3,8 @@ export const TOOL_SUMMARY = Object.freeze({
   WRITE_FILE: "write-file",
   EDIT_FILE: "edit-file",
   READ_FILE: "read-file",
+  SEARCH_CODE: "search-code",
+  FIND_FILES: "find-files",
   OPEN_PAGE: "open-page",
   SEARCH_WEB: "search-web",
   DELEGATE: "delegate",

@@ -27,7 +27,10 @@ const summarized = [
   ["a web search", "WebSearch", { query: "q" }, TOOL_SUMMARY.SEARCH_WEB, null],
   ["a delegation", "Agent", { subagent_type: "code-reviewer", prompt: "p" }, TOOL_SUMMARY.DELEGATE, "code-reviewer"],
   ["a delegation to nobody named", "Task", { prompt: "p" }, TOOL_SUMMARY.DELEGATE, null],
-  ["a tool with nothing to summarize", "Grep", { pattern: "x" }, null, null],
+  ["a code search", "Grep", { pattern: "TODO", path: "src" }, TOOL_SUMMARY.SEARCH_CODE, "TODO"],
+  ["a file search", "Glob", { pattern: "**/*.ts" }, TOOL_SUMMARY.FIND_FILES, "**/*.ts"],
+  ["a delegation described by the coordinator", "Agent", { description: "ORQ-1 test-engineer", subagent_type: "general-purpose", prompt: "p" }, TOOL_SUMMARY.DELEGATE, "ORQ-1 test-engineer"],
+  ["a tool with nothing to summarize", "ToolSearch", { query: "x" }, null, null],
 ];
 
 for (const [what, toolName, toolInput, summaryId, subject] of summarized) {
@@ -53,8 +56,43 @@ test("a tool in the history carries its name, summary and subject apart", () => 
 });
 
 test("a tool with nothing to summarize still carries its name", () => {
-  const entry = entryOf("PreToolUse", { tool_name: "Grep", tool_input: { pattern: "x" } });
-  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["Grep", null, null]);
+  const entry = entryOf("PreToolUse", { tool_name: "ToolSearch", tool_input: { query: "x" } });
+  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["ToolSearch", null, null]);
+});
+
+test("in the history, a file inside the project shows from the project down and one outside only by its name", () => {
+  const read = (file_path) => entryOf("PreToolUse", { tool_name: "Read", tool_input: { file_path } }).subject;
+  assert.equal(read("/repo/src/main.js"), "src/main.js");
+  assert.equal(read("/home/dev/.ssh/config"), "config");
+});
+
+test("a tool in the history keeps the id that its result is matched by", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "Read", tool_use_id: "toolu_1", tool_input: { file_path: "/repo/a.js" } });
+  assert.equal(entry.toolUseId, "toolu_1");
+});
+
+const outcomeOf = (hook, extra = {}) => claudeHistoryEntry({ ...SESSION, hook_event_name: hook, tool_use_id: "toolu_1", ...extra }, 1)?.outcome;
+
+test("a finished command carries how it ended and the end of its output, masked", () => {
+  const output = Array.from({ length: 30 }, (_, index) => `line ${index}`).concat("API_TOKEN=abc123").join("\n");
+  const outcome = outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: output, exitCode: 0 } });
+  assert.equal(outcome.toolUseId, "toolu_1");
+  assert.equal(outcome.fields.result, "ok");
+  assert.equal(outcome.fields.output.split("\n").length, 12);
+  assert.ok(outcome.fields.output.endsWith("API_TOKEN=[redacted]"));
+});
+
+test("a command that exits with an error is a failed result", () => {
+  assert.equal(outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: "", exitCode: 2 } }).fields.result, "failed");
+});
+
+test("another finished tool is ok with no output, and a failed one carries its error", () => {
+  assert.deepEqual(outcomeOf("PostToolUse", { tool_name: "Read", tool_response: {} }).fields, { result: "ok" });
+  assert.deepEqual(outcomeOf("PostToolUseFailure", { tool_name: "Read", error: "no such file" }).fields, { result: "failed", output: "no such file" });
+});
+
+test("a finished tool makes no entry of its own", () => {
+  assert.equal(claudeHistoryEntry({ ...SESSION, hook_event_name: "PostToolUse", tool_use_id: "t", tool_name: "Read" }, 1).entry, null);
 });
 
 test("a failed tool in the history names the failure and the tool", () => {

@@ -7,9 +7,15 @@ import { withTestResult } from "../../work/application/with-test-result.js";
 const NO_TEST_OUTPUT_PARSER = () => null;
 
 export function createRecordActivity({ store, history, parseTestOutput = NO_TEST_OUTPUT_PARSER, now = Date.now }) {
+  // A failed tool shows in the entry of its call; only a failure whose call is gone from the history gets its own entry.
+  function addToHistory({ agentKey, entry, outcome }) {
+    const isSettled = outcome ? history.settle(agentKey, outcome.toolUseId, outcome.fields) : false;
+    if (entry && !(isSettled && entry.kind === "error")) history.add(agentKey, entry);
+  }
+
   function record(event, historyItem) {
     store.apply(withTestOutcome(withTestResult(event, parseTestOutput)));
-    if (historyItem) history.add(historyItem.agentKey, historyItem.entry);
+    if (historyItem) addToHistory(historyItem);
   }
 
   function note(actor, described, noted) {
