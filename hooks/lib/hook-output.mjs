@@ -8,6 +8,8 @@ const MESSAGES_TOTAL_LIMIT = 20_000;
 const MESSAGE_SEPARATOR = "\n\n";
 const DEFAULT_DENY_MESSAGE = "Recusado pelo usuário no escritório.";
 const MESSAGE_HEADER = "Mensagem do usuário, enviada pelo escritório enquanto você trabalhava:";
+// Claude Code keeps up to 10,000 characters of a SessionStart hook's context; the collector already sends less.
+const SESSION_CONTEXT_LIMIT = 10_000;
 
 const PLAN_TOOL = "ExitPlanMode";
 // The two ways the terminal offers to leave plan mode once the plan is approved; nothing else, bypassPermissions least of all.
@@ -81,4 +83,11 @@ export function stopOutput(answer) {
   if (!Array.isArray(messages) || !messages.every((message) => typeof message === "string")) return null;
   const text = messagesText(messages.filter((message) => message.trim() !== ""));
   return text ? { decision: "block", reason: `${MESSAGE_HEADER}${MESSAGE_SEPARATOR}${text}` } : null;
+}
+
+// The project's memory reaches the session as context, and only that: a session with no notes gets no output at all.
+export function sessionStartOutput(answer) {
+  const context = answer?.context;
+  if (typeof context !== "string" || context.trim() === "") return null;
+  return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context.slice(0, SESSION_CONTEXT_LIMIT) } };
 }

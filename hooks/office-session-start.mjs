@@ -2,10 +2,14 @@ import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { parseArgs } from "node:util";
 import { activityAuthorizationOf } from "./lib/activity-authorization.mjs";
 import { canLookUpGitSafely } from "./lib/git-lookup.mjs";
+import { sessionStartOutput } from "./lib/hook-output.mjs";
+import { readSecretFile } from "./lib/office-secret.mjs";
 import { officeUrlFromArguments } from "./lib/office-url.mjs";
 import { readStdin } from "./lib/read-stdin.mjs";
+import { postSigned } from "./lib/signed-request.mjs";
 
 const OFFICE_URL = officeUrlFromArguments(process.argv.slice(2));
 const REPORT_TIMEOUT_MS = 1_500;
@@ -13,6 +17,8 @@ const GIT_TIMEOUT_MS = 1_500;
 const TEAM_LIMIT = 40;
 const AGENT_FILE = /\.md$/i;
 const CAN_LOOK_UP_GIT = canLookUpGitSafely({ platform: process.platform, libuvVersion: process.versions.uv });
+const MEMORY_PATH = "/hooks/claude/memory";
+const MEMORY_TIMEOUT_MS = 2_500;
 
 // Without the secret the collector would take this report for an old hook; there is nothing useful to send.
 const AUTHORIZATION = OFFICE_URL === null ? null : activityAuthorizationOf(homedir());
@@ -43,6 +49,24 @@ function definedTeam(projectRoot) {
   }
 }
 
+// The secret path comes from the arguments the installer wrote; an install from before the memory has none, and then the
+// session starts as it always did, without one.
+function officeKey() {
+  const { values } = parseArgs({ options: { "secret-file": { type: "string" } }, strict: false });
+  return typeof values["secret-file"] === "string" ? readSecretFile(values["secret-file"]) : null;
+}
+
+// Only a signed answer reaches the model: the memory is context, and a stray program on the office's port must not write it.
+async function projectMemory(payload, key) {
+  if (!key) return null;
+  try {
+    const { session_id, hook_event_name, cwd, office } = payload;
+    return sessionStartOutput(await postSigned({ officeUrl: OFFICE_URL, path: MEMORY_PATH, payload: { session_id, hook_event_name, cwd, office: { repoRoot: office.repoRoot } }, key, timeoutMs: MEMORY_TIMEOUT_MS }));
+  } catch {
+    return null;
+  }
+}
+
 async function reportToOffice(payload) {
   try {
     await fetch(`${OFFICE_URL}/events/claude`, {
@@ -53,12 +77,15 @@ async function reportToOffice(payload) {
   }
 }
 
-// Nothing is printed: on SessionStart, anything a hook writes to stdout is added to the model's context.
+// On SessionStart, anything a hook writes to stdout is added to the model's context, so only the project's memory is
+// printed, built from the signed answer and nothing else.
 try {
   const payload = JSON.parse(await readStdin());
   const cwd = typeof payload.cwd === "string" && payload.cwd ? payload.cwd : process.cwd();
   const repoRoot = repositoryRoot(cwd);
-  await reportToOffice({ ...payload, office: { repoRoot, team: definedTeam(repoRoot || cwd) } });
+  const reported = { ...payload, cwd, office: { repoRoot, team: definedTeam(repoRoot || cwd) } };
+  const [, memory] = await Promise.all([reportToOffice(reported), projectMemory(reported, officeKey())]);
+  if (memory) process.stdout.write(`${JSON.stringify(memory)}\n`);
 } catch {
   process.exitCode = 0;
 }

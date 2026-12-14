@@ -11,9 +11,10 @@ export const OFFICE_ROUTES = Object.freeze({
 });
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// Before the manifest the scripts took no argument; the optional address is the one the installer writes since then.
-const scriptCommandPattern = (file) => new RegExp(`^node "[^"]*[\\\\/]${escapeRegExp(file)}"( --office-url "[^"]*")?$`);
-const SESSION_START_COMMAND = scriptCommandPattern(SESSION_START_FILE);
+// Before the manifest the scripts took no argument; the optional address is the one the installer writes since then, and
+// the session start script also takes the secret path since it hands the session the project's memory.
+const scriptCommandPattern = (file, more = "") => new RegExp(`^node "[^"]*[\\\\/]${escapeRegExp(file)}"( --office-url "[^"]*")?${more}$`);
+const SESSION_START_COMMAND = scriptCommandPattern(SESSION_START_FILE, '( --secret-file "[^"]*")?');
 const STATUSLINE_COMMAND = scriptCommandPattern(STATUSLINE_FILE);
 const DECISION_COMMAND = new RegExp(`^node "[^"]*[\\\\/]${escapeRegExp(DECISION_FILE)}" `);
 
