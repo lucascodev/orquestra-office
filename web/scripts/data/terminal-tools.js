@@ -6,6 +6,8 @@ export const TOOL_KINDS = {
   Agent: "delegate", Task: "delegate", SendMessage: "message",
   TodoWrite: "plan", TaskCreate: "plan", TaskUpdate: "plan",
   AskUserQuestion: "ask", ExitPlanMode: "approval",
+  // Claude Code's own bookkeeping, shown quieter than the work: loading tools, stopping and reading background tasks.
+  ToolSearch: "internal", TaskStop: "internal", KillShell: "internal", KillBash: "internal", TaskOutput: "internal", BashOutput: "internal",
 };
 
 export const CODE_LANGUAGES = {

@@ -3,6 +3,8 @@
 export const LINE_PREVIEWS = {
   command: { head: 4 },
   output: { head: 2, tail: 5 },
+  // A diff reads from its top, where the files and the first changes are.
+  diffOutput: { head: 14, tail: 2 },
   code: { head: 8 },
   diff: { head: 12 },
   // A document past this many lines of source opens closed by its top.

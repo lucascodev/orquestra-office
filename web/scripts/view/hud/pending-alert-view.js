@@ -76,7 +76,7 @@ function rememberRow(request) {
 // The same choices as the terminal: allow once, allow and not ask again for what Claude Code suggested, or deny saying
 // what to do instead.
 function permissionBody(request, { hasTerminal }) {
-  const summary = toolSummaryText(request);
+  const summary = toolSummaryText(request, { withServer: true });
   const command = request.detail
     ? `<code class="hq-command">${request.toolName === COMMAND_TOOL ? `<span class="hq-prompt" aria-hidden="true">$</span> ` : ""}${esc(request.detail)}</code>`
     : `<p class="hq-alert-what">${esc(summary)}</p>`;
@@ -119,7 +119,7 @@ function questionBody(request) {
   const [first, ...others] = request.questions ?? [];
   const more = others.length > 0 ? ` <span class="hq-muted">e mais ${others.length}</span>` : "";
   return `<div class="hq-alert-body" data-pending="${esc(request.id)}">
-      <div class="hq-alert-row"><p class="hq-alert-what">${esc(first ? shownQuestion(first.question) : toolSummaryText(request))}${more}</p>
+      <div class="hq-alert-row"><p class="hq-alert-what">${esc(first ? shownQuestion(first.question) : toolSummaryText(request, { withServer: true }))}${more}</p>
         <button class="btn btn-sm btn-primary" type="button" data-open-agent="${esc(request.agentKey)}">Abrir a ficha e responder</button>
       </div>
       <p class="pending-error" role="alert" hidden></p>

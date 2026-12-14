@@ -2,6 +2,7 @@ import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-appro
 import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
 import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
+import { toolLabelOf } from "../../domain/terminal/terminal-format.js";
 import { toolSummaryText } from "../../domain/terminal/tool-summary-text.js";
 import { canApprovePlan, isPlanRequest, planOfRequest } from "../../domain/work-sheet/plan-request.js";
 import { esc } from "../shared/escape-html.js";
@@ -27,8 +28,8 @@ function allowAlwaysButton(request) {
 }
 
 function permissionCard(request, agentName, { hasTerminal }) {
-  return `<h3 class="card-title">${esc(agentName)} quer usar ${esc(request.toolName)}</h3>
-    <p class="pending-what">${esc(toolSummaryText(request))}</p>
+  return `<h3 class="card-title">${esc(agentName)} quer usar ${esc(toolLabelOf(request.toolName ?? ""))}</h3>
+    <p class="pending-what">${esc(toolSummaryText(request, { withServer: true }))}</p>
     ${request.detail ? `<pre class="mono pending-detail">${esc(request.detail)}</pre>` : ""}
     <div class="pending-decision" data-decision-bar data-reason-field="${DENY_REASON_FIELD}">${renderRememberedRules(request.rememberRules)}
     <div class="field"><label for="${DENY_REASON_FIELD}">${PERMISSION_APPROVAL_TEXT.reasonLabel}</label><input class="input" id="${DENY_REASON_FIELD}" type="text" maxlength="${REASON_LIMIT}" autocomplete="off" placeholder="${esc(PERMISSION_APPROVAL_TEXT.reasonPlaceholder)}"></div>

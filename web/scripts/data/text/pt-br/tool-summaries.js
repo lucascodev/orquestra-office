@@ -12,4 +12,9 @@ export const TOOL_SUMMARIES = {
   "use-tool": { withSubject: "Usar {subject}", withoutSubject: "Usar uma ferramenta" },
   "ask-question": "Tem uma pergunta para você",
   "present-plan": { withSubject: "Plano: {subject}", withoutSubject: "Plano para aprovar" },
+  // The page names the server and the action from the tool's name; this is the fallback with no name to read.
+  "mcp-action": { withSubject: "{subject}", withoutSubject: "Usar uma ferramenta" },
+  "load-tools": { withSubject: "Carregou ferramentas: {subject}", withoutSubject: "Carregou ferramentas" },
+  "stop-task": { withSubject: "Parou a tarefa {subject}", withoutSubject: "Parou uma tarefa" },
+  "read-task-output": { withSubject: "Leu a saída da tarefa {subject}", withoutSubject: "Leu a saída de uma tarefa" },
 };

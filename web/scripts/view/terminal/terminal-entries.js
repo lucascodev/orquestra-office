@@ -8,8 +8,11 @@ import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
 import { formatShellSteps } from "../../domain/terminal/shell-steps.js";
 import { shellSummaryOf } from "../../domain/terminal/shell-summary.js";
 import { COMMAND_INTENTS } from "../../data/text/pt-br/command-intents.js";
-import { outputToneOf } from "../../domain/terminal/output-tone.js";
-import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
+import { GROUP_KIND, historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
+import { gitCommitsOf } from "../../domain/terminal/git-command.js";
+import { mcpToolOf } from "../../domain/terminal/mcp-tool.js";
+import { isDiffOutput, outputLinesOf } from "../../domain/terminal/output-lines.js";
+import { MCP_TEXT } from "../../data/text/pt-br/mcp-actions.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
 import { changeCountsOf } from "../../domain/terminal/change-counts.js";
 import { splitFilePath } from "../../domain/terminal/file-path.js";
@@ -21,7 +24,7 @@ import { renderAskedQuestions } from "./asked-questions-view.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
-import { ago, clockTime } from "../shared/format.js";
+import { clockTime } from "../shared/format.js";
 import { splitHighlightedLines } from "./highlighted-lines.js";
 import { clampedBlock, clampedLines } from "./line-clamp.js";
 import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
@@ -29,6 +32,7 @@ import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
 const DIFF_SIGNS = { add: "+", del: "−", same: " " };
 const SHELL_KIND = "shell";
 const READ_KIND = "read";
+const MCP_KIND = "mcp";
 const READ_COUNT_SEPARATOR = " · ";
 const MESSAGE_KIND = "message";
 const NO_COLLEAGUES = () => null;
@@ -52,16 +56,26 @@ function renderCommand(command, key) {
 }
 
 const renderOutputLine = (line) => {
-  const tone = outputToneOf(line);
-  return tone ? `<span class="out-line" data-tone="${tone}">${esc(line)}</span>` : `<span class="out-line">${esc(line)}</span>`;
+  if (line.gap) return `<span class="out-line out-gap">${esc(countPhrase(HISTORY_TEXT.skippedLines, line.gap))}</span>`;
+  return line.tone ? `<span class="out-line" data-tone="${line.tone}">${esc(line.text)}</span>` : `<span class="out-line">${esc(line.text)}</span>`;
 };
 
 const exitBadgeOf = (entry) => (Number.isInteger(entry.exitCode) && entry.exitCode !== 0 ? `<span class="code-exit">${esc(fillPhrase(HISTORY_TEXT.exitCode, { code: entry.exitCode }))}</span>` : "");
 
+// A command left running in the background has no output yet: it says so instead of looking like one that printed nothing.
 function renderOutput(entry, key) {
-  const lines = linesOf(entry.output).map(renderOutputLine);
-  const shown = lines.length ? clampedLines(lines, LINE_PREVIEWS.output, { key: `${key}:output` }) : `<pre class="lines muted">${HISTORY_TEXT.noOutput}</pre>`;
+  const lines = outputLinesOf(entry).map(renderOutputLine);
+  const preview = isDiffOutput(entry.detail) ? LINE_PREVIEWS.diffOutput : LINE_PREVIEWS.output;
+  const empty = entry.isBackground ? HISTORY_TEXT.background : HISTORY_TEXT.noOutput;
+  const shown = lines.length ? clampedLines(lines, preview, { key: `${key}:output` }) : `<pre class="lines muted">${empty}</pre>`;
   return `<div class="card-part output">${shown}</div>`;
+}
+
+// A commit reads by its message and the hash it made, with the files it took listed on a click.
+function renderGitCommits({ commits, files }) {
+  const rows = commits.map(({ title, hash, hasBody }) => `<li class="git-commit">${hash ? `<span class="git-hash">${esc(hash)}</span>` : ""}<span class="git-title">${esc(title)}</span>${hasBody ? `<span class="git-body">${HISTORY_TEXT.commitBody}</span>` : ""}</li>`).join("");
+  const fileList = files.length ? `<details class="git-files"><summary>${esc(countPhrase(HISTORY_TEXT.committedFiles, files.length))}</summary><ul>${files.map((file) => `<li>${esc(file)}</li>`).join("")}</ul></details>` : "";
+  return `<div class="card-part git-commits"><ul>${rows}</ul>${fileList}</div>`;
 }
 
 const renderRunning = () => `<div class="card-part output is-running"><span class="running-line">${HISTORY_TEXT.running}</span></div>`;
@@ -153,6 +167,8 @@ function renderRow(entry, tool, state, colleagueOf = NO_COLLEAGUES, changes = ""
 
 function cardBodyOf(entry, tool, state, key) {
   const parts = [];
+  const git = tool.kind === SHELL_KIND ? gitCommitsOf(entry.detail, entry.output) : null;
+  if (git?.commits.length) parts.push(renderGitCommits(git));
   if (hasAskedQuestions(entry)) parts.push(renderAskedQuestions(entry));
   const render = ownValueOf(CARD_DETAIL_RENDERERS, tool.format);
   if (entry.detail && render) parts.push(render(entry.detail, tool.language, key));
@@ -170,13 +186,17 @@ function renderCard(entry, tool, state, colleagueOf) {
   const changes = tool.kind === SHELL_KIND ? exitBadgeOf(entry) : changesBadgeOf(entry, tool);
   const row = renderRow(entry, tool, state, colleagueOf, changes);
   const body = cardBodyOf(entry, tool, state, key);
-  return `<div class="entry tool is-card" data-kind="${esc(tool.kind)}" data-state="${state}" data-entry-key="${esc(key)}">${row}${body ? `<div class="tool-card">${body}</div>` : ""}</div>`;
+  return `<div class="entry tool is-card" data-kind="${esc(tool.kind)}" data-state="${state}" data-entry-key="${esc(key)}">${row}${renderToolImages(entry.images)}${body ? `<div class="tool-card">${body}</div>` : ""}</div>`;
 }
 
+// An MCP call's raw input says little to a person: what came back goes first and the input opens on a click.
 function detailsBodyOf(entry, tool) {
   const parts = [];
-  if (tool.kind !== READ_KIND && entry.detail) parts.push((ownValueOf(DETAIL_RENDERERS, tool.format) ?? DETAIL_RENDERERS.text)(entry.detail, tool.language, entryKeyOf(entry)));
+  const detail = tool.kind !== READ_KIND && entry.detail ? (ownValueOf(DETAIL_RENDERERS, tool.format) ?? DETAIL_RENDERERS.text)(entry.detail, tool.language, entryKeyOf(entry)) : "";
+  const isRawInput = tool.kind === MCP_KIND && tool.language === "json";
+  if (detail && !isRawInput) parts.push(detail);
   if (entry.output) parts.push(`<div class="tool-card">${renderOutput(entry, entryKeyOf(entry))}</div>`);
+  if (detail && isRawInput) parts.push(`<details class="raw-input"><summary>${MCP_TEXT.rawInput}</summary>${detail}</details>`);
   return parts.join("");
 }
 
@@ -186,10 +206,11 @@ function renderTool(entry, state, colleagueOf) {
   const attributes = `class="entry tool" data-kind="${esc(tool.kind)}" data-state="${state}"`;
   const body = detailsBodyOf(entry, tool);
   const row = renderRow(entry, tool, state, colleagueOf, exitBadgeOf(entry));
-  if (!body) return `<div ${attributes}>${row}</div>`;
+  const images = renderToolImages(entry.images);
+  if (!body) return `<div ${attributes}>${row}${images}</div>`;
   const isOpen = state === TOOL_STATE.FAILED ? " open" : "";
-  return `<details ${attributes} data-entry-key="${esc(entryKeyOf(entry))}"${isOpen}>
-    <summary>${row}</summary><div class="tool-body">${body}</div></details>`;
+  return `<div class="entry-with-images"><details ${attributes} data-entry-key="${esc(entryKeyOf(entry))}"${isOpen}>
+    <summary>${row}</summary><div class="tool-body">${body}</div></details>${images}</div>`;
 }
 
 function groupStateOf(items) {
@@ -202,20 +223,37 @@ function readCountsText(items) {
     .join(READ_COUNT_SEPARATOR);
 }
 
-function renderGroup(items) {
+// Reads group as exploring the code; calls to one MCP server group under its name, with the pictures they took in sight.
+function groupHeadOf(groupKind, items) {
+  if (groupKind !== GROUP_KIND.MCP) return { label: "", title: HISTORY_TEXT.explored, sub: readCountsText(items) };
+  return { label: mcpToolOf(items[0].entry.toolName)?.server ?? "", title: countPhrase(MCP_TEXT.actions, items.length), sub: "" };
+}
+
+function renderGroup(items, groupKind) {
   const first = items[0].entry;
   const state = groupStateOf(items);
-  const rows = items.map(({ entry, state: itemState }) => `<div class="entry tool" data-kind="${READ_KIND}">${renderRow(entry, describeToolEntry(entry), itemState)}</div>`);
-  return `<details class="entry tool-group" data-entry-key="group-${esc(entryKeyOf(first))}">
-    <summary><span class="tool-row">${renderDot(state)}
-      <span class="tool-main"><span class="tool-title">${HISTORY_TEXT.explored}</span><span class="tool-sub">${esc(readCountsText(items))}</span></span>${stamp(items.at(-1).entry.at)}</span></summary>
-    <div class="group-items">${rows.join("")}</div></details>`;
+  const { label, title, sub } = groupHeadOf(groupKind, items);
+  const rows = items.map(({ entry, state: itemState }) => {
+    const tool = describeToolEntry(entry);
+    return `<div class="entry tool" data-kind="${esc(tool.kind)}">${renderRow(entry, tool, itemState)}</div>`;
+  });
+  const images = renderToolImages(items.flatMap(({ entry }) => entry.images ?? []));
+  return `<div class="entry-with-images"><details class="entry tool-group" data-group-kind="${esc(groupKind)}" data-entry-key="group-${esc(entryKeyOf(first))}">
+    <summary><span class="tool-row">${renderDot(state)}${label ? `<span class="tool-name">${esc(label)}</span>` : ""}
+      <span class="tool-main"><span class="tool-title">${esc(title)}</span>${sub ? `<span class="tool-sub">${esc(sub)}</span>` : ""}</span>${stamp(items.at(-1).entry.at)}</span></summary>
+    <div class="group-items">${rows.join("")}</div></details>${images}</div>`;
 }
 
 const renderLabel = (text, at, extra = "") => `<div class="entry-label"><span>${esc(text)}</span>${extra}${stamp(at)}</div>`;
 
 const historyImageUrl = (id) => `/api/history-images?id=${encodeURIComponent(id)}`;
 const attachmentUrl = (fileName) => `/api/attachments/${encodeURIComponent(fileName)}`;
+
+// The pictures a tool gave back, such as screenshots, as thumbnails that open whole.
+function renderToolImages(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return "";
+  return `<div class="prompt-images tool-images">${ids.map((id, index) => renderThumbnail(historyImageUrl(id), `${HISTORY_TEXT.image} ${index + 1}`)).join("")}</div>`;
+}
 
 const renderThumbnail = (url, label) => `<a class="prompt-image" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(label)}"><img src="${esc(url)}" alt="${esc(label)}" loading="lazy"></a>`;
 
@@ -263,11 +301,11 @@ const ENTRY_RENDERERS = {
   tool: renderTool,
   reply: (entry) => `<div class="entry reply">${renderLabel(HISTORY_TEXT.reply, entry.at)}<div class="md">${renderMarkdown(entry.text)}</div></div>`,
   error: renderError,
-  note: (entry) => `<div class="entry note">${esc(terminalEntryText(entry))} <span class="when">· ${ago(entry.at)}</span></div>`,
+  note: (entry) => `<div class="entry note">${esc(terminalEntryText(entry))}${stamp(entry.at)}</div>`,
 };
 
 function renderBlock(block, colleagueOf) {
-  if (block.type === BLOCK.GROUP) return renderGroup(block.items);
+  if (block.type === BLOCK.GROUP) return renderGroup(block.items, block.groupKind);
   return (ownValueOf(ENTRY_RENDERERS, block.entry.kind) ?? ENTRY_RENDERERS.note)(block.entry, block.state, colleagueOf);
 }
 

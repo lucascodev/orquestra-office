@@ -351,3 +351,30 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .qr { width: min(240px, 70vw); height: auto; border-radius: var(--radius-sm); }
 .pairing-link { font-size: 11px; overflow-wrap: anywhere; user-select: all; }
 .device-name { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+/* Claude Code's own bookkeeping, such as loading tools or stopping a background task, reads quieter than the work. */
+.entry.tool[data-kind="internal"] { opacity: 0.6; }
+.entry.tool[data-kind="internal"] .tool-title { font-weight: 400; }
+/* Where the collector left lines out between the start and the end of an output. */
+.lines .out-line.out-gap { color: var(--subtle); font-style: italic; text-align: center; }
+/* A diff and a status as git colors them. */
+.out-line[data-tone="add"] { color: var(--success); }
+.out-line[data-tone="del"] { color: var(--danger); }
+.out-line[data-tone="hunk"] { color: var(--info); }
+.out-line[data-tone="meta"] { color: var(--muted); font-weight: 600; }
+.out-line[data-tone="changed"] { color: var(--warning); }
+/* A commit, by the hash it made and its message, above the command that made it. */
+.git-commits { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); background: var(--bg-surface); }
+.git-commits ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.git-commit { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); overflow-wrap: anywhere; }
+.git-hash { flex: none; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--bg-overlay); color: var(--accent); font: 11px var(--font-mono); }
+.git-title { font-weight: 600; }
+.git-body { color: var(--subtle); font-size: 11px; }
+.git-files > summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+.git-files ul { margin-top: var(--space-2); color: var(--muted); font: 11px var(--font-mono); }
+/* The pictures a tool gave back sit under its line, smaller than the ones you sent. */
+.tool-images { margin: var(--space-1) 0 var(--space-3) 22px; }
+.tool-images .prompt-image img { max-width: 180px; max-height: 110px; }
+.raw-input { margin-top: var(--space-3); }
+.raw-input > summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+.entry.note { display: flex; align-items: baseline; gap: var(--space-3); }

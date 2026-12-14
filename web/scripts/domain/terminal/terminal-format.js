@@ -1,5 +1,6 @@
 import { CODE_LANGUAGES, TOOL_KINDS } from "../../data/terminal-tools.js";
 import { ownValueOf } from "../shared/own-value.js";
+import { mcpToolOf } from "./mcp-tool.js";
 import { toolSummaryText } from "./tool-summary-text.js";
 
 const TOOL_TEXT = /^([\w.-]+)(?::\s*(.*))?$/s;
@@ -13,6 +14,7 @@ const DOCUMENT_FORMAT = "document";
 const CLIPPED_MIN_LENGTH = 2_000;
 const CLIP_MARK = "…";
 const MCP_PREFIX = "mcp__";
+const MCP_KIND = "mcp";
 const WRITE_FILE_SUMMARY = "write-file";
 
 export function languageOfFile(path) {
@@ -27,7 +29,7 @@ const APPROVAL_KIND = "approval";
 
 // A plan kept before the collector sent it as text is still the raw input, cut, and reads best as that.
 function kindOf(toolName, detail) {
-  if (toolName.startsWith(MCP_PREFIX)) return "other";
+  if (toolName.startsWith(MCP_PREFIX)) return MCP_KIND;
   const kind = ownValueOf(TOOL_KINDS, toolName) ?? "other";
   return kind === APPROVAL_KIND && RAW_INPUT.test(detail) ? "other" : kind;
 }
@@ -36,7 +38,7 @@ function languageOf(kind, writtenFile, detail) {
   if (kind === "shell") return "bash";
   if (DOCUMENT_KINDS.has(kind)) return DOCUMENT_LANGUAGE;
   if (kind === "write") return languageOfFile(writtenFile);
-  if (kind === "other" && RAW_INPUT.test(detail)) return "json";
+  if ((kind === "other" || kind === MCP_KIND) && RAW_INPUT.test(detail)) return "json";
   return null;
 }
 
@@ -60,8 +62,8 @@ export function describeToolEntry(entry) {
   return { toolName, summary, kind, format, language };
 }
 
-// A tool from an MCP server goes by its own name, without the server's prefix.
-export const toolLabelOf = (toolName) => (toolName.startsWith(MCP_PREFIX) ? toolName.split("__").at(-1) : toolName);
+// A tool from an MCP server goes by the server's name, such as Chrome; what it did is in its summary.
+export const toolLabelOf = (toolName) => mcpToolOf(toolName)?.server ?? toolName;
 
 export const isClippedDetail = (detail) => typeof detail === "string" && detail.length > CLIPPED_MIN_LENGTH && detail.endsWith(CLIP_MARK);
 

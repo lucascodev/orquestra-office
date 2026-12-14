@@ -30,7 +30,7 @@ describe("tool entries in the terminal", () => {
 
   it("shows the input of an unknown or connector tool as JSON", () => {
     const tool = describeToolEntry({ text: "mcp__notion__search", detail: "{\n  \"query\": \"x\"\n}" });
-    assert.deepEqual([tool.toolName, tool.kind, tool.format, tool.language], ["mcp__notion__search", "other", "code", "json"]);
+    assert.deepEqual([tool.toolName, tool.kind, tool.format, tool.language], ["mcp__notion__search", "mcp", "code", "json"]);
   });
 
   it("treats a tool named like a built-in of every object as an unknown tool", () => {

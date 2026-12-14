@@ -17,4 +17,8 @@ export const REQUEST_INTENTS = {
   "use-tool": USE_TOOL,
   "ask-question": QUESTION_INTENT,
   "present-plan": "quer que você aprove o plano",
+  "mcp-action": { withSubject: "quer usar uma ferramenta: {subject}", withoutSubject: "quer usar uma ferramenta" },
+  "load-tools": "quer carregar ferramentas",
+  "stop-task": "quer parar uma tarefa",
+  "read-task-output": "quer ler a saída de uma tarefa",
 };
