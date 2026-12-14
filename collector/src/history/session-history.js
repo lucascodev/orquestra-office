@@ -28,6 +28,9 @@ export function createSessionHistory() {
   // What a subagent was asked to do opens its history, even when its first tools arrived before the coordinator's call ended.
   const prepend = (agentKey, entry) => keep(agentKey, [entry, ...entriesOf(agentKey)]);
 
+  // What happened before the office kept anything, read back from the transcript; the latest entries win the limit.
+  const prependAll = (agentKey, entries) => keep(agentKey, [...entries, ...entriesOf(agentKey)]);
+
   // The tool's result goes into the entry made when it started; false when that entry is gone or was never made.
   function settle(agentKey, toolUseId, outcome) {
     const entries = entriesOf(agentKey);
@@ -52,5 +55,5 @@ export function createSessionHistory() {
     return true;
   }
 
-  return { add, addInOrder, prepend, settle, removeLastIf, updateLast, of: entriesOf };
+  return { add, addInOrder, prepend, prependAll, settle, removeLastIf, updateLast, of: entriesOf };
 }

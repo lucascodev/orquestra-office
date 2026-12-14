@@ -51,6 +51,30 @@ test("an agent with no history in memory gets it from its transcript once, and o
   assert.deepEqual(historyOf("claude:nobody"), []);
 });
 
+test("an agent older than the office gets what the office missed before its first kept entry, once", () => {
+  const history = createSessionHistory();
+  history.add("claude:s1", { at: Date.parse(at(6)), kind: "tool", toolName: "Read", detail: "", toolUseId: "t2" });
+  let reads = 0;
+  const historyOf = createAgentHistory({
+    history, startedAt: Date.parse(at(5)), entriesFromTranscript: claudeTranscriptHistory,
+    findAgent: () => ({ transcriptPath: "s1.jsonl", startedAt: Date.parse(at(0)) }),
+    readTranscript: () => { reads += 1; return TRANSCRIPT; },
+  });
+  assert.deepEqual(historyOf("claude:s1").map((entry) => entry.text ?? entry.toolName), ["rode os testes", "Rodo os testes.", "Bash", "Read"]);
+  historyOf("claude:s1");
+  assert.equal(reads, 1);
+});
+
+test("an agent that started after the office has nothing to read back", () => {
+  const history = createSessionHistory();
+  history.add("claude:s1", { at: 10, kind: "tool", toolName: "Read", detail: "" });
+  const historyOf = createAgentHistory({
+    history, startedAt: 5, entriesFromTranscript: () => { throw new Error("not read"); },
+    findAgent: () => ({ transcriptPath: "s1.jsonl", startedAt: 8 }), readTranscript: () => [],
+  });
+  assert.equal(historyOf("claude:s1").length, 1);
+});
+
 test("a transcript that cannot be read gives no lines", () => {
   assert.deepEqual(createTranscriptFile({ rootDir: tmpdir() })("nope/missing.jsonl"), []);
   assert.deepEqual(createTranscriptFile({ rootDir: null })("x.jsonl"), []);
