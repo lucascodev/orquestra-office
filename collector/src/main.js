@@ -10,6 +10,7 @@ const MS_PER_SECOND = 1_000;
 const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../web", import.meta.url));
 const DEFAULT_DATA_DIR = fileURLToPath(new URL("../data", import.meta.url));
 const DEFAULT_SECRET_FILE = join(homedir(), ".orquestra-office", "secret");
+const DEFAULT_TRANSCRIPTS_DIR = join(homedir(), ".claude", "projects");
 
 const port = Number(process.env.PORT ?? DEFAULT_PORT);
 const host = process.env.OFFICE_HOST || DEFAULT_HOST;
@@ -23,6 +24,7 @@ const office = createOffice({
   holdMs: holdSeconds * MS_PER_SECOND,
   allowedHosts,
   secretFile,
+  transcriptsDir: process.env.CLAUDE_PROJECTS_DIR || DEFAULT_TRANSCRIPTS_DIR,
 });
 
 if (office.isSecretMissing()) {

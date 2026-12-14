@@ -10,6 +10,8 @@ services:
     volumes:
       - ./web:/app/web:ro
       - office-data:/data
+      # Read only: the office reads what the agents wrote between their tools from their sessions' transcripts.
+      - ${CLAUDE_PROJECTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.claude/projects}:/claude-projects:ro
     secrets:
       - office_secret
     restart: unless-stopped

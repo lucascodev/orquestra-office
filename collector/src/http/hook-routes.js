@@ -11,10 +11,11 @@ import { isJson } from "./request-policy.js";
 const EVENT_BODY_LIMIT = 8 * 1024 * 1024;
 const OK_STATUS = 200;
 const LEGACY_ANSWER = Object.freeze({});
+const NO_NARRATION = () => null;
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, hookAuth, legacyHooks }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
-  const record = (payload) => activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload));
+  const record = (payload) => activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload), payload?.session_id ? narrationOf(payload) : null);
 
   async function permission(payload, onAbort) {
     record(payload);

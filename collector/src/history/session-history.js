@@ -27,5 +27,11 @@ export function createSessionHistory() {
     return true;
   }
 
-  return { add, prepend, settle, of: entriesOf };
+  // The agent's last words come twice, from its transcript and as the reply that ends the turn; only the reply stays.
+  function removeLastIf(agentKey, isRepeated) {
+    const entries = entriesOf(agentKey);
+    if (entries.length && isRepeated(entries.at(-1))) byAgent.set(agentKey, entries.slice(0, -1));
+  }
+
+  return { add, prepend, settle, removeLastIf, of: entriesOf };
 }

@@ -3,9 +3,16 @@ import { officeActionEvent } from "../domain/office-action-event.js";
 import { createBriefSubagents } from "./brief-subagents.js";
 import { withTestOutcome } from "./with-test-outcome.js";
 import { withTestResult } from "../../work/application/with-test-result.js";
+import { redactSecrets } from "../../work/domain/values/redact-secrets.js";
 
 // Without a parser, a test run passes or fails by how its command ended and its counts stay unknown.
 const NO_TEST_OUTPUT_PARSER = () => null;
+const REPLY = "reply";
+const NARRATION = "narration";
+const COMPARED_LENGTH = 500;
+
+// The transcript keeps the text masked and the reply arrives as typed, so both are compared masked and by their start.
+const comparable = (text) => redactSecrets(String(text ?? "").trim()).slice(0, COMPARED_LENGTH);
 
 export function createRecordActivity({ store, history, parseTestOutput = NO_TEST_OUTPUT_PARSER, now = Date.now }) {
   const briefs = createBriefSubagents({ store, history });
@@ -16,8 +23,17 @@ export function createRecordActivity({ store, history, parseTestOutput = NO_TEST
     if (entry && !(isSettled && entry.kind === "error")) history.add(agentKey, entry);
   }
 
-  function record(event, historyItem) {
+  // What the agent said between tools goes in before the entry of the hook that brought it, which happened after.
+  function addNarration({ agentKey, entries }, historyItem) {
+    const reply = historyItem?.entry?.kind === REPLY ? comparable(historyItem.entry.text) : null;
+    const isReply = (entry) => reply !== null && entry.kind === NARRATION && comparable(entry.text) === reply;
+    for (const entry of entries) if (!isReply(entry)) history.add(agentKey, entry);
+    if (reply !== null) history.removeLastIf(historyItem.agentKey, isReply);
+  }
+
+  function record(event, historyItem, narration = null) {
     store.apply(withTestOutcome(withTestResult(event, parseTestOutput)));
+    if (narration) addNarration(narration, historyItem);
     if (historyItem) addToHistory(historyItem);
     briefs.see(event);
   }

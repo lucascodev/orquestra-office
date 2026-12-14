@@ -18,6 +18,7 @@ import { createHoldRequest } from "./control/application/hold-request.js";
 import { createSendMessageToAgent } from "./control/application/send-message-to-agent.js";
 import { createOutbox } from "./control/domain/outbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
+import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
 import { createEventStream } from "./http/event-stream.js";
 import { createHookAuth } from "./http/hook-auth.js";
@@ -31,11 +32,12 @@ import { createPublicOfficeView } from "./office/application/public-office-view.
 import { createRecordActivity } from "./office/application/record-activity.js";
 import { createOfficeStore } from "./office/domain/office-store.js";
 import { createOfficeStateFile } from "./office/infra/office-state-file.js";
+import { createTranscriptTail } from "./transcripts/infra/transcript-tail.js";
 import { parseTestOutput } from "./work/domain/test-output.js";
 
 const SWEEP_INTERVAL_MS = 30_000;
 
-export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], secretFile = null }) {
+export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], secretFile = null, transcriptsDir = null }) {
   const stateFile = dataDir ? createOfficeStateFile(dataDir) : null;
   const store = createOfficeStore(stateFile?.load());
   if (stateFile) store.onChange(() => stateFile.scheduleSave(store.snapshot()));
@@ -90,6 +92,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     hookAuth,
     legacyHooks,
+    narrationOf: createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: transcriptsDir }).newLinesOf }),
   });
   const officeApi = createOfficeApiRoutes({
     store,
