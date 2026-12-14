@@ -115,3 +115,51 @@ test("the images you sent with a prompt show in that prompt, whether the transcr
     assert.equal(images.get("missing"), null);
   });
 });
+
+test("a screenshot or an image a tool read shows in the entry of that call, and a huge one stays in the transcript", async () => {
+  const { createSessionImages } = await import("../src/history/session-images.js");
+  withTranscripts((root) => {
+    const file = join(root, "C--repo", "s1.jsonl");
+    writeFileSync(file, "");
+    const history = createSessionHistory();
+    let next = 0;
+    const images = createSessionImages({ newId: () => `img-${(next += 1)}` });
+    const activity = createRecordActivity({ store: createOfficeStore(), history, images });
+    const narrationOf = createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: root }).newLinesOf });
+    const send = (hook, extra = {}) => {
+      const payload = { session_id: "s1", cwd: "/repo", transcript_path: SESSION_FILE, hook_event_name: hook, ...extra };
+      activity.record(normalizeClaudeEvent(payload, 1), claudeHistoryEntry(payload, 1), narrationOf(payload));
+    };
+    const resultLine = (toolUseId, data) => JSON.stringify({ type: "user", message: { role: "user", content: [
+      { type: "tool_result", tool_use_id: toolUseId, content: [{ type: "image", source: { type: "base64", media_type: "image/png", data } }] },
+    ] } });
+
+    send("PreToolUse", { tool_name: "mcp__playwright__browser_take_screenshot", tool_use_id: "shot", tool_input: {} });
+    send("PreToolUse", { tool_name: "Read", tool_use_id: "big", tool_input: { file_path: "/repo/huge.png" } });
+    appendFileSync(file, `${resultLine("shot", "iVBORw0KGgo=")}\n${resultLine("big", "A".repeat(3 * 1024 * 1024))}\n`);
+    send("PostToolUse", { tool_name: "Read", tool_use_id: "big", tool_input: {}, tool_response: {} });
+
+    const [shot, big] = history.of("claude:s1");
+    assert.deepEqual([shot.images, big.images], [["img-1"], undefined]);
+    assert.deepEqual(images.get("img-1"), { mediaType: "image/png", data: "iVBORw0KGgo=" });
+  });
+});
+
+test("what the agent wrote goes in at its own time, before a tool that came after it but was recorded first", () => {
+  const history = createSessionHistory();
+  history.add("claude:s1", { at: 10, kind: "tool", toolName: "Bash", detail: "" });
+  history.add("claude:s1", { at: 30, kind: "tool", toolName: "Read", detail: "" });
+  history.addInOrder("claude:s1", { at: 20, kind: "narration", text: "Leio o arquivo.", detail: "" });
+  history.addInOrder("claude:s1", { at: 40, kind: "narration", text: "Pronto.", detail: "" });
+  assert.deepEqual(history.of("claude:s1").map((entry) => entry.text ?? entry.toolName), ["Bash", "Leio o arquivo.", "Read", "Pronto."]);
+});
+
+test("the images keep under a memory ceiling, dropping the oldest first", async () => {
+  const { createSessionImages } = await import("../src/history/session-images.js");
+  let next = 0;
+  const images = createSessionImages({ newId: () => `img-${(next += 1)}` });
+  const big = "A".repeat(40 * 1024 * 1024);
+  ["one", "two", "three"].forEach(() => images.add({ mediaType: "image/png", data: big }));
+  assert.equal(images.get("img-1"), null);
+  assert.notEqual(images.get("img-3"), null);
+});

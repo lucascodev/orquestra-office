@@ -75,10 +75,36 @@ function promptImagesOf(record) {
   return [{ text, images }];
 }
 
-// What the agent wrote to the user between its tools, with secrets masked, and the images you sent with your messages.
+// A tool's picture, such as a screenshot or an image file it read, is shown smaller than one you sent; a bigger one stays
+// in the transcript only.
+const TOOL_IMAGE_DATA_LIMIT = 2 * 1024 * 1024;
+const IMAGES_PER_TOOL = 4;
+const TOOL_USE_ID_LIMIT = 100;
+
+const isToolImage = (block) => isShownImage(block) && block.source.data.length <= TOOL_IMAGE_DATA_LIMIT;
+
+// The images a tool call gave back, by the id of the call, so they show in that call's entry.
+function toolImagesOf(record) {
+  const content = record?.type === "user" ? record.message?.content : null;
+  if (!Array.isArray(content)) return [];
+  return content
+    .filter((block) => block?.type === "tool_result" && typeof block.tool_use_id === "string" && Array.isArray(block.content))
+    .map((block) => ({
+      toolUseId: block.tool_use_id.slice(0, TOOL_USE_ID_LIMIT),
+      images: block.content.filter(isToolImage).slice(0, IMAGES_PER_TOOL).map((image) => ({ mediaType: image.source.media_type, data: image.source.data })),
+    }))
+    .filter(({ images }) => images.length > 0);
+}
+
+// What the agent wrote to the user between its tools, with secrets masked, the images you sent with your messages and the
+// images its tools gave back.
 export function claudeTranscriptNewsOf(lines, now = Date.now()) {
   const records = lines.map(parsedOrNull);
-  return { narration: records.flatMap((record) => narrationOf(record, now)), promptImages: records.flatMap(promptImagesOf) };
+  return {
+    narration: records.flatMap((record) => narrationOf(record, now)),
+    promptImages: records.flatMap(promptImagesOf),
+    toolImages: records.flatMap(toolImagesOf),
+  };
 }
 
 export const claudeNarrationOf = (lines, now = Date.now()) => claudeTranscriptNewsOf(lines, now).narration;

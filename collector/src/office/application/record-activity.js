@@ -28,7 +28,7 @@ export function createRecordActivity({ store, history, images = null, parseTestO
   function addNarration({ agentKey, entries }, historyItem) {
     const reply = historyItem?.entry?.kind === REPLY ? comparable(historyItem.entry.text) : null;
     const isReply = (entry) => reply !== null && entry.kind === NARRATION && comparable(entry.text) === reply;
-    for (const entry of entries) if (!isReply(entry)) history.add(agentKey, entry);
+    for (const entry of entries) if (!isReply(entry)) history.addInOrder(agentKey, entry);
     if (reply !== null) history.removeLastIf(historyItem.agentKey, isReply);
   }
 
@@ -41,11 +41,23 @@ export function createRecordActivity({ store, history, images = null, parseTestO
     }
   }
 
+  // A screenshot or an image a tool read shows in the entry of the call that gave it back.
+  function attachToolImages({ agentKey, toolImages = [] }) {
+    if (!images) return;
+    for (const { toolUseId, images: pictures } of toolImages) {
+      const isThatCall = (entry) => entry.toolUseId === toolUseId && !entry.images;
+      history.updateLast(agentKey, isThatCall, () => ({ images: pictures.map(images.add) }));
+    }
+  }
+
   function record(event, historyItem, narration = null) {
     store.apply(withTestOutcome(withTestResult(event, parseTestOutput)));
     if (narration) addNarration(narration, historyItem);
     if (historyItem) addToHistory(historyItem);
-    if (narration) attachPromptImages(narration);
+    if (narration) {
+      attachPromptImages(narration);
+      attachToolImages(narration);
+    }
     briefs.see(event);
   }
 

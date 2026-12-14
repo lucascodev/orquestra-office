@@ -15,6 +15,14 @@ export function createSessionHistory() {
 
   const add = (agentKey, entry) => keep(agentKey, [...entriesOf(agentKey), entry]);
 
+  // What the agent wrote is read from its transcript at the next hook, which may come after later tools; it goes in at its
+  // own time, after everything that happened before it.
+  function addInOrder(agentKey, entry) {
+    const entries = entriesOf(agentKey);
+    const after = entries.findLastIndex((other) => !(other.at > entry.at));
+    keep(agentKey, entries.toSpliced(after + 1, 0, entry));
+  }
+
   // What a subagent was asked to do opens its history, even when its first tools arrived before the coordinator's call ended.
   const prepend = (agentKey, entry) => keep(agentKey, [entry, ...entriesOf(agentKey)]);
 
@@ -42,5 +50,5 @@ export function createSessionHistory() {
     return true;
   }
 
-  return { add, prepend, settle, removeLastIf, updateLast, of: entriesOf };
+  return { add, addInOrder, prepend, settle, removeLastIf, updateLast, of: entriesOf };
 }

@@ -8,7 +8,7 @@ export function createClaudeNarrationSource({ readNewLines, now = Date.now }) {
   return function narrationOf(payload) {
     const path = claudeTranscriptPathOf(payload);
     if (!path) return null;
-    const { narration, promptImages } = claudeTranscriptNewsOf(readNewLines(path), now());
-    return { agentKey: claudeTranscriptAgentKeyOf(payload), entries: narration, promptImages };
+    const { narration, promptImages, toolImages } = claudeTranscriptNewsOf(readNewLines(path), now());
+    return { agentKey: claudeTranscriptAgentKeyOf(payload), entries: narration, promptImages, toolImages };
   };
 }

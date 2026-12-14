@@ -48,8 +48,12 @@ export function createTranscriptTail({ rootDir }) {
       const start = Math.max(isFirstRead ? size - FIRST_READ_BYTES : known, size - READ_LIMIT_BYTES, 0);
       const bytes = readFrom(fd, start, size);
       const lastNewline = bytes.lastIndexOf(NEWLINE);
-      // No whole line yet: a first read tries again next time, so it never starts inside a line it took for whole.
-      if (lastNewline === -1) return [];
+      // No whole line yet: a first read from inside the file tries again next time, so it never starts inside a line it took
+      // for whole. One from the very start keeps that start, or a burst past the first-read window would lose its first lines.
+      if (lastNewline === -1) {
+        if (start === 0) remember(path, 0);
+        return [];
+      }
       remember(path, start + lastNewline + 1);
       const lines = bytes.subarray(0, lastNewline).toString("utf8").split("\n");
       // Reading from the middle of a file starts in the middle of a line, which is dropped.
