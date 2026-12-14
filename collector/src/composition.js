@@ -26,6 +26,12 @@ import { createInboxPresence } from "./control/domain/inbox-presence.js";
 import { createTakeInbox } from "./control/application/take-inbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
 import { createReleaseDecidedElsewhere } from "./control/application/release-decided-elsewhere.js";
+import { createForgetNote } from "./memory/application/forget-note.js";
+import { createReadMemory } from "./memory/application/read-memory.js";
+import { createSaveAgentNote, createSavePersonNote } from "./memory/application/save-note.js";
+import { createMemoryBook } from "./memory/domain/memory-book.js";
+import { createMemoryFile } from "./memory/infra/memory-file.js";
+import { createMemoryRoutes } from "./http/memory-routes.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
 import { createSessionImages } from "./history/session-images.js";
@@ -50,6 +56,15 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const stateFile = dataDir ? createOfficeStateFile(dataDir) : null;
   const store = createOfficeStore(stateFile?.load());
   if (stateFile) store.onChange(() => stateFile.scheduleSave(store.snapshot()));
+  const memoryFile = dataDir ? createMemoryFile(dataDir) : null;
+  const memoryBook = createMemoryBook({ saved: memoryFile?.load() });
+  if (memoryFile) memoryBook.onChange(() => memoryFile.scheduleSave(memoryBook.snapshot()));
+  const memoryRoutes = createMemoryRoutes({
+    readMemory: createReadMemory({ book: memoryBook, projectNameOf: store.projectNameOf }),
+    saveAgentNote: createSaveAgentNote({ book: memoryBook }),
+    savePersonNote: createSavePersonNote({ book: memoryBook }),
+    forgetNote: createForgetNote({ book: memoryBook }),
+  });
 
   const decisions = createPendingDecisions({ holdMs });
   const outbox = createOutbox();
@@ -59,13 +74,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
-  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence });
+  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: memoryBook });
   const stream = createEventStream({
     snapshot: () => {
       applyCurrentKey();
       return officeView();
     },
-    sources: [store, decisions, outbox, legacyHooks, inboxPresence],
+    sources: [store, decisions, outbox, legacyHooks, inboxPresence, memoryBook],
   });
 
   const devicesFile = dataDir ? createDeviceSessionsFile(dataDir) : null;
@@ -103,6 +118,8 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
     releaseDecidedElsewhere: createReleaseDecidedElsewhere({ decisions }),
+    moreSigned: memoryRoutes.signed,
+    modRoutes: memoryRoutes.mod,
     hookAuth,
     legacyHooks,
     narrationOf: createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: transcriptsDir }).newLinesOf }),
@@ -120,6 +137,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     saveAttachment: createSaveAttachment({ folder: attachmentsFolder, hostDir: attachmentsHostDir }),
     panelAuth,
     signRunnerTicket: (nonce) => officeKey.sign(runnerTicketMessage(nonce)),
+    memory: memoryRoutes.panel,
   });
   const pairingRoutes = createPairingRoutes({
     hookAuth,
@@ -155,6 +173,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   function stop() {
     clearInterval(sweepTimer);
     stateFile?.saveNow(store.snapshot());
+    memoryFile?.saveNow(memoryBook.snapshot());
   }
 
   return { server, store, decisions, officeView, isSecretMissing: () => officeKey.isMissing(), startSweep, stop };

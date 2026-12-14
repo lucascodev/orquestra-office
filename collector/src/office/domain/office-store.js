@@ -240,6 +240,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     closeProject,
     findAgent,
     planOf,
+    projectNameOf: (projectKey) => (Object.hasOwn(state.projects, projectKey) ? state.projects[projectKey].name : null),
     snapshot: () => structuredClone(state),
     onChange: (listener) => {
       listeners.add(listener);

@@ -17,7 +17,7 @@ const NO_NARRATION = () => null;
 const INBOX_ROUTE = "/mod/inbox";
 const NOTHING_TO_RELEASE = () => 0;
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION, moreSigned = {}, modRoutes = {} }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
   // Every hook also tells whether a request still held in the office was already decided in the terminal.
   function record(payload) {
@@ -49,6 +49,7 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
     "/hooks/claude/permission": permission,
     "/hooks/claude/question": question,
     "/hooks/claude/stop": stop,
+    ...moreSigned,
   };
 
   // Hooks from before the signatures get the empty answer Claude Code reads as "no decision", so nothing breaks in the terminal.
@@ -80,6 +81,7 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
     if (!isJson(req)) return sendJson(res, 415, {});
     const body = await readRawBody(req, EVENT_BODY_LIMIT);
     if (url.pathname === INBOX_ROUTE) return handleInbox(req, res, body);
+    if (Object.hasOwn(modRoutes, url.pathname)) return handleMod(req, res, url.pathname, body);
     if (Object.hasOwn(activityRoutes, url.pathname)) return handleActivity(req, res, url.pathname, body);
     return handleSigned(req, res, url.pathname, body);
   }
@@ -91,7 +93,14 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
     return messages === null ? sendJson(res, 400, { error: "invalid session" }) : sendJson(res, OK_STATUS, { messages });
   }
 
-  const handles = (pathname) => pathname === INBOX_ROUTE || Object.hasOwn(activityRoutes, pathname) || Object.hasOwn(signedRoutes, pathname);
+  // The office's plugin answers with the same token as the inbox; each route says its own status and body.
+  function handleMod(req, res, path, body) {
+    if (hookAuth.activityAccessOf(req) !== HOOK_ACCESS.GRANTED) return sendJson(res, 401, { error: "invalid token" });
+    const { status, body: answer } = modRoutes[path](parseJsonOrNull(body));
+    return sendJson(res, status, answer);
+  }
+
+  const handles = (pathname) => pathname === INBOX_ROUTE || [activityRoutes, signedRoutes, modRoutes].some((routes) => Object.hasOwn(routes, pathname));
 
   return { handles, handle };
 }
