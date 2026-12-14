@@ -11,6 +11,9 @@ export const KIND_BY_EXTENSION = Object.freeze({
   sql: ATTACHMENT_KIND.TEXT, diff: ATTACHMENT_KIND.TEXT, patch: ATTACHMENT_KIND.TEXT,
 });
 
+// The attachments the page shows as pictures, by the type the browser is told.
+export const IMAGE_MEDIA_TYPES = Object.freeze({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp" });
+
 export const ATTACHMENT_BYTES_LIMIT = 8 * 1024 * 1024;
 // Kept long enough for the agent to read them in its next turns, then swept so the folder does not grow forever.
 export const ATTACHMENT_KEEP_MS = 3 * 24 * 60 * 60 * 1000;

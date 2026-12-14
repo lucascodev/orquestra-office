@@ -57,7 +57,28 @@ function narrationOf(record, now) {
     .map((block) => ({ at: Number.isFinite(at) ? at : now, kind: NARRATION, text: clip(redactSecrets(block.text.trim()), TEXT_LIMIT), detail: "" }));
 }
 
-// What the agent wrote to the user between its tools, from new lines of its transcript; secrets in it are masked.
-export function claudeNarrationOf(lines, now = Date.now()) {
-  return lines.flatMap((line) => narrationOf(parsedOrNull(line), now));
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+// Base64 of about 6 MB of image; a bigger one stays in the transcript only.
+const IMAGE_DATA_LIMIT = 8 * 1024 * 1024;
+const IMAGES_PER_PROMPT = 6;
+
+const isShownImage = (block) => block?.type === "image" && block.source?.type === "base64" && IMAGE_TYPES.has(block.source.media_type)
+  && typeof block.source.data === "string" && block.source.data.length <= IMAGE_DATA_LIMIT;
+
+// The images you sent with a message: the hook only says "[Image #1]", the transcript keeps the picture itself.
+function promptImagesOf(record) {
+  const content = record?.type === "user" ? record.message?.content : null;
+  if (!Array.isArray(content)) return [];
+  const images = content.filter(isShownImage).slice(0, IMAGES_PER_PROMPT).map((block) => ({ mediaType: block.source.media_type, data: block.source.data }));
+  if (!images.length) return [];
+  const text = content.filter((block) => block?.type === "text" && typeof block.text === "string").map((block) => block.text).join("\n");
+  return [{ text, images }];
 }
+
+// What the agent wrote to the user between its tools, with secrets masked, and the images you sent with your messages.
+export function claudeTranscriptNewsOf(lines, now = Date.now()) {
+  const records = lines.map(parsedOrNull);
+  return { narration: records.flatMap((record) => narrationOf(record, now)), promptImages: records.flatMap(promptImagesOf) };
+}
+
+export const claudeNarrationOf = (lines, now = Date.now()) => claudeTranscriptNewsOf(lines, now).narration;

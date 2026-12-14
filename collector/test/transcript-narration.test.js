@@ -83,3 +83,35 @@ test("the agent's words land between its tools, and its last words show once, as
     ]);
   });
 });
+
+test("the images you sent with a prompt show in that prompt, whether the transcript line comes before or after its hook", async () => {
+  const { createSessionImages } = await import("../src/history/session-images.js");
+  withTranscripts((root) => {
+    const file = join(root, "C--repo", "s1.jsonl");
+    writeFileSync(file, "");
+    const history = createSessionHistory();
+    let next = 0;
+    const images = createSessionImages({ newId: () => `img-${(next += 1)}` });
+    const activity = createRecordActivity({ store: createOfficeStore(), history, images });
+    const narrationOf = createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: root }).newLinesOf });
+    const send = (hook, extra = {}) => {
+      const payload = { session_id: "s1", cwd: "/repo", transcript_path: SESSION_FILE, hook_event_name: hook, ...extra };
+      activity.record(normalizeClaudeEvent(payload, 1), claudeHistoryEntry(payload, 1), narrationOf(payload));
+    };
+    const userLine = (text) => JSON.stringify({ type: "user", message: { role: "user", content: [
+      { type: "text", text }, { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } },
+      { type: "image", source: { type: "base64", media_type: "image/svg+xml", data: "PHN2Zz4=" } },
+    ] } });
+
+    appendFileSync(file, `${userLine("[Image #1] veja o erro")}\n`);
+    send("UserPromptSubmit", { prompt: "[Image #1] veja o erro" });
+    send("UserPromptSubmit", { prompt: "[Image #2] e agora?" });
+    appendFileSync(file, `${userLine("[Image #2] e agora?")}\n`);
+    send("PreToolUse", { tool_name: "Read", tool_use_id: "r1", tool_input: { file_path: "/repo/a.js" } });
+
+    const prompts = history.of("claude:s1").filter((entry) => entry.kind === "prompt");
+    assert.deepEqual(prompts.map((entry) => entry.images), [["img-1"], ["img-2"]]);
+    assert.deepEqual(images.get("img-1"), { mediaType: "image/png", data: "iVBORw0KGgo=" });
+    assert.equal(images.get("missing"), null);
+  });
+});

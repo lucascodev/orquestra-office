@@ -1,4 +1,4 @@
-import { claudeNarrationOf, claudeTranscriptAgentKeyOf, claudeTranscriptPathOf } from "./claude-transcript.js";
+import { claudeTranscriptAgentKeyOf, claudeTranscriptNewsOf, claudeTranscriptPathOf } from "./claude-transcript.js";
 
 /**
  * What the agent behind a hook wrote since its last hook, read from its transcript through readNewLines(relativePath).
@@ -8,6 +8,7 @@ export function createClaudeNarrationSource({ readNewLines, now = Date.now }) {
   return function narrationOf(payload) {
     const path = claudeTranscriptPathOf(payload);
     if (!path) return null;
-    return { agentKey: claudeTranscriptAgentKeyOf(payload), entries: claudeNarrationOf(readNewLines(path), now()) };
+    const { narration, promptImages } = claudeTranscriptNewsOf(readNewLines(path), now());
+    return { agentKey: claudeTranscriptAgentKeyOf(payload), entries: narration, promptImages };
   };
 }

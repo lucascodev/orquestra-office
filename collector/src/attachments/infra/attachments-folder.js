@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OWNER_ONLY_FILE = 0o600;
 const ID_LENGTH = 8;
+// Only a name this folder gave out is ever read back: the random prefix and a safe name, never a path.
+const SAVED_NAME = /^[0-9a-f]{8}-[\w.-]{1,80}$/;
+const MISSING = new Set(["ENOENT", "EISDIR"]);
 
 // The folder on your machine where attachments wait for the agent; each file gets a random prefix so none overwrites another.
 export function createAttachmentsFolder({ dir }) {
@@ -21,5 +24,15 @@ export function createAttachmentsFolder({ dir }) {
     }
   }
 
-  return { save, removeOlderThan };
+  function read(fileName) {
+    if (typeof fileName !== "string" || !SAVED_NAME.test(fileName)) return null;
+    try {
+      return readFileSync(join(dir, fileName));
+    } catch (error) {
+      if (MISSING.has(error.code)) return null;
+      throw error;
+    }
+  }
+
+  return { save, read, removeOlderThan };
 }

@@ -1,4 +1,6 @@
 import { createBootstrapPairing } from "./access/application/bootstrap-pairing.js";
+import { randomUUID } from "node:crypto";
+import { createReadAttachmentImage } from "./attachments/application/read-attachment-image.js";
 import { createSaveAttachment } from "./attachments/application/save-attachment.js";
 import { ATTACHMENT_KEEP_MS } from "./attachments/domain/attachment-rules.js";
 import { createAttachmentsFolder } from "./attachments/infra/attachments-folder.js";
@@ -23,6 +25,7 @@ import { createOutbox } from "./control/domain/outbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
+import { createSessionImages } from "./history/session-images.js";
 import { createEventStream } from "./http/event-stream.js";
 import { createHookAuth } from "./http/hook-auth.js";
 import { createHookRoutes } from "./http/hook-routes.js";
@@ -48,6 +51,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const decisions = createPendingDecisions({ holdMs });
   const outbox = createOutbox();
   const history = createSessionHistory();
+  const images = createSessionImages({ newId: randomUUID });
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
@@ -81,7 +85,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     isSecretMissing: () => officeKey.isMissing(),
   });
 
-  const activity = createRecordActivity({ store, history, parseTestOutput });
+  const activity = createRecordActivity({ store, history, images, parseTestOutput });
   const hasViewers = () => {
     applyCurrentKey();
     return stream.viewerCount() > 0;
@@ -101,6 +105,8 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const officeApi = createOfficeApiRoutes({
     store,
     history,
+    images,
+    readAttachmentImage: createReadAttachmentImage({ folder: attachmentsFolder }),
     stream,
     officeView,
     decidePendingRequest: createDecidePendingRequest({ decisions }),

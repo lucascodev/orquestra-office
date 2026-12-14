@@ -63,3 +63,17 @@ test("attachments older than the cutoff are swept, newer ones stay", () => {
     assert.deepEqual(readdirSync(dir).map((name) => name.slice(9)), ["new.txt"]);
   });
 });
+
+test("an attached image is read back only by a name the folder gave out, and only as an image", async () => {
+  const { createReadAttachmentImage } = await import("../src/attachments/application/read-attachment-image.js");
+  withFolder((dir) => {
+    const folder = createAttachmentsFolder({ dir });
+    const image = folder.save("tela.png", base64("png"));
+    const notes = folder.save("notas.md", base64("# notas"));
+    const read = createReadAttachmentImage({ folder });
+    assert.deepEqual(read(image), { mediaType: "image/png", bytes: Buffer.from("png") });
+    assert.equal(read(notes), null);
+    assert.equal(read("../../secret.png"), null);
+    assert.equal(read("00000000-missing.png"), null);
+  });
+});

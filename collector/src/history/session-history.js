@@ -33,5 +33,14 @@ export function createSessionHistory() {
     if (entries.length && isRepeated(entries.at(-1))) byAgent.set(agentKey, entries.slice(0, -1));
   }
 
-  return { add, prepend, settle, removeLastIf, of: entriesOf };
+  // Adds fields to the latest entry that matches, such as the images of the prompt they came with; false when none matches.
+  function updateLast(agentKey, matches, fieldsOf) {
+    const entries = entriesOf(agentKey);
+    const index = entries.findLastIndex(matches);
+    if (index === -1) return false;
+    byAgent.set(agentKey, entries.with(index, { ...entries[index], ...fieldsOf(entries[index]) }));
+    return true;
+  }
+
+  return { add, prepend, settle, removeLastIf, updateLast, of: entriesOf };
 }

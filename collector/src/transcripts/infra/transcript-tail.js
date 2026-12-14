@@ -3,7 +3,8 @@ import { join } from "node:path";
 
 // A new file is read from its last part only: what came before the collector saw it is the past, not news.
 const FIRST_READ_BYTES = 64 * 1024;
-const READ_LIMIT_BYTES = 1024 * 1024;
+// A message with pasted images is one line of several megabytes; a smaller window would cut it and lose it.
+const READ_LIMIT_BYTES = 24 * 1024 * 1024;
 const FILE_LIMIT = 300;
 const NEWLINE = 0x0a;
 const QUIET_ERRORS = new Set(["ENOENT", "ENOTDIR", "EACCES", "EPERM"]);

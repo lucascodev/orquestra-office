@@ -1,7 +1,7 @@
 import { ATTACHMENT_OUTCOME } from "../attachments/application/save-attachment.js";
 import { OUTCOME } from "../control/application/outcome.js";
 import { isNonce } from "../shared/auth/signed-message.js";
-import { readJsonBody, sendJson } from "./json-io.js";
+import { readJsonBody, sendImage, sendJson } from "./json-io.js";
 import { decodePathSegment } from "./url-path.js";
 
 const API_BODY_LIMIT = 64 * 1024;
@@ -19,8 +19,9 @@ const STATUS_OF_ATTACHMENT = {
 };
 const RUNNER_TICKET_ROUTE = "/api/runner-ticket";
 const NO_PLAN = Object.freeze({ plan: null });
+const ATTACHMENT_FILE_ROUTE = /^\/api\/attachments\/([\w.-]+)$/;
 
-export function createOfficeApiRoutes({ store, history, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, panelAuth, signRunnerTicket }) {
+export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket }) {
   // The runner on this machine trusts a page that brings its nonce signed with the office key; only a paired page gets one.
   function runnerTicket(res, nonce) {
     if (!isNonce(nonce)) return sendJson(res, 400, { error: "invalid nonce" });
@@ -61,9 +62,20 @@ export function createOfficeApiRoutes({ store, history, stream, officeView, deci
     "/api/stream": (req, res, url, session) => stream.subscribe(req, res, session.device.id),
     "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: history.of(url.searchParams.get("key") ?? "") }),
     "/api/agents/plan": (req, res, url) => sendJson(res, 200, store.planOf(url.searchParams.get("key") ?? "") ?? NO_PLAN),
+    "/api/history-images": (req, res, url) => {
+      const image = images.get(url.searchParams.get("id") ?? "");
+      return image ? sendImage(res, image.mediaType, Buffer.from(image.data, "base64")) : sendJson(res, 404, {});
+    },
   };
 
+  function attachmentImage(res, fileName) {
+    const image = readAttachmentImage(fileName);
+    return image ? sendImage(res, image.mediaType, image.bytes) : sendJson(res, 404, {});
+  }
+
   function get(req, res, url, session) {
+    const attachmentFile = url.pathname.match(ATTACHMENT_FILE_ROUTE);
+    if (attachmentFile) return attachmentImage(res, attachmentFile[1]);
     if (!Object.hasOwn(getRoutes, url.pathname)) return sendJson(res, 404, {});
     return getRoutes[url.pathname](req, res, url, session);
   }
