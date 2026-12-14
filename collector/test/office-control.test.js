@@ -172,6 +172,23 @@ test("a message waits in the outbox and is delivered when the turn ends",() => w
   assert.deepEqual((await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" })).body, { messages: [] });
 }));
 
+test("the mod in a running session takes its messages mid-turn, and asking marks the session as having the mod", () => withOffice(async (base) => {
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "SessionStart" });
+  assert.deepEqual((await stateOf(base)).inbox, []);
+  assert.deepEqual(await (await postActivity(base, "/mod/inbox", { session_id: "s1" })).json(), { messages: [] });
+  assert.deepEqual((await stateOf(base)).inbox, ["claude:s1"]);
+
+  assert.equal((await post(`${base}/api/agents/message`, { key: "claude:s1", text: "/model claude-sonnet-5-5" })).status, 200);
+  assert.deepEqual(await (await postActivity(base, "/mod/inbox", { session_id: "s1" })).json(), { messages: ["/model claude-sonnet-5-5"] });
+  assert.deepEqual((await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" })).body, { messages: [] });
+}));
+
+test("the inbox refuses a wrong token and a session id that is not one", () => withOffice(async (base) => {
+  assert.equal((await postActivity(base, "/mod/inbox", { session_id: "s1" }, Buffer.alloc(32, 7))).status, 401);
+  assert.equal((await postActivity(base, "/mod/inbox", { session_id: "../s1" })).status, 400);
+  assert.deepEqual((await stateOf(base)).inbox, []);
+}));
+
 test("history keeps the conversation text, the office state never does", () => withOffice(async (base) => {
   await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "UserPromptSubmit", prompt: "rename the secret module" });
   await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git mv secret.js vault.js" } });

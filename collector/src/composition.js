@@ -22,6 +22,8 @@ import { createHoldQuestion } from "./control/application/hold-question.js";
 import { createHoldRequest } from "./control/application/hold-request.js";
 import { createSendMessageToAgent } from "./control/application/send-message-to-agent.js";
 import { createOutbox } from "./control/domain/outbox.js";
+import { createInboxPresence } from "./control/domain/inbox-presence.js";
+import { createTakeInbox } from "./control/application/take-inbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
@@ -50,18 +52,19 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
 
   const decisions = createPendingDecisions({ holdMs });
   const outbox = createOutbox();
+  const inboxPresence = createInboxPresence();
   const history = createSessionHistory();
   const images = createSessionImages({ newId: randomUUID });
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
-  const officeView = createPublicOfficeView({ store, decisions, outbox, security });
+  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence });
   const stream = createEventStream({
     snapshot: () => {
       applyCurrentKey();
       return officeView();
     },
-    sources: [store, decisions, outbox, legacyHooks],
+    sources: [store, decisions, outbox, legacyHooks, inboxPresence],
   });
 
   const devicesFile = dataDir ? createDeviceSessionsFile(dataDir) : null;
@@ -97,6 +100,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     holdPermission: createHoldPermission({ holdRequest, activity }),
     holdQuestion: createHoldQuestion({ holdRequest, activity }),
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
+    takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
     hookAuth,
     legacyHooks,
     narrationOf: createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: transcriptsDir }).newLinesOf }),
@@ -136,6 +140,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
       legacyHooks.sweep();
       applyCurrentKey();
       attachmentsFolder?.removeOlderThan(Date.now() - ATTACHMENT_KEEP_MS);
+      inboxPresence.sweep();
     } catch (error) {
       console.error("office sweep failed:", error);
     }

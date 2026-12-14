@@ -12,8 +12,9 @@ const EVENT_BODY_LIMIT = 8 * 1024 * 1024;
 const OK_STATUS = 200;
 const LEGACY_ANSWER = Object.freeze({});
 const NO_NARRATION = () => null;
+const INBOX_ROUTE = "/mod/inbox";
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
   const record = (payload) => activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload), payload?.session_id ? narrationOf(payload) : null);
 
@@ -71,11 +72,19 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
   async function handle(req, res, url) {
     if (!isJson(req)) return sendJson(res, 415, {});
     const body = await readRawBody(req, EVENT_BODY_LIMIT);
+    if (url.pathname === INBOX_ROUTE) return handleInbox(req, res, body);
     if (Object.hasOwn(activityRoutes, url.pathname)) return handleActivity(req, res, url.pathname, body);
     return handleSigned(req, res, url.pathname, body);
   }
 
-  const handles = (pathname) => Object.hasOwn(activityRoutes, pathname) || Object.hasOwn(signedRoutes, pathname);
+  // The mod sends the same activity token as the hooks and gets back the messages waiting for its session.
+  function handleInbox(req, res, body) {
+    if (hookAuth.activityAccessOf(req) !== HOOK_ACCESS.GRANTED) return sendJson(res, 401, { error: "invalid token" });
+    const messages = takeInbox(parseJsonOrNull(body)?.session_id);
+    return messages === null ? sendJson(res, 400, { error: "invalid session" }) : sendJson(res, OK_STATUS, { messages });
+  }
+
+  const handles = (pathname) => pathname === INBOX_ROUTE || Object.hasOwn(activityRoutes, pathname) || Object.hasOwn(signedRoutes, pathname);
 
   return { handles, handle };
 }
