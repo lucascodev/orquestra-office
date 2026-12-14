@@ -116,6 +116,10 @@ button:disabled { cursor: not-allowed; }
 .chip-remove { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); cursor: pointer; }
 .chip-remove:hover { background: var(--bg-hover); color: var(--text); }
 .chip-remove svg { width: 12px; height: 12px; }
+.prompt-images { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.prompt-image { display: block; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-canvas); }
+.prompt-image:hover { border-color: var(--accent); }
+.prompt-image img { display: block; max-width: 220px; max-height: 140px; object-fit: contain; }
 .prompt-attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .prompt-attachments li { padding: 1px var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-full); font: 11px var(--font-mono); color: var(--muted); }
 .composer-status { font-size: 12px; color: var(--muted); }

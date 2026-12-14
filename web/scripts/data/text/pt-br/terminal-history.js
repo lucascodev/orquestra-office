@@ -5,6 +5,7 @@ export const HISTORY_TEXT = {
   viaOffice: "pelo escritório",
   reply: "Resposta",
   brief: "Tarefa recebida",
+  image: "Imagem",
   report: "Relatório de um subagente",
   reportFrom: "Relatório de {who}",
   messageTo: "para {who}",

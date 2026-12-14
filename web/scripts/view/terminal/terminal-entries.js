@@ -1,4 +1,5 @@
 import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { isImageName } from "../../domain/composer/attachment-check.js";
 import { splitAttachments } from "../../domain/composer/attachment-message.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
@@ -173,11 +174,25 @@ function renderGroup(items) {
 
 const renderLabel = (text, at, extra = "") => `<div class="entry-label"><span>${esc(text)}</span>${extra}${stamp(at)}</div>`;
 
-// A message sent with attachments shows their names; the paths are for the agent.
+const historyImageUrl = (id) => `/api/history-images?id=${encodeURIComponent(id)}`;
+const attachmentUrl = (fileName) => `/api/attachments/${encodeURIComponent(fileName)}`;
+
+const renderThumbnail = (url, label) => `<a class="prompt-image" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(label)}"><img src="${esc(url)}" alt="${esc(label)}" loading="lazy"></a>`;
+
+// Images show as thumbnails that open whole; other attachments by name. The paths in the text are for the agent.
+function renderAttached(images, attachments) {
+  const pictures = [
+    ...images.map((id, index) => renderThumbnail(historyImageUrl(id), `${HISTORY_TEXT.image} ${index + 1}`)),
+    ...attachments.filter(({ name }) => isImageName(name)).map(({ name, fileName }) => renderThumbnail(attachmentUrl(fileName), name)),
+  ];
+  const files = attachments.filter(({ name }) => !isImageName(name)).map(({ name }) => `<li>${esc(name)}</li>`);
+  return `${pictures.length ? `<div class="prompt-images">${pictures.join("")}</div>` : ""}${files.length ? `<ul class="prompt-attachments">${files.join("")}</ul>` : ""}`;
+}
+
 function renderPrompt(entry, label) {
-  const { text, names } = splitAttachments(entry.text);
-  const attached = names.length ? `<ul class="prompt-attachments">${names.map((name) => `<li>${esc(name)}</li>`).join("")}</ul>` : "";
-  return `<div class="entry prompt">${renderLabel(label, entry.at)}${text ? `<div class="prompt-text">${esc(text)}</div>` : ""}${attached}</div>`;
+  const { text, attachments } = splitAttachments(entry.text);
+  const images = Array.isArray(entry.images) ? entry.images : [];
+  return `<div class="entry prompt">${renderLabel(label, entry.at)}${text ? `<div class="prompt-text">${esc(text)}</div>` : ""}${renderAttached(images, attachments)}</div>`;
 }
 
 const renderBrief = (entry) => `<details class="entry brief" data-entry-key="${esc(entryKeyOf(entry))}">

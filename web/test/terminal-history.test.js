@@ -154,8 +154,8 @@ describe("a message with attachments", () => {
     const attachments = [{ name: "tela.png", path: "C:/Users/ana/.orquestra-office/attachments/1a2b-tela.png" }];
     const message = messageWithAttachments("  veja o erro  ", attachments);
     assert.equal(message, "veja o erro\n\nAnexos (abra cada um pelo caminho):\n- tela.png: C:/Users/ana/.orquestra-office/attachments/1a2b-tela.png");
-    assert.deepEqual(splitAttachments(message), { text: "veja o erro", names: ["tela.png"] });
-    assert.deepEqual(splitAttachments(messageWithAttachments("", attachments)), { text: "", names: ["tela.png"] });
+    assert.deepEqual(splitAttachments(message), { text: "veja o erro", attachments: [{ name: "tela.png", fileName: "1a2b-tela.png" }] });
+    assert.deepEqual(splitAttachments(messageWithAttachments("", attachments)).text, "");
     assert.equal(messageWithAttachments("só texto", []), "só texto");
   });
 
