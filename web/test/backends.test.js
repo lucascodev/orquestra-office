@@ -90,7 +90,7 @@ describe("data source", () => {
     await createDataSource((state) => states.push(state)).start([backend]);
     assert.deepEqual(states, [{
       mode: "fake", projects: {}, pending: [], outbox: {}, usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
-      runner: { isAvailable: true, liveAgents: { [LIVE_AGENT]: "working" }, liveOptions: { [LIVE_AGENT]: { model: null, mode: null } } },
+      inbox: [], runner: { isAvailable: true, liveAgents: { [LIVE_AGENT]: "working" }, liveOptions: { [LIVE_AGENT]: { model: null, mode: null } } },
     }]);
   });
 });

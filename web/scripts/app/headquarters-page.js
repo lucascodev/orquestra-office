@@ -48,7 +48,7 @@ const PHONE_DOCKED_PANELS = {
 const PHONE_QUERY = "(max-width: 719px)";
 const FLOATING_PANELS = ".hq-panel, .hq-alert, .hq-sheet-panel";
 const EMPTY_STATE = {
-  mode: "connecting", projects: {}, pending: [], outbox: {}, usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
+  mode: "connecting", projects: {}, pending: [], outbox: {}, inbox: [], usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
   runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
 };
 const UNPAIRED_MODE = "unpaired";
@@ -182,6 +182,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       queued: state.outbox[agent.key] ?? 0,
       liveStatus,
       liveSession: state.runner.liveOptions?.[agent.key] ?? null,
+      hasMod: state.inbox.includes(agent.key),
       canReceiveMessages: Boolean(liveStatus) || canReceiveMessages(agent),
       projectName: project.name,
       colleagues: project.agents,

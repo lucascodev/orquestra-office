@@ -8,6 +8,7 @@ import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
 import { SESSION_OPTION_TEXT } from "../data/text/pt-br/session-options.js";
 import { messageWithAttachments } from "../domain/composer/attachment-message.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
+import { OPTION_ROUTE } from "../data/session-options.js";
 import { createComposer } from "./composer.js";
 import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
@@ -163,12 +164,20 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     return undefined;
   });
 
+  // A live session switches through the runner; a session with the mod gets the slash command as a message it runs.
+  const SWITCHES = {
+    [OPTION_ROUTE.RUNNER]: (option, value) => control.setSessionOption(agentKey, option, value),
+    [OPTION_ROUTE.COMMAND]: (option, value) => control.sendMessage(agentKey, `/${option} ${value}`),
+  };
+  const SWITCHED_TEXT = { [OPTION_ROUTE.RUNNER]: SESSION_OPTION_TEXT.switched, [OPTION_ROUTE.COMMAND]: SESSION_OPTION_TEXT.commandSent };
+
   async function switchOption(select) {
     const form = select.closest("form");
-    const text = SESSION_OPTION_TEXT[select.dataset.sessionOption];
+    const { sessionOption: option, route } = select.dataset;
+    const text = SESSION_OPTION_TEXT[option];
     const value = text.values[select.value];
-    const wasSwitched = await control.setSessionOption(agentKey, select.dataset.sessionOption, select.value).catch(() => false);
-    showStatus(form, fillPhrase(wasSwitched ? SESSION_OPTION_TEXT.switched : SESSION_OPTION_TEXT.failed, { label: text.label, value }), !wasSwitched);
+    const wasSwitched = await (ownValueOf(SWITCHES, route)?.(option, select.value) ?? Promise.resolve(false)).catch(() => false);
+    showStatus(form, fillPhrase(wasSwitched ? SWITCHED_TEXT[route] : SESSION_OPTION_TEXT.failed, { label: text.label, value }), !wasSwitched);
   }
 
   sheet.addEventListener("change", (event) => {

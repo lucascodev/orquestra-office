@@ -9,7 +9,7 @@ export function createDataSource(onState) {
   function publish({ mode, office, runner }) {
     sessions = runner.sessions;
     onState({
-      mode, projects: { ...office.projects }, pending: office.pending ?? [], outbox: office.outbox ?? {}, usage: office.usage ?? null,
+      mode, projects: { ...office.projects }, pending: office.pending ?? [], outbox: office.outbox ?? {}, inbox: office.inbox ?? [], usage: office.usage ?? null,
       accounts: office.accounts ?? null, timeline: office.timeline ?? null, generatedAt: office.generatedAt ?? null, security: office.security ?? null,
       runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions), liveOptions: liveOptionsOf(runner.sessions) },
     });

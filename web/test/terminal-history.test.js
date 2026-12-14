@@ -167,3 +167,14 @@ describe("a message with attachments", () => {
     assert.equal(attachmentProblemOf({ name: "a.md", size: 10 }, 6), "count");
   });
 });
+
+describe("the message box of a session with the office's mod", () => {
+  it("offers model and effort, switched by slash command, and no permission mode", async () => {
+    const { renderComposer } = await import("../scripts/view/sheet/composer-view.js");
+    const html = renderComposer({ agentName: "Ana", hint: "Chega na hora, no meio do turno.", hasMod: true });
+    assert.match(html, /data-session-option="model" data-route="command"/);
+    assert.match(html, /data-session-option="effort" data-route="command"/);
+    assert.doesNotMatch(html, /data-session-option="mode"/);
+    assert.doesNotMatch(renderComposer({ agentName: "Ana", hint: "x" }), /data-session-option/);
+  });
+});
