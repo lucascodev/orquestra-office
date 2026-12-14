@@ -105,6 +105,43 @@ test("another site cannot approve a pending permission", () => withOffice(async 
   viewer.abort();
 }));
 
+const SUGGESTED = [
+  { type: "addRules", rules: [{ toolName: "Bash", ruleContent: "npm test:*" }], behavior: "allow", destination: "localSettings" },
+  { type: "addDirectories", directories: ["/home/dev/shared"], destination: "session" },
+];
+
+test("a permission shows what not asking again would allow, as Claude Code suggested it", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = postSigned(base, "/hooks/claude/permission", { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command: "npm test" }, permission_suggestions: SUGGESTED });
+  const request = await pendingRequest(base);
+  assert.deepEqual(request.rememberRules, ["Bash(npm test:*)", "/home/dev/shared"]);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "allow", remember: true });
+  assert.deepEqual((await hook).body, { decision: { behavior: "allow", remember: true } });
+  viewer.abort();
+}));
+
+test("not asking again is dropped when Claude Code suggested nothing to remember", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  const request = await pendingRequest(base);
+  assert.deepEqual(request.rememberRules, []);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "allow", remember: true, mode: "acceptEdits" });
+  assert.deepEqual((await hook).body, { decision: { behavior: "allow" } });
+  viewer.abort();
+}));
+
+test("an approved plan carries how edits go next, and only the two ways the terminal offers", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const accepting = planHook(base, "# Plan\n1. Ship");
+  await post(`${base}/api/decisions/${(await pendingRequest(base)).id}`, { behavior: "allow", mode: "acceptEdits" });
+  assert.deepEqual((await accepting).body, { decision: { behavior: "allow", mode: "acceptEdits" } });
+
+  const bypassing = planHook(base, "# Plan\n1. Ship again");
+  await post(`${base}/api/decisions/${(await pendingRequest(base)).id}`, { behavior: "allow", mode: "bypassPermissions" });
+  assert.deepEqual((await bypassing).body, { decision: { behavior: "allow" } });
+  viewer.abort();
+}));
+
 // Claude Code keeps the hook running after you decide in the terminal, so the office learns it from the next hooks.
 const RM_BUILD = { tool_name: "Bash", tool_input: { command: "rm -rf build" } };
 const planHook = (base, plan) => postSigned(base, "/hooks/claude/permission", { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "ExitPlanMode", tool_input: { plan } });

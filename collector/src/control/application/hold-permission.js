@@ -23,10 +23,10 @@ function planRequestOf(toolInput) {
 }
 
 export function createHoldPermission({ holdRequest, activity }) {
-  return async function holdPermission({ actor, toolName, toolInput, onAbort }) {
+  return async function holdPermission({ actor, toolName, toolInput, rememberRules = [], onAbort }) {
     const tool = requestedTool(toolName, toolInput);
     const isPlan = toolName === PLAN_TOOL;
-    const plan = isPlan ? planRequestOf(toolInput) : {};
+    const plan = isPlan ? planRequestOf(toolInput) : { rememberRules };
     const tags = { toolName, inputKey: toolInputKeyOf(toolInput), isPlan };
     const answer = await holdRequest(actor, { kind: "permission", ...tool, ...plan }, onAbort, tags);
     if (!answer) return null;

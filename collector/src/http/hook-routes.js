@@ -1,6 +1,7 @@
 import { claudeActorOf, normalizeClaudeEvent } from "../claude/claude-event.js";
 import { claudeHistoryEntry } from "../claude/claude-history-entry.js";
 import { decidedElsewhereSignalOf } from "../claude/decided-elsewhere-signal.js";
+import { rememberRulesOf } from "../claude/remember-rules.js";
 import { questionsOf } from "../claude/hook-questions.js";
 import { answersOf, permissionDecisionOf, queuedMessagesOf } from "../claude/hook-responses.js";
 import { normalizeStatusline } from "../claude/statusline-reading.js";
@@ -26,7 +27,7 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
 
   async function permission(payload, onAbort) {
     record(payload);
-    return permissionDecisionOf(await holdPermission({ actor: actorOf(payload), toolName: payload?.tool_name, toolInput: payload?.tool_input, onAbort }));
+    return permissionDecisionOf(await holdPermission({ actor: actorOf(payload), toolName: payload?.tool_name, toolInput: payload?.tool_input, rememberRules: rememberRulesOf(payload?.permission_suggestions), onAbort }));
   }
 
   async function question(payload, onAbort) {
