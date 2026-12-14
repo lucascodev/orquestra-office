@@ -115,6 +115,7 @@ node hooks/open-office.mjs
 - The last command opens the office, already paired, in your default browser.
 - Claude Code and Codex sessions opened **after** the install show up on their own.
 - For the live terminal and instant messages, also start the runner: `node runner/src/main.js`.
+- The container only watches: it runs as an unprivileged user on a read-only file system, with no Linux capabilities and no way to gain privileges. It can write only to its `office-data` volume and to `~/.orquestra-office/attachments`; it reads `~/.claude/projects` and nothing else of yours. Its health check (`/health`) makes `docker ps` show it as unhealthy when it stops answering.
 
 After you pull a new version, run both installers again and `docker compose up -d --build`.
 

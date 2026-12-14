@@ -115,6 +115,7 @@ node hooks/open-office.mjs
 - O último comando abre o escritório, já pareado, no navegador padrão.
 - As sessões do Claude Code e do Codex abertas **depois** da instalação aparecem sozinhas.
 - Para ter terminal ao vivo e mensagem na hora, ligue também o executor: `node runner/src/main.js`.
+- O container só observa: roda com usuário sem privilégios, sistema de arquivos só leitura, sem capabilities do Linux e sem como ganhar privilégios. Só grava no volume `office-data` e em `~/.orquestra-office/attachments`, e só lê `~/.claude/projects` da sua máquina. A checagem de saúde (`/health`) faz o `docker ps` mostrar o container como unhealthy quando ele para de responder.
 
 Depois de atualizar esta pasta, rode de novo os dois instaladores e `docker compose up -d --build`.
 
