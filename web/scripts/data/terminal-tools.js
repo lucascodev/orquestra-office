@@ -5,7 +5,7 @@ export const TOOL_KINDS = {
   WebFetch: "web", WebSearch: "web",
   Agent: "delegate", Task: "delegate", SendMessage: "message",
   TodoWrite: "plan", TaskCreate: "plan", TaskUpdate: "plan",
-  AskUserQuestion: "ask", ExitPlanMode: "ask",
+  AskUserQuestion: "ask", ExitPlanMode: "approval",
 };
 
 export const CODE_LANGUAGES = {

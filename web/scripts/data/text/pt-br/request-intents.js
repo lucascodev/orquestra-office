@@ -16,4 +16,5 @@ export const REQUEST_INTENTS = {
   "send-message": { withSubject: "quer mandar uma mensagem: {subject}", withoutSubject: "quer mandar uma mensagem" },
   "use-tool": USE_TOOL,
   "ask-question": QUESTION_INTENT,
+  "present-plan": "quer que você aprove o plano",
 };

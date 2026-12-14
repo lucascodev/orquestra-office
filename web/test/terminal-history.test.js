@@ -13,6 +13,7 @@ import { historyBlocks, readCountsOf } from "../scripts/domain/terminal/history-
 import { linePreviewOf, linesOf } from "../scripts/domain/terminal/line-preview.js";
 import { splitFilePath } from "../scripts/domain/terminal/file-path.js";
 import { changeCountsOf } from "../scripts/domain/terminal/change-counts.js";
+import { askedQuestionsOf, hasAskedQuestions } from "../scripts/domain/terminal/asked-questions.js";
 import { splitHighlightedLines } from "../scripts/view/terminal/highlighted-lines.js";
 
 const tool = (toolName, extra = {}) => ({ kind: "tool", toolName, at: 1, detail: "", ...extra });
@@ -220,5 +221,37 @@ describe("a file a tool touched", () => {
   it("does not count a file of which only the start was kept", () => {
     assert.equal(changeCountsOf("code", `${"x".repeat(2_100)}…`), null);
     assert.equal(changeCountsOf("code", ""), null);
+  });
+});
+
+describe("a question an agent asked", () => {
+  const questions = [
+    { question: "Onde fica o time?", header: "Lugar", multiSelect: false, options: [{ label: "Local", description: "No projeto" }, { label: "Plugin" }] },
+    { question: "O que entra?", header: "Itens", multiSelect: true, options: [{ label: "Agents" }, { label: "Skills" }, { label: "Hooks" }] },
+  ];
+  const picked = (asked) => asked.options.filter((option) => option.isPicked).map((option) => option.label);
+
+  it("marks the option each answer picked, several in a multiple choice", () => {
+    const asked = askedQuestionsOf(tool("AskUserQuestion", { questions, answers: ["Plugin", "Agents, Hooks"] }));
+    assert.deepEqual(asked.map(picked), [["Plugin"], ["Agents", "Hooks"]]);
+    assert.deepEqual(asked.map((item) => item.isOwnAnswer), [false, false]);
+    assert.equal(asked[0].options[0].description, "No projeto");
+  });
+
+  it("keeps an answer typed instead of an option, and picks nothing while unanswered", () => {
+    const asked = askedQuestionsOf(tool("AskUserQuestion", { questions, answers: ["Os dois"] }));
+    assert.deepEqual([asked[0].isOwnAnswer, asked[0].answer, picked(asked[0])], [true, "Os dois", []]);
+    assert.deepEqual([asked[1].isOwnAnswer, picked(asked[1])], [false, []]);
+  });
+
+  it("reads the questions of a history kept before they came apart, from the raw input", () => {
+    const old = tool("AskUserQuestion", { detail: JSON.stringify({ questions }, null, 2) });
+    assert.deepEqual(askedQuestionsOf(old).map((item) => item.header), ["Lugar", "Itens"]);
+    assert.equal(hasAskedQuestions(old), true);
+  });
+
+  it("has nothing to show for a raw input that was cut or another tool", () => {
+    assert.equal(hasAskedQuestions(tool("AskUserQuestion", { detail: `${JSON.stringify({ questions }).slice(0, 40)}…` })), false);
+    assert.equal(hasAskedQuestions(tool("Bash", { detail: JSON.stringify({ questions }) })), false);
   });
 });

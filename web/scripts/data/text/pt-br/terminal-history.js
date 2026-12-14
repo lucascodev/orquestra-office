@@ -26,6 +26,9 @@ export const HISTORY_TEXT = {
   source: "ver o texto cru",
   clipped: "Mostrando só o começo do arquivo.",
   explored: "Explorou o código",
+  picked: "escolhida",
+  ownAnswer: "Resposta: {answer}",
+  multiSelect: "mais de uma resposta",
   toolStates: { running: "rodando", ok: "concluído", failed: "falhou", unknown: "sem resultado" },
   readCounts: {
     Read: { one: "{count} leitura", other: "{count} leituras" },

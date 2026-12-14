@@ -1,4 +1,4 @@
-import { CARD_TOOL_KINDS, FILE_TOOL_NAMES, LINE_PREVIEWS } from "../../data/terminal-previews.js";
+import { CARD_TOOL_KINDS, FILE_CHANGE_KINDS, FILE_TOOL_NAMES, LINE_PREVIEWS } from "../../data/terminal-previews.js";
 import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
 import { isImageName } from "../../domain/composer/attachment-check.js";
 import { splitAttachments } from "../../domain/composer/attachment-message.js";
@@ -16,6 +16,8 @@ import { splitFilePath } from "../../domain/terminal/file-path.js";
 import { linePreviewOf, linesOf } from "../../domain/terminal/line-preview.js";
 import { describeToolEntry, diffLines, isClippedDetail, toolLabelOf } from "../../domain/terminal/terminal-format.js";
 import { textPreviewOf } from "../../domain/terminal/text-preview.js";
+import { hasAskedQuestions } from "../../domain/terminal/asked-questions.js";
+import { renderAskedQuestions } from "./asked-questions-view.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
@@ -151,6 +153,7 @@ function renderRow(entry, tool, state, colleagueOf = NO_COLLEAGUES, changes = ""
 
 function cardBodyOf(entry, tool, state, key) {
   const parts = [];
+  if (hasAskedQuestions(entry)) parts.push(renderAskedQuestions(entry));
   const render = ownValueOf(CARD_DETAIL_RENDERERS, tool.format);
   if (entry.detail && render) parts.push(render(entry.detail, tool.language, key));
   if (entry.output) parts.push(renderOutput(entry, key));
@@ -159,10 +162,12 @@ function cardBodyOf(entry, tool, state, key) {
   return parts.join("");
 }
 
+const changesBadgeOf = (entry, tool) => (FILE_CHANGE_KINDS.has(tool.kind) ? renderChanges(changeCountsOf(tool.format, entry.detail)) : "");
+
 // Commands and file changes stay open, as cards with what ran and what came out; long parts close to their ends.
 function renderCard(entry, tool, state, colleagueOf) {
   const key = entryKeyOf(entry);
-  const changes = tool.kind === SHELL_KIND ? exitBadgeOf(entry) : renderChanges(changeCountsOf(tool.format, entry.detail));
+  const changes = tool.kind === SHELL_KIND ? exitBadgeOf(entry) : changesBadgeOf(entry, tool);
   const row = renderRow(entry, tool, state, colleagueOf, changes);
   const body = cardBodyOf(entry, tool, state, key);
   return `<div class="entry tool is-card" data-kind="${esc(tool.kind)}" data-state="${state}" data-entry-key="${esc(key)}">${row}${body ? `<div class="tool-card">${body}</div>` : ""}</div>`;
@@ -177,7 +182,7 @@ function detailsBodyOf(entry, tool) {
 
 function renderTool(entry, state, colleagueOf) {
   const tool = describeToolEntry(entry);
-  if (CARD_TOOL_KINDS.has(tool.kind)) return renderCard(entry, tool, state, colleagueOf);
+  if (CARD_TOOL_KINDS.has(tool.kind) || hasAskedQuestions(entry)) return renderCard(entry, tool, state, colleagueOf);
   const attributes = `class="entry tool" data-kind="${esc(tool.kind)}" data-state="${state}"`;
   const body = detailsBodyOf(entry, tool);
   const row = renderRow(entry, tool, state, colleagueOf, exitBadgeOf(entry));

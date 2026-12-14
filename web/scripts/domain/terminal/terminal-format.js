@@ -5,7 +5,8 @@ import { toolSummaryText } from "./tool-summary-text.js";
 const TOOL_TEXT = /^([\w.-]+)(?::\s*(.*))?$/s;
 const WRITE_SUMMARY = /^Escrever\s+(.+)$/;
 const DIFF_MARKS = { "- ": "del", "+ ": "add" };
-const DETAIL_FORMAT_BY_KIND = { edit: "diff", shell: "command", write: "code", message: "document", delegate: "document" };
+const DETAIL_FORMAT_BY_KIND = { edit: "diff", shell: "command", write: "code", message: "document", delegate: "document", approval: "document" };
+const DOCUMENT_KINDS = new Set(["message", "delegate", "approval"]);
 const DOCUMENT_LANGUAGE = "markdown";
 const DOCUMENT_FORMAT = "document";
 // The collector cuts long texts with an ellipsis; anything this long that ends in one is only the start of the file.
@@ -21,16 +22,21 @@ export function languageOfFile(path) {
   return ownValueOf(CODE_LANGUAGES, extension) ?? null;
 }
 
-function kindOf(toolName) {
+const RAW_INPUT = /^\s*[{[]/;
+const APPROVAL_KIND = "approval";
+
+// A plan kept before the collector sent it as text is still the raw input, cut, and reads best as that.
+function kindOf(toolName, detail) {
   if (toolName.startsWith(MCP_PREFIX)) return "other";
-  return ownValueOf(TOOL_KINDS, toolName) ?? "other";
+  const kind = ownValueOf(TOOL_KINDS, toolName) ?? "other";
+  return kind === APPROVAL_KIND && RAW_INPUT.test(detail) ? "other" : kind;
 }
 
 function languageOf(kind, writtenFile, detail) {
   if (kind === "shell") return "bash";
-  if (kind === "message" || kind === "delegate") return DOCUMENT_LANGUAGE;
+  if (DOCUMENT_KINDS.has(kind)) return DOCUMENT_LANGUAGE;
   if (kind === "write") return languageOfFile(writtenFile);
-  if (kind === "other" && /^\s*[{[]/.test(detail)) return "json";
+  if (kind === "other" && RAW_INPUT.test(detail)) return "json";
   return null;
 }
 
@@ -47,7 +53,7 @@ function toolOfText(text) {
 export function describeToolEntry(entry) {
   const { toolName, summary, writtenFile } = typeof entry.toolName === "string" ? toolOfFields(entry) : toolOfText(entry.text);
   const detail = entry.detail ?? "";
-  const kind = kindOf(toolName);
+  const kind = kindOf(toolName, detail);
   const language = languageOf(kind, writtenFile, detail);
   const isDocument = kind === "write" && language === DOCUMENT_LANGUAGE;
   const format = isDocument ? DOCUMENT_FORMAT : DETAIL_FORMAT_BY_KIND[kind] ?? (language ? "code" : "text");

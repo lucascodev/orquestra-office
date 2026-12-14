@@ -10,6 +10,8 @@ export const LINE_PREVIEWS = {
 };
 
 // Tools shown open, as a card with what they ran or changed; the others open on a click.
-export const CARD_TOOL_KINDS = new Set(["shell", "edit", "write"]);
+export const CARD_TOOL_KINDS = new Set(["shell", "edit", "write", "approval"]);
+// Tools that change a file, whose card counts the lines added and removed.
+export const FILE_CHANGE_KINDS = new Set(["edit", "write"]);
 // Tools whose subject is a file, named by the file and then its folder.
 export const FILE_TOOL_NAMES = new Set(["Read", "NotebookRead", "Edit", "MultiEdit", "Write", "NotebookEdit"]);

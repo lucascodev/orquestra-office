@@ -262,6 +262,19 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .doc-source > summary:hover { color: var(--text); }
 .doc-source[open] > summary { margin-bottom: var(--space-2); }
 .tool-body > pre { max-height: 320px; overflow: auto; }
+/* A question the agent asked, read-only: the options numbered as the editor lists them, the picked one marked. */
+.asked-questions { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--bg-surface); }
+.asked-question { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: 0 0 var(--space-3); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.asked-question .badge { height: 18px; font-size: 11px; font-weight: 400; color: var(--muted); }
+.asked-multi { font-size: 11px; font-weight: 400; color: var(--subtle); }
+.asked-options { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.asked-option { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.asked-option[data-picked] { border-color: var(--accent); background: var(--bg-selected); }
+.asked-number { flex: none; min-width: 2ch; font: 12px var(--font-mono); color: var(--subtle); }
+.asked-text { display: grid; flex: 1; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.asked-text > span { font-size: 12px; color: var(--muted); }
+.asked-mark { flex: none; color: var(--accent); }
+.asked-answer { margin: var(--space-3) 0 0; font-size: 12px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .group-items { margin: var(--space-1) 0 var(--space-2) 5px; padding-left: var(--space-3); border-left: 1px solid var(--border-strong); }
 .group-items .tool-title { font-weight: 400; color: var(--muted); }
 .entry.note, .when { font-size: 11px; color: var(--muted); }

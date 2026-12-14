@@ -65,3 +65,12 @@ describe("file languages", () => {
     assert.deepEqual(["notes.constructor", "notes.__proto__", "notes.hasownproperty"].map(languageOfFile), [null, null, null]);
   });
 });
+
+describe("a plan handed in for approval", () => {
+  it("reads as a Markdown document, and a raw input kept before as the JSON it is", () => {
+    const plan = describeToolEntry({ toolName: "ExitPlanMode", summaryId: "present-plan", subject: "Reforma", detail: "# Reforma\n\n- um" });
+    assert.deepEqual([plan.kind, plan.format, plan.language, plan.summary], ["approval", "document", "markdown", "Plano: Reforma"]);
+    const old = describeToolEntry({ toolName: "ExitPlanMode", summaryId: null, subject: null, detail: "{\n  \"plan\": \"# Ref…" });
+    assert.deepEqual([old.kind, old.language], ["other", "json"]);
+  });
+});
