@@ -1,0 +1,7 @@
+{
+  "name": "orquestra-office",
+  "version": "0.1.0",
+  "description": "Delivers the messages you write in Orquestra Office into this Claude Code session, mid-turn, and runs the slash commands you send from it.",
+  "author": { "name": "Orquestra Office" },
+  "network": { "hosts": ["127.0.0.1:8420"] }
+}

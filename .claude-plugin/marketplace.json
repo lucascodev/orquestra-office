@@ -1,0 +1,11 @@
+{
+  "name": "orquestra-office",
+  "owner": { "name": "Orquestra Office" },
+  "plugins": [
+    {
+      "name": "orquestra-office",
+      "source": "./mod/orquestra-office",
+      "description": "Delivers the messages you write in Orquestra Office into your Claude Code sessions."
+    }
+  ]
+}
