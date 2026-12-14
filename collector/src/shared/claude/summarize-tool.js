@@ -4,6 +4,8 @@ import { TOOL_SUMMARY } from "./tool-summary-ids.js";
 import { DELEGATE_TOOLS, EDIT_TOOLS, SHELL_TOOLS, WRITE_TOOLS } from "./tool-names.js";
 
 const DETAIL_LIMIT = 2_000;
+// A written file is read as a document in the history, so more of it is kept than of a command or a diff.
+const WRITTEN_DETAIL_LIMIT = 8_000;
 const SUBJECT_LIMIT = 160;
 const TOOL_NAME_LIMIT = 60;
 
@@ -51,6 +53,6 @@ export function summarizeTool(toolName, toolInput, root = NO_ROOT) {
     toolName: clip(name, TOOL_NAME_LIMIT),
     summaryId,
     subject: subject === null ? null : clip(subject, SUBJECT_LIMIT),
-    detail: clip(detail, DETAIL_LIMIT),
+    detail: clip(detail, WRITE_TOOLS.has(name) ? WRITTEN_DETAIL_LIMIT : DETAIL_LIMIT),
   };
 }
