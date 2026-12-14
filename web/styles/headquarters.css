@@ -184,7 +184,8 @@
 .hq-drawer-actions .btn[aria-pressed="true"]::before { content: "●"; color: var(--accent); font-size: 9px; }
 .hq-drawer-actions .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .hq-drawer .pane { flex: 1 0 220px; }
-.hq-drawer .pane-body { flex: 1; max-height: none; }
+.hq-drawer .pane-scroll { flex: 1 1 0; min-height: 120px; }
+.hq-drawer .pane-body, .hq-drawer .pane:has(.pane-request:not(:empty)) .pane-body { flex: 1; max-height: none; }
 .hq-drawer .composer textarea { min-height: 56px; }
 .hq-drawer-note { margin: 0; font-size: 12px; }
 .hq-drawer .pending-card { margin: 0; }

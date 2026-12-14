@@ -45,8 +45,11 @@ function paneHead(isLive, liveTools) {
 function renderPane(isLive, liveTools) {
   return `<section class="pane" data-pane aria-label="${isLive ? "Terminal ao vivo" : "Terminal e histórico, somente leitura"}">
         ${paneHead(isLive, liveTools)}
-        <div class="pane-body" data-slot="history" tabindex="0"></div>
-        <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        <div class="pane-scroll">
+          <div class="pane-body" data-slot="history" tabindex="0"></div>
+          <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        </div>
+        <div class="pane-request" data-slot="pending"></div>
         <footer class="pane-foot" data-slot="history-foot"></footer>
       </section>`;
 }
@@ -104,7 +107,6 @@ export function renderDrawerShell({ hasWorkTabs = false, ...options }) {
       <button type="button" class="icon-btn" data-close aria-label="Fechar a ficha" title="Fechar a ficha (Esc)">${icon("close")}</button>
     </header>
     <div class="sheet-body hq-drawer-body${hasWorkTabs ? " has-work-tabs" : ""}">
-      <div data-slot="pending"></div>
       <p class="hq-drawer-status" data-slot="facts"></p>
       ${hasWorkTabs ? renderTabbedBody(options) : renderNow(options)}
     </div>`;
