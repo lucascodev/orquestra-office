@@ -2,9 +2,10 @@ import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { commandHeadline } from "../../domain/terminal/command-headline.js";
 import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
+import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
 import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
-import { describeToolEntry, diffLines } from "../../domain/terminal/terminal-format.js";
+import { describeToolEntry, diffLines, isClippedDetail } from "../../domain/terminal/terminal-format.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago, clockTime } from "../shared/format.js";
@@ -34,7 +35,25 @@ const renderOutput = (output, state) => `<div class="code-block output" data-sta
     <pre class="plain">${output ? esc(output) : `<span class="muted">${HISTORY_TEXT.noOutput}</span>`}</pre>
   </div>`;
 
+function renderFields(fields) {
+  if (fields.length === 0) return "";
+  const rows = fields.map(({ key, value }) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("");
+  return `<dl class="doc-fields">${rows}</dl>`;
+}
+
+// A Markdown file the agent wrote reads as the document it is, with its raw text one click away.
+function renderDocument(detail, language) {
+  const { fields, body } = splitFrontMatter(detail);
+  return `<div class="doc-preview">
+    <div class="code-head"><span>${HISTORY_TEXT.preview}</span></div>
+    ${renderFields(fields)}<div class="md">${renderMarkdown(body)}</div>
+    ${isClippedDetail(detail) ? `<p class="doc-clipped">${HISTORY_TEXT.clipped}</p>` : ""}
+  </div>
+  <details class="doc-source"><summary>${HISTORY_TEXT.source}</summary>${codeBlock(detail, language)}</details>`;
+}
+
 const DETAIL_RENDERERS = {
+  document: renderDocument,
   diff: (detail) => renderDiff(detail),
   command: (detail) => renderCommand(detail),
   code: (detail, language) => codeBlock(detail, language),

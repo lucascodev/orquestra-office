@@ -6,6 +6,11 @@ const TOOL_TEXT = /^([\w.-]+)(?::\s*(.*))?$/s;
 const WRITE_SUMMARY = /^Escrever\s+(.+)$/;
 const DIFF_MARKS = { "- ": "del", "+ ": "add" };
 const DETAIL_FORMAT_BY_KIND = { edit: "diff", shell: "command", write: "code" };
+const DOCUMENT_LANGUAGE = "markdown";
+const DOCUMENT_FORMAT = "document";
+// The collector cuts long texts with an ellipsis; anything this long that ends in one is only the start of the file.
+const CLIPPED_MIN_LENGTH = 2_000;
+const CLIP_MARK = "…";
 const MCP_PREFIX = "mcp__";
 const WRITE_FILE_SUMMARY = "write-file";
 
@@ -43,9 +48,12 @@ export function describeToolEntry(entry) {
   const detail = entry.detail ?? "";
   const kind = kindOf(toolName);
   const language = languageOf(kind, writtenFile, detail);
-  const format = DETAIL_FORMAT_BY_KIND[kind] ?? (language ? "code" : "text");
+  const isDocument = kind === "write" && language === DOCUMENT_LANGUAGE;
+  const format = isDocument ? DOCUMENT_FORMAT : DETAIL_FORMAT_BY_KIND[kind] ?? (language ? "code" : "text");
   return { toolName, summary, kind, glyph: TOOL_GLYPHS[kind], format, language };
 }
+
+export const isClippedDetail = (detail) => typeof detail === "string" && detail.length > CLIPPED_MIN_LENGTH && detail.endsWith(CLIP_MARK);
 
 export function diffLines(detail) {
   return String(detail ?? "").split("\n").map((line) => {

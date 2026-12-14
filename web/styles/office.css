@@ -152,6 +152,23 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .entry.error .tool-summary { color: var(--danger); }
 .tool-body { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3) 34px; }
 .tool-body pre { margin: 0; }
+.tool-body .code-block pre, .tool-body .diff-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pane-body :is(pre, code, .tool-summary.is-code, .tool-sub, .tool-name, .stamp) { font-variant-ligatures: none; }
+.doc-preview { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-surface); }
+.doc-preview > .md { max-height: 420px; overflow: auto; padding: var(--space-5) var(--space-6); font-size: 13px; }
+.doc-preview .md h1 { font-size: 16px; }
+.doc-preview .md h2 { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-strong); font-size: 14px; }
+.doc-preview .md table { display: block; max-width: 100%; overflow-x: auto; }
+.doc-preview .md td, .doc-preview .md th { vertical-align: top; }
+.doc-preview .md li:has(> input[type="checkbox"]) { list-style: none; margin-left: -18px; }
+.doc-preview .md li > input[type="checkbox"] { margin: 0 var(--space-3) 0 0; vertical-align: -2px; }
+.doc-fields { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-5); margin: 0; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--border); font-size: 11px; }
+.doc-fields dt { font-family: var(--font-mono); color: var(--subtle); }
+.doc-fields dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--muted); }
+.doc-clipped { margin: 0; padding: var(--space-3) var(--space-6); border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+.doc-source > summary { width: fit-content; cursor: pointer; font-size: 11px; color: var(--muted); }
+.doc-source > summary:hover { color: var(--text); }
+.doc-source[open] > summary { margin-bottom: var(--space-2); }
 .tool-body > pre, .tool-body .code-block pre { max-height: 320px; overflow: auto; }
 .group-items { margin: var(--space-1) 0 var(--space-2) 18px; padding-left: var(--space-3); border-left: 1px solid var(--border-strong); }
 .group-items .tool-summary { color: var(--muted); }

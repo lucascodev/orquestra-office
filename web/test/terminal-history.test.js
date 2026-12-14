@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { commandHeadline } from "../scripts/domain/terminal/command-headline.js";
+import { splitFrontMatter } from "../scripts/domain/terminal/front-matter.js";
 import { BLOCK, TOOL_STATE } from "../scripts/domain/terminal/history-block-kinds.js";
 import { historyBlocks, readCountsOf } from "../scripts/domain/terminal/history-blocks.js";
 
@@ -42,5 +43,19 @@ describe("the blocks of the history", () => {
   it("counts each read tool of a group in the order it first appears", () => {
     const items = [tool("Grep"), tool("Read"), tool("Grep")].map((entry) => ({ entry }));
     assert.deepEqual(readCountsOf(items), [{ toolName: "Grep", count: 2 }, { toolName: "Read", count: 1 }]);
+  });
+});
+
+describe("the YAML block at the top of a Markdown file", () => {
+  it("becomes fields apart from the text", () => {
+    assert.deepEqual(splitFrontMatter("---\nstatus: rascunho\ncriado: \"13/12\"\n---\n\n# Plano"), {
+      fields: [{ key: "status", value: "rascunho" }, { key: "criado", value: "13/12" }],
+      body: "# Plano",
+    });
+  });
+
+  it("is left alone when the file does not open with one or never closes it", () => {
+    assert.deepEqual(splitFrontMatter("# Plano\n---"), { fields: [], body: "# Plano\n---" });
+    assert.deepEqual(splitFrontMatter("---\nstatus: x"), { fields: [], body: "---\nstatus: x" });
   });
 });

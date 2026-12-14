@@ -1,11 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { describeToolEntry, diffLines, languageOfFile } from "../scripts/domain/terminal/terminal-format.js";
+import { describeToolEntry, diffLines, isClippedDetail, languageOfFile } from "../scripts/domain/terminal/terminal-format.js";
 
 describe("tool entries in the terminal", () => {
   it("shows a shell command as a command, highlighted as bash", () => {
     const tool = describeToolEntry({ text: "Bash: Rodar os testes", detail: "npm test" });
     assert.deepEqual([tool.toolName, tool.summary, tool.kind, tool.format, tool.language], ["Bash", "Rodar os testes", "shell", "command", "bash"]);
+  });
+
+  it("shows a written Markdown file as a document, and an edit to one still as a diff", () => {
+    assert.equal(describeToolEntry({ toolName: "Write", summaryId: "write-file", subject: "docs/plano.md", detail: "# Plano" }).format, "document");
+    assert.equal(describeToolEntry({ toolName: "Edit", summaryId: "edit-file", subject: "docs/plano.md", detail: "- a\n+ b" }).format, "diff");
+  });
+
+  it("knows a detail the collector cut from one that only ends in an ellipsis", () => {
+    assert.equal(isClippedDetail(`${"a".repeat(2_000)}…`), true);
+    assert.equal(isClippedDetail("espera…"), false);
+    assert.equal(isClippedDetail(undefined), false);
   });
 
   it("shows an edit as a diff", () => {

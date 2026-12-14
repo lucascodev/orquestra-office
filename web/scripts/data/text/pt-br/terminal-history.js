@@ -8,6 +8,9 @@ export const HISTORY_TEXT = {
   command: "comando",
   output: "saída",
   noOutput: "sem saída",
+  preview: "prévia",
+  source: "ver o texto cru",
+  clipped: "Mostrando só o começo do arquivo.",
   explored: "Explorou o código",
   toolStates: { running: "rodando", ok: "concluído", failed: "falhou", unknown: "sem resultado" },
   readCounts: {
