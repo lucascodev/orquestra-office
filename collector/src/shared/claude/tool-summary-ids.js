@@ -12,4 +12,9 @@ export const TOOL_SUMMARY = Object.freeze({
   USE_TOOL: "use-tool",
   ASK_QUESTION: "ask-question",
   PRESENT_PLAN: "present-plan",
+  // A tool from an MCP server, such as a browser's: the page names the server and the action, this says what it was for.
+  MCP_ACTION: "mcp-action",
+  LOAD_TOOLS: "load-tools",
+  STOP_TASK: "stop-task",
+  READ_TASK_OUTPUT: "read-task-output",
 });

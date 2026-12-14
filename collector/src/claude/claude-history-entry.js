@@ -17,8 +17,10 @@ import { exitCodeOf, isShellCallOk, shellOutputOf } from "./work/shell-call.js";
 const TEXT_LIMIT = 4_000;
 const TOOL_NAME_LIMIT = 60;
 const TOOL_USE_ID_LIMIT = 100;
-const OUTPUT_LINE_LIMIT = 20;
-const OUTPUT_CHAR_LIMIT = 2_500;
+// A command's output keeps its start, where a diff or a listing begins, and its end, where a command says how it went.
+const OUTPUT_HEAD_LINES = 12;
+const OUTPUT_TAIL_LINES = 12;
+const OUTPUT_PART_CHAR_LIMIT = 1_500;
 const BACKGROUND_NOTICE = "<task-notification>";
 
 const toolUseIdOf = (payload) => (typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null);
@@ -28,11 +30,22 @@ function rootOf(payload) {
   return typeof root === "string" ? root.slice(0, PATH_LIMIT) : "";
 }
 
-// The end of a command's output is where it says how it went; it may quote a credential the command used, so it is masked.
-function outputTailOf(text) {
+const headOf = (text) => (text.length > OUTPUT_PART_CHAR_LIMIT ? `${text.slice(0, OUTPUT_PART_CHAR_LIMIT)}…` : text);
+const tailOf = (text) => (text.length > OUTPUT_PART_CHAR_LIMIT ? `…${text.slice(-OUTPUT_PART_CHAR_LIMIT)}` : text);
+
+/**
+ * The start and the end of a command's output, with how many lines between them were left out and where, so the page can
+ * say so in place. The output may quote a credential the command used, so it is masked.
+ */
+function outputFieldsOf(text) {
   const lines = String(text ?? "").trimEnd().split("\n");
-  const tail = lines.slice(-OUTPUT_LINE_LIMIT).join("\n");
-  return redactSecrets(tail.length > OUTPUT_CHAR_LIMIT ? `…${tail.slice(-OUTPUT_CHAR_LIMIT)}` : tail);
+  if (lines.length <= OUTPUT_HEAD_LINES + OUTPUT_TAIL_LINES) return { output: redactSecrets(tailOf(lines.join("\n"))) };
+  const head = headOf(lines.slice(0, OUTPUT_HEAD_LINES).join("\n"));
+  const tail = tailOf(lines.slice(-OUTPUT_TAIL_LINES).join("\n"));
+  return {
+    output: redactSecrets(`${head}\n${tail}`),
+    outputGap: { afterLine: head.split("\n").length, skippedLines: lines.length - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES },
+  };
 }
 
 const AGENT_ID = /^[\w-]{1,64}$/;
@@ -63,6 +76,8 @@ function toolEntry(payload) {
   const entry = { kind: "tool", toolName, summaryId, subject, detail, toolUseId: toolUseIdOf(payload) };
   if (payload.tool_name === QUESTION_TOOL) return { ...entry, ...questionFieldsOf(payload.tool_input) };
   if (payload.tool_name === PLAN_TOOL) return { ...entry, ...planFieldsOf(payload.tool_input) };
+  // A command left running in the background ends at once, with no output of its own yet.
+  if (SHELL_TOOLS.has(payload.tool_name) && payload.tool_input?.run_in_background === true) return { ...entry, isBackground: true };
   const toAgentKey = MESSAGE_TOOLS.has(payload.tool_name) ? colleagueKeyOf(payload, payload.tool_input?.to) : null;
   return toAgentKey ? { ...entry, toAgentKey } : entry;
 }
@@ -97,7 +112,7 @@ function finishedTool(payload) {
   if (!SHELL_TOOLS.has(payload.tool_name)) return { result: TOOL_RESULT.OK };
   const response = payload.tool_response;
   const exitCode = exitCodeOf(response);
-  const fields = { result: isShellCallOk(response) ? TOOL_RESULT.OK : TOOL_RESULT.FAILED, output: outputTailOf(shellOutputOf(response)) };
+  const fields = { result: isShellCallOk(response) ? TOOL_RESULT.OK : TOOL_RESULT.FAILED, ...outputFieldsOf(shellOutputOf(response)) };
   return exitCode === null ? fields : { ...fields, exitCode };
 }
 
@@ -106,7 +121,7 @@ function outcomeOf(payload) {
   const toolUseId = toolUseIdOf(payload);
   if (!toolUseId) return null;
   if (payload.hook_event_name === "PostToolUse") return { toolUseId, fields: finishedTool(payload) };
-  if (payload.hook_event_name === "PostToolUseFailure") return { toolUseId, fields: { result: TOOL_RESULT.FAILED, output: outputTailOf(payload.error) } };
+  if (payload.hook_event_name === "PostToolUseFailure") return { toolUseId, fields: { result: TOOL_RESULT.FAILED, ...outputFieldsOf(payload.error) } };
   return null;
 }
 

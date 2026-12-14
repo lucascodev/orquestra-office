@@ -1,7 +1,8 @@
 import { projectPathOf } from "../path/project-path.js";
 import { clip } from "../text/clip.js";
 import { TOOL_SUMMARY } from "./tool-summary-ids.js";
-import { DELEGATE_TOOLS, EDIT_TOOLS, MESSAGE_TOOLS, SHELL_TOOLS, WRITE_TOOLS } from "./tool-names.js";
+import { mcpDetailOf, mcpSubjectOf } from "./mcp-tool-summary.js";
+import { DELEGATE_TOOLS, EDIT_TOOLS, LOAD_TOOLS_TOOL, MCP_PREFIX, MESSAGE_TOOLS, SHELL_TOOLS, STOP_TASK_TOOLS, TASK_OUTPUT_TOOLS, WRITE_TOOLS } from "./tool-names.js";
 
 const DETAIL_LIMIT = 2_000;
 // A written file, a message to another agent and a delegated task read as documents in the history, so more of them is
@@ -34,6 +35,18 @@ const delegateOf = (input) => [input?.description, input?.subagent_type].find((t
 
 const described = (summaryId, subject, detail) => ({ summaryId, subject, detail });
 
+const SELECT_PREFIX = "select:";
+const MCP_NAME = /^mcp__[^_]+(?:_[^_]+)*?__/;
+
+// "select:A,mcp__chrome__navigate" loads tools by name; anything else searches for them by words.
+function loadedToolsOf(query) {
+  const text = String(query ?? "");
+  if (!text.startsWith(SELECT_PREFIX)) return text || null;
+  return text.slice(SELECT_PREFIX.length).split(",").map((name) => name.trim().replace(MCP_NAME, "")).filter(Boolean).join(", ") || null;
+}
+
+const taskIdOf = (input) => [input?.task_id, input?.shell_id, input?.bash_id].find((id) => typeof id === "string" && id) ?? null;
+
 function describe(name, input, root) {
   if (SHELL_TOOLS.has(name)) return described(TOOL_SUMMARY.RUN_COMMAND, input?.description ? String(input.description) : null, input?.command);
   if (WRITE_TOOLS.has(name)) return described(TOOL_SUMMARY.WRITE_FILE, fileOf(input, root), input?.content ?? input?.new_source);
@@ -45,6 +58,10 @@ function describe(name, input, root) {
   if (name === "WebSearch") return described(TOOL_SUMMARY.SEARCH_WEB, null, input?.query);
   if (MESSAGE_TOOLS.has(name)) return described(TOOL_SUMMARY.SEND_MESSAGE, input?.summary ? String(input.summary) : null, input?.message);
   if (DELEGATE_TOOLS.has(name)) return described(TOOL_SUMMARY.DELEGATE, delegateOf(input), input?.prompt ?? input?.description);
+  if (name.startsWith(MCP_PREFIX)) return described(TOOL_SUMMARY.MCP_ACTION, mcpSubjectOf(input), mcpDetailOf(input));
+  if (name === LOAD_TOOLS_TOOL) return described(TOOL_SUMMARY.LOAD_TOOLS, loadedToolsOf(input?.query), "");
+  if (STOP_TASK_TOOLS.has(name)) return described(TOOL_SUMMARY.STOP_TASK, taskIdOf(input), "");
+  if (TASK_OUTPUT_TOOLS.has(name)) return described(TOOL_SUMMARY.READ_TASK_OUTPUT, taskIdOf(input), "");
   return described(null, null, JSON.stringify(input ?? {}, null, 2));
 }
 

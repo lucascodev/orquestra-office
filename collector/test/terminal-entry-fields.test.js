@@ -30,7 +30,15 @@ const summarized = [
   ["a code search", "Grep", { pattern: "TODO", path: "src" }, TOOL_SUMMARY.SEARCH_CODE, "TODO"],
   ["a file search", "Glob", { pattern: "**/*.ts" }, TOOL_SUMMARY.FIND_FILES, "**/*.ts"],
   ["a delegation described by the coordinator", "Agent", { description: "ORQ-1 test-engineer", subagent_type: "general-purpose", prompt: "p" }, TOOL_SUMMARY.DELEGATE, "ORQ-1 test-engineer"],
-  ["a tool with nothing to summarize", "ToolSearch", { query: "x" }, null, null],
+  ["a tool with nothing to summarize", "SomeNewTool", { query: "x" }, null, null],
+  ["tools loaded by name", "ToolSearch", { query: "select:TaskStop,mcp__claude-in-chrome__navigate" }, TOOL_SUMMARY.LOAD_TOOLS, "TaskStop, navigate"],
+  ["tools searched by words", "ToolSearch", { query: "notebook jupyter" }, TOOL_SUMMARY.LOAD_TOOLS, "notebook jupyter"],
+  ["a stopped background task", "TaskStop", { task_id: "b12" }, TOOL_SUMMARY.STOP_TASK, "b12"],
+  ["a read of a task's output", "TaskOutput", { task_id: "b12" }, TOOL_SUMMARY.READ_TASK_OUTPUT, "b12"],
+  ["a browser action the agent summed up", "mcp__claude-in-chrome__computer", { action: "left_click", action_summary: "Opens the menu" }, TOOL_SUMMARY.MCP_ACTION, "Opens the menu"],
+  ["a page opened through an MCP server", "mcp__playwright__browser_navigate", { url: "http://127.0.0.1:8420/" }, TOOL_SUMMARY.MCP_ACTION, "http://127.0.0.1:8420/"],
+  ["a batch of browser actions", "mcp__claude-in-chrome__browser_batch", { actions: [{ name: "computer", input: { action_summary: "Clicks Mel" } }, { name: "computer", input: { action: "screenshot" } }] }, TOOL_SUMMARY.MCP_ACTION, "Clicks Mel; screenshot"],
+  ["an MCP call with nothing to say", "mcp__github__create_issue", {}, TOOL_SUMMARY.MCP_ACTION, null],
 ];
 
 for (const [what, toolName, toolInput, summaryId, subject] of summarized) {
@@ -56,8 +64,18 @@ test("a tool in the history carries its name, summary and subject apart", () => 
 });
 
 test("a tool with nothing to summarize still carries its name", () => {
-  const entry = entryOf("PreToolUse", { tool_name: "ToolSearch", tool_input: { query: "x" } });
-  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["ToolSearch", null, null]);
+  const entry = entryOf("PreToolUse", { tool_name: "SomeNewTool", tool_input: { query: "x" } });
+  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["SomeNewTool", null, null]);
+});
+
+test("a batch of MCP actions opens as the list of what each did, not as nested input", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "mcp__claude-in-chrome__browser_batch", tool_input: { actions: [{ name: "computer", input: { action_summary: "Clicks Mel" } }, { name: "navigate", input: { url: "http://x" } }] } });
+  assert.equal(entry.detail, "• Clicks Mel\n• http://x");
+});
+
+test("a command left in the background is marked as such", () => {
+  assert.equal(entryOf("PreToolUse", { tool_name: "Bash", tool_input: { command: "node server.js", run_in_background: true } }).isBackground, true);
+  assert.equal(entryOf("PreToolUse", { tool_name: "Bash", tool_input: { command: "ls" } }).isBackground, undefined);
 });
 
 test("in the history, a file inside the project shows from the project down and one outside only by its name", () => {
@@ -73,12 +91,14 @@ test("a tool in the history keeps the id that its result is matched by", () => {
 
 const outcomeOf = (hook, extra = {}) => claudeHistoryEntry({ ...SESSION, hook_event_name: hook, tool_use_id: "toolu_1", ...extra }, 1)?.outcome;
 
-test("a finished command carries how it ended and the end of its output, masked", () => {
+test("a finished command carries how it ended, the start and the end of its output, and how many lines between were left out, masked", () => {
   const output = Array.from({ length: 30 }, (_, index) => `line ${index}`).concat("API_TOKEN=abc123").join("\n");
   const outcome = outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: output, exitCode: 0 } });
   assert.equal(outcome.toolUseId, "toolu_1");
   assert.equal(outcome.fields.result, "ok");
-  assert.equal(outcome.fields.output.split("\n").length, 20);
+  const lines = outcome.fields.output.split("\n");
+  assert.deepEqual([lines.length, lines[0], lines[11], lines[12]], [24, "line 0", "line 11", "line 19"]);
+  assert.deepEqual(outcome.fields.outputGap, { afterLine: 12, skippedLines: 7 });
   assert.equal(outcome.fields.exitCode, 0);
   assert.ok(outcome.fields.output.endsWith("API_TOKEN=[redacted]"));
 });

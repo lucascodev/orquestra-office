@@ -49,6 +49,11 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     return state.projects[key];
   }
 
+  function hasAgent(event) {
+    const key = agentKeyOf(event);
+    return Object.values(state.projects).some((project) => Object.hasOwn(project.agents, key));
+  }
+
   function ensureAgent(project, event) {
     const mainKey = mainAgentKey(event.source, event.sessionId);
     if (!project.agents[mainKey]) {
@@ -98,6 +103,8 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
 
   function apply(event) {
     if (!event?.sessionId) return;
+    // The end of a subagent the office never seated, such as a helper of Claude Code's own, seats nobody.
+    if (event.kind === "subagent-stop" && !hasAgent(event)) return;
     const project = ensureProject(event);
     const agent = ensureAgent(project, event);
     const isLate = toolOrder.isLate(agent.key, event);

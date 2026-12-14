@@ -59,3 +59,10 @@ test("a long session id is cut the same way for the history and the usage readin
   assert.equal(claudeHistoryEntry(payload, 1).agentKey, `claude:${sessionId}`);
   assert.equal(normalizeStatusline({ session_id: LONG_SESSION_ID }, 1).sessionId, sessionId);
 });
+
+test("the start of a subagent with no type, a helper Claude Code runs on its own, seats nobody", () => {
+  const helper = { ...base, agent_id: "a7" };
+  assert.equal(normalizeClaudeEvent({ ...helper, hook_event_name: "SubagentStart" }, 1), null);
+  assert.equal(normalizeClaudeEvent({ ...helper, hook_event_name: "SubagentStart", agent_type: "Explore" }, 1).kind, "subagent-start");
+  assert.equal(normalizeClaudeEvent({ ...helper, hook_event_name: "PreToolUse", tool_name: "Read", tool_input: {} }, 1).agentId, "a7");
+});

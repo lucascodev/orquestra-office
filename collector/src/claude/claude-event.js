@@ -67,8 +67,12 @@ function activity(payload, now, status, described, extra = {}) {
 
 const afterToolAction = (payload) => (payload.tool_name === PLAN_TOOL ? named(AGENT_ACTION.PLAN_APPROVED) : NO_ACTION);
 
+// Claude Code runs helpers of its own as subagents with no type, such as the one that suggests your next message. They do
+// no work you asked for, so their start seats nobody; one that does use a tool is seated by that tool's event.
+export const isUntypedSubagentStart = (payload) => payload.hook_event_name === "SubagentStart" && !payload.agent_type;
+
 export function normalizeClaudeEvent(payload, now = Date.now()) {
-  if (!payload || typeof payload !== "object" || !payload.session_id) return null;
+  if (!payload || typeof payload !== "object" || !payload.session_id || isUntypedSubagentStart(payload)) return null;
   const event = payload.hook_event_name;
 
   switch (event) {

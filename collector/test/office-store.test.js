@@ -308,3 +308,10 @@ test("after loading an ordinary saved state, session ids named like prototype ke
   assert.deepEqual(Object.keys(snapshot.sessions).sort(), [...EVERY_PROTOTYPE_KEY].sort());
   assert.equal(projectOf(store).stats.tokens, EVERY_PROTOTYPE_KEY.length * (TOKENS_LATER - TOKENS_AT_START));
 });
+
+test("the end of a subagent the office never seated, a helper of Claude Code's own, seats nobody", () => {
+  const store = createOfficeStore();
+  store.apply(claude("SessionStart"));
+  store.apply(claude("SubagentStop", { agent_id: "helper" }));
+  assert.deepEqual(Object.keys(Object.values(store.snapshot().projects)[0].agents), ["claude:s1"]);
+});

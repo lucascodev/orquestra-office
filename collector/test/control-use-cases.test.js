@@ -86,9 +86,16 @@ test("an approved permission comes back as the answer and is noted in the room a
 
 test("a permission for a tool with no summary is shown as using that tool", async () => {
   const control = createControl();
-  control.holdPermission({ actor: ACTOR, toolName: "mcp__github__create_issue", toolInput: {}, onAbort: NEVER_ABORTED });
+  control.holdPermission({ actor: ACTOR, toolName: "SomeNewTool", toolInput: {}, onAbort: NEVER_ABORTED });
   const [request] = control.decisions.list();
-  assert.deepEqual([request.summaryId, request.subject], [TOOL_SUMMARY.USE_TOOL, "mcp__github__create_issue"]);
+  assert.deepEqual([request.summaryId, request.subject], [TOOL_SUMMARY.USE_TOOL, "SomeNewTool"]);
+});
+
+test("a permission for an MCP tool says what it is for, in the words of its input", async () => {
+  const control = createControl();
+  control.holdPermission({ actor: ACTOR, toolName: "mcp__claude-in-chrome__navigate", toolInput: { url: "http://127.0.0.1:8420/" }, onAbort: NEVER_ABORTED });
+  const [request] = control.decisions.list();
+  assert.deepEqual([request.toolName, request.summaryId, request.subject], ["mcp__claude-in-chrome__navigate", TOOL_SUMMARY.MCP_ACTION, "http://127.0.0.1:8420/"]);
 });
 
 test("a denied permission is noted as refused", async () => {
