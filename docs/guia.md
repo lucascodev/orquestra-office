@@ -27,6 +27,10 @@ O terminal da ficha:
 - Cada linha leva o horário e um ícone colorido pelo tipo de ferramenta: leitura, edição, comando, web, delegação, lista de tarefas.
 - As respostas do agente aparecem formatadas como markdown, com listas, negrito, links e blocos de código com cores de sintaxe.
 - Uma edição aparece como diff, com as linhas removidas em vermelho e as adicionadas em verde. Um arquivo escrito aparece com as cores da linguagem dele, e um comando aparece com o `$` na frente. Detalhes com mais de 12 linhas vêm recolhidos.
+- Num comando git, o commit aparece pela mensagem e pelo hash criado, com os arquivos incluídos num clique; um `git diff` aparece com as cores do diff e um `git status` com as marcas coloridas.
+- A saída de um comando guarda as 12 primeiras e as 12 últimas linhas; no meio, o terminal diz quantas ficaram de fora. Um comando deixado em segundo plano aparece como "rodando em segundo plano".
+- As ferramentas de outros serviços (MCP), como o navegador, aparecem pelo nome do serviço e pelo que fizeram ("Chrome · abriu a página: …"), agrupadas quando vêm seguidas; os prints e as imagens que elas devolvem aparecem em miniatura. As tarefas internas do Claude Code, como carregar ferramentas, aparecem mais apagadas.
+- Se o coletor reiniciar, a ficha lê de novo do registro da sessão o que aconteceu antes, ao abrir.
 - Comandos e blocos de código têm o botão "copiar".
 - Se você rolar para cima para ler, o terminal não puxa você de volta: aparece "↓ novas linhas" quando chega coisa nova.
 - O botão de expandir, no canto do terminal, abre o terminal por cima da página; Esc ou o mesmo botão fecha.

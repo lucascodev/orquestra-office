@@ -21,6 +21,9 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Changed
 
+- **A readable terminal.** Tools from MCP servers show by the service and what they did, grouped when they come in a row, with their screenshots as thumbnails; Claude Code's own bookkeeping shows quieter. A commit shows by its message and hash, a diff and a status in git's colors, and a command's output keeps its first and last lines with the gap marked. A background command says it is running there, a failed MCP call opens by its error, and notes carry the time.
+- **History after a restart.** The sheet reads what the collector missed back from the session's transcript when it opens.
+- **The agents card shows only who is still in the office**, as the map does, and Claude Code's own helper subagents no longer get a desk.
 - **Approvals with the terminal's choices.** A permission can be allowed once, allowed without asking again for the rule Claude Code suggested (shown in the alert), or denied with what to do instead, now in the alert too. A plan is approved accepting edits or reviewing each one, the two ways the terminal offers. The hook builds the rules and the mode from the request itself; the office only picks the choice.
 - **The alert and the agent sheet together.** With the sheet open, the alert sits in the map beside it instead of under it, and only points to the sheet when the sheet shows the same request. The sheet's buttons wrap instead of running off its side.
 - **Plans up to 60,000 characters** arrive whole and can be approved from the office (it was 20,000).

@@ -27,6 +27,10 @@ The terminal in the agent sheet:
 - Each line has the time and an icon colored by tool type: read, edit, command, web, delegation, task list.
 - The agent's replies are rendered as markdown, with lists, bold, links and code blocks with syntax colors.
 - An edit shows as a diff, with removed lines in red and added lines in green. A written file shows with its language's colors, and a command shows with `$` in front. Details longer than 12 lines start collapsed.
+- In a git command, a commit shows by its message and the hash it made, with the files it took one click away; a `git diff` shows in diff colors and a `git status` with its marks colored.
+- A command's output keeps its first 12 and last 12 lines; in between, the terminal says how many were left out. A command left in the background shows as running in the background (rodando em segundo plano).
+- Tools from other services (MCP), such as the browser, show by the service's name and what they did ("Chrome · abriu a página: …"), grouped when they come in a row; the screenshots and images they return show as thumbnails. Claude Code's own bookkeeping, such as loading tools, shows quieter.
+- If the collector restarts, the sheet reads what happened before back from the session's transcript when it opens.
 - Commands and code blocks have a copy button.
 - If you scroll up to read, the terminal does not pull you back down: "↓ new lines" (↓ novas linhas) shows up when something new arrives.
 - The expand button, in the corner of the terminal, opens the terminal over the whole page; Esc or the same button closes it.
