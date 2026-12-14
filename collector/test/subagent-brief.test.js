@@ -39,6 +39,11 @@ test("without a team, a role marked at the start of the prompt is used", () => {
   assert.equal(subagentRoleOf({ agentType: "general-purpose", description: "x", prompt: "You are a helpful assistant." }, []), null);
 });
 
+test("without a team nor a marked prompt, a role-shaped name in the description is used", () => {
+  assert.equal(subagentRoleOf({ agentType: "general-purpose", description: "ORQ-203 software-architect plan", prompt: "Leia o plano." }, []), "software-architect");
+  assert.equal(subagentRoleOf({ agentType: "general-purpose", description: "ORQ-203 plano", prompt: "" }, []), null);
+});
+
 test("a custom agent type already is the role", () => {
   assert.equal(subagentRoleOf({ agentType: "code-reviewer", description: "test-engineer" }, TEAM), "code-reviewer");
 });
