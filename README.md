@@ -175,7 +175,7 @@ Sessions that are already open keep the old hooks until they are closed.
 
 **Test output is never stored whole.** The collector reads the counts and up to 10 failures (name, place and message, each cut to 300 characters) and drops the rest. Before it keeps the test command (in memory only), the failures, the plan or the checklist, it masks tokens, keys, JWTs, credentials in URLs and `password=` or `token=` values. The same masking applies to command output and to what the agent writes between its tools.
 
-**In your home folder** (`~/.orquestra-office`, created by the installer and readable only by your user): `secret`, the key shared by hooks, collector and runner, and `activity.header`, the header with the activity token that `curl` reads. The token lives in a file, not on the command line, because on macOS and Linux any user can see the command line of running processes.
+**In your home folder** (`~/.orquestra-office`, created by the installer and readable only by your user): `secret`, the key shared by hooks, collector and runner, and `activity.header`, the header with the activity token that `curl` reads. The `attachments` folder holds the files you attach to a message (images, PDFs and text files up to 8 MB); the message gives the agent each file's path, the agent opens it from there, and the collector deletes files older than three days. The token lives in a file, not on the command line, because on macOS and Linux any user can see the command line of running processes.
 
 By default the collector only accepts connections from your machine (`127.0.0.1`). Every `/api/*` route requires a paired browser, and control actions refuse requests that come from another site open in the browser or that lack the page's own origin.
 
