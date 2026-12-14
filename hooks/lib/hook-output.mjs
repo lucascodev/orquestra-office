@@ -9,17 +9,41 @@ const MESSAGE_SEPARATOR = "\n\n";
 const DEFAULT_DENY_MESSAGE = "Recusado pelo usuário no escritório.";
 const MESSAGE_HEADER = "Mensagem do usuário, enviada pelo escritório enquanto você trabalhava:";
 
+const PLAN_TOOL = "ExitPlanMode";
+// The two ways the terminal offers to leave plan mode once the plan is approved; nothing else, bypassPermissions least of all.
+const PLAN_MODES = new Set(["acceptEdits", "default"]);
+const SUGGESTION_TYPES = new Set(["addRules", "addDirectories"]);
+
 // Every output is built from scratch out of the few fields the contract allows; nothing the collector sends is passed on.
 // That keeps updatedPermissions, updatedInput, interrupt, additionalContext and systemMessage out of reach of whoever answers.
+// The office only picks among closed choices: "remember" applies the rules Claude Code itself suggested in this request, as
+// the terminal's "don't ask again" does, and "mode" picks how edits go after an approved plan.
 
-function permissionDecisionOf(decision) {
-  if (decision?.behavior === "allow") return { behavior: "allow" };
+const isSuggestion = (item) => isPlainObject(item) && SUGGESTION_TYPES.has(item.type) && (item.type !== "addRules" || item.behavior === "allow");
+
+function rememberedOf(payload) {
+  const suggestions = Array.isArray(payload?.permission_suggestions) ? payload.permission_suggestions.filter(isSuggestion) : [];
+  return suggestions.length > 0 ? { updatedPermissions: suggestions } : null;
+}
+
+function planModeOf(payload, mode) {
+  if (payload?.tool_name !== PLAN_TOOL || !PLAN_MODES.has(mode)) return null;
+  return { updatedPermissions: [{ type: "setMode", mode, destination: "session" }] };
+}
+
+function allowOf(decision, payload) {
+  const chosen = (decision.remember === true && rememberedOf(payload)) || planModeOf(payload, decision.mode);
+  return { behavior: "allow", ...chosen };
+}
+
+function permissionDecisionOf(decision, payload) {
+  if (decision?.behavior === "allow") return allowOf(decision, payload);
   if (decision?.behavior !== "deny" || (decision.message !== undefined && typeof decision.message !== "string")) return null;
   return { behavior: "deny", message: decision.message?.trim().slice(0, DENY_MESSAGE_LIMIT) || DEFAULT_DENY_MESSAGE };
 }
 
-export function permissionOutput(answer) {
-  const decision = isPlainObject(answer?.decision) ? permissionDecisionOf(answer.decision) : null;
+export function permissionOutput(answer, payload) {
+  const decision = isPlainObject(answer?.decision) ? permissionDecisionOf(answer.decision, payload) : null;
   return decision ? { hookSpecificOutput: { hookEventName: "PermissionRequest", decision } } : null;
 }
 

@@ -14,7 +14,7 @@ const isBlankList = (list) => Array.isArray(list) && list.every((item) => typeof
 const PERMISSION = {
   path: "/hooks/claude/permission",
   timeoutMs: DECISION_TIMEOUT_MS,
-  outputOf: (answer) => permissionOutput(answer),
+  outputOf: (answer, payload) => permissionOutput(answer, payload),
   isUndecided: (answer) => answer?.decision === null,
 };
 const QUESTION = {
