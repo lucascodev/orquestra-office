@@ -2,6 +2,7 @@ import { AGENT_ACTION } from "../office/domain/agent-actions.js";
 import { TOOL_PHASE } from "../office/domain/tool-order.js";
 import { PLAN_TOOL } from "../shared/claude/tool-names.js";
 import { PATH_LIMIT } from "../shared/text/field-limits.js";
+import { claudeDelegationOf } from "./claude-delegation.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
 import { describeActivity } from "./describe-activity.js";
 import { claudeWorkOf } from "./work/claude-work.js";
@@ -51,7 +52,8 @@ const rootOf = (payload) => projectRootOf(payload) || claudeActorOf(payload).cwd
 function toolCallOf(payload, toolPhase) {
   const toolUseId = toolUseIdOf(payload);
   const work = claudeWorkOf(payload, { toolUseId, root: rootOf(payload) });
-  return { toolUseId, toolPhase, ...(work && { work }) };
+  const delegation = claudeDelegationOf(payload);
+  return { toolUseId, toolPhase, ...(work && { work }), ...(delegation && { delegation }) };
 }
 
 function activity(payload, now, status, described, extra = {}) {

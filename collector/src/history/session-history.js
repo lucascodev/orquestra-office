@@ -15,6 +15,9 @@ export function createSessionHistory() {
 
   const add = (agentKey, entry) => keep(agentKey, [...entriesOf(agentKey), entry]);
 
+  // What a subagent was asked to do opens its history, even when its first tools arrived before the coordinator's call ended.
+  const prepend = (agentKey, entry) => keep(agentKey, [entry, ...entriesOf(agentKey)]);
+
   // The tool's result goes into the entry made when it started; false when that entry is gone or was never made.
   function settle(agentKey, toolUseId, outcome) {
     const entries = entriesOf(agentKey);
@@ -24,5 +27,5 @@ export function createSessionHistory() {
     return true;
   }
 
-  return { add, settle, of: entriesOf };
+  return { add, prepend, settle, of: entriesOf };
 }

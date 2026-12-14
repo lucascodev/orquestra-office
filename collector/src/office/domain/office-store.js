@@ -6,6 +6,7 @@ import { officeStateFrom } from "./office-state.js";
 import { baseName } from "./path-name.js";
 import { projectKeyOf } from "./project-key.js";
 import { addCost, advanceTimeline, countsOf, markNeedsYou, pruneTimeline } from "./status-timeline.js";
+import { subagentRoleOf } from "./subagent-role.js";
 import { isTemplate, nextTemplate } from "./templates.js";
 import { createToolOrder } from "./tool-order.js";
 import { dayOf } from "../../shared/time/day.js";
@@ -142,6 +143,18 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     emit();
   }
 
+  // The coordinator's Agent call says what the subagent is for: its role becomes the label and its description the task.
+  function briefSubagent(actor, { agentType, description, prompt }) {
+    if (!actor?.sessionId || !actor.agentId) return null;
+    const project = ensureProject(actor);
+    const agent = ensureAgent(project, { ...actor, agentType: actor.agentType ?? agentType });
+    const role = subagentRoleOf({ agentType: agentType ?? actor.agentType, description, prompt }, project.team);
+    if (role) agent.label = role;
+    if (description) agent.task = description;
+    emit();
+    return agent.key;
+  }
+
   function sweep(now) {
     let changed = false;
     for (const [key, project] of Object.entries(state.projects)) {
@@ -219,6 +232,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
 
   return {
     apply,
+    briefSubagent,
     recordUsage,
     sweep,
     setTemplate,
