@@ -1,4 +1,4 @@
-import { CODE_LANGUAGES, TOOL_GLYPHS, TOOL_KINDS } from "../../data/terminal-tools.js";
+import { CODE_LANGUAGES, TOOL_KINDS } from "../../data/terminal-tools.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { toolSummaryText } from "./tool-summary-text.js";
 
@@ -51,8 +51,11 @@ export function describeToolEntry(entry) {
   const language = languageOf(kind, writtenFile, detail);
   const isDocument = kind === "write" && language === DOCUMENT_LANGUAGE;
   const format = isDocument ? DOCUMENT_FORMAT : DETAIL_FORMAT_BY_KIND[kind] ?? (language ? "code" : "text");
-  return { toolName, summary, kind, glyph: TOOL_GLYPHS[kind], format, language };
+  return { toolName, summary, kind, format, language };
 }
+
+// A tool from an MCP server goes by its own name, without the server's prefix.
+export const toolLabelOf = (toolName) => (toolName.startsWith(MCP_PREFIX) ? toolName.split("__").at(-1) : toolName);
 
 export const isClippedDetail = (detail) => typeof detail === "string" && detail.length > CLIPPED_MIN_LENGTH && detail.endsWith(CLIP_MARK);
 

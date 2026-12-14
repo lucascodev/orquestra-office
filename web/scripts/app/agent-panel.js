@@ -1,4 +1,5 @@
 import { logEntryText } from "../domain/office/agent-action-text.js";
+import { isWorking } from "../domain/office/agent-status.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
 import { ago } from "../view/shared/format.js";
 import { renderPendingCard } from "../view/sheet/pending-request-view.js";
@@ -14,6 +15,8 @@ import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
 
 const LIVE_STATUS = { starting: "abrindo a sessão…", working: "trabalhando…", idle: "aguardando sua mensagem", ended: "sessão encerrada" };
+const LIVE_WORKING = "working";
+const WORKING_TEXT = "trabalhando…";
 const FIRST_ANSWER = "[data-pending] [data-option], [data-pending] input";
 
 const logAsHistory = (agent) => (agent.log ?? []).map((item) => ({ at: item.at, kind: "note", text: logEntryText(item), detail: "" }));
@@ -116,11 +119,16 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     workTabs.render(agent);
     const status = sheet.querySelector(".composer-status");
     if (status && status.dataset.error !== "true") status.textContent = queueStatus(context.queued);
+    const foot = slot("history-foot");
     if (isLive) {
-      slot("history-foot").textContent = ownValueOf(LIVE_STATUS, context.liveStatus) ?? "";
+      foot.toggleAttribute("data-working", context.liveStatus === LIVE_WORKING);
+      foot.textContent = ownValueOf(LIVE_STATUS, context.liveStatus) ?? "";
       return;
     }
-    slot("history-foot").textContent = `atualizado ${ago(agent.updatedAt)} · ${agent.tools ?? 0} ferramentas`;
+    // While the agent works, the foot says so with a moving mark, as the editor's panel does under its last line.
+    const working = isWorking(agent);
+    foot.toggleAttribute("data-working", working);
+    foot.textContent = [working ? WORKING_TEXT : "", `atualizado ${ago(agent.updatedAt)}`, `${agent.tools ?? 0} ferramentas`].filter(Boolean).join(" · ");
     refreshHistory(agent);
   }
 

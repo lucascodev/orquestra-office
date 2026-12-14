@@ -8,10 +8,6 @@ export const TOOL_KINDS = {
   AskUserQuestion: "ask", ExitPlanMode: "ask",
 };
 
-export const TOOL_GLYPHS = {
-  shell: "$", read: "◇", edit: "✎", write: "✎", web: "◎", delegate: "→", message: "✉", plan: "☰", ask: "?", other: "●",
-};
-
 export const CODE_LANGUAGES = {
   js: "javascript", mjs: "javascript", cjs: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript",
   json: "json", py: "python", go: "go", cs: "csharp", java: "java", kt: "kotlin", swift: "swift", rs: "rust",

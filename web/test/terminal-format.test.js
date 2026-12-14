@@ -37,7 +37,7 @@ describe("tool entries in the terminal", () => {
     const unknown = describeToolEntry({ text: "Unknown: x", detail: "y" });
     for (const toolName of ["toString", "constructor", "__proto__"]) {
       const tool = describeToolEntry({ text: `${toolName}: x`, detail: "y" });
-      assert.deepEqual([tool.kind, tool.glyph, tool.format, tool.language], [unknown.kind, unknown.glyph, unknown.format, unknown.language]);
+      assert.deepEqual([tool.kind, tool.format, tool.language], [unknown.kind, unknown.format, unknown.language]);
     }
   });
 

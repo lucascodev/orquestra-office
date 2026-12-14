@@ -10,6 +10,10 @@ import { splitFrontMatter } from "../scripts/domain/terminal/front-matter.js";
 import { textPreviewOf } from "../scripts/domain/terminal/text-preview.js";
 import { BLOCK, TOOL_STATE } from "../scripts/domain/terminal/history-block-kinds.js";
 import { historyBlocks, readCountsOf } from "../scripts/domain/terminal/history-blocks.js";
+import { linePreviewOf, linesOf } from "../scripts/domain/terminal/line-preview.js";
+import { splitFilePath } from "../scripts/domain/terminal/file-path.js";
+import { changeCountsOf } from "../scripts/domain/terminal/change-counts.js";
+import { splitHighlightedLines } from "../scripts/view/terminal/highlighted-lines.js";
 
 const tool = (toolName, extra = {}) => ({ kind: "tool", toolName, at: 1, detail: "", ...extra });
 const shapeOf = (blocks) => blocks.map((block) => (block.type === BLOCK.GROUP ? `group(${block.items.length})` : block.entry.kind));
@@ -176,5 +180,45 @@ describe("the message box of a session with the office's mod", () => {
     assert.match(html, /data-session-option="effort" data-route="command"/);
     assert.doesNotMatch(html, /data-session-option="mode"/);
     assert.doesNotMatch(renderComposer({ agentName: "Ana", hint: "x" }), /data-session-option/);
+  });
+});
+
+describe("a long part of a tool in the history", () => {
+  it("shows its first and last lines closed, and the middle on request", () => {
+    assert.deepEqual(linePreviewOf(20, { head: 2, tail: 5 }), { headEnd: 2, tailStart: 15, hiddenCount: 13 });
+    assert.deepEqual(linePreviewOf(20, { head: 4 }), { headEnd: 4, tailStart: 20, hiddenCount: 16 });
+  });
+
+  it("shows whole what would hide a single line", () => {
+    assert.equal(linePreviewOf(8, { head: 2, tail: 5 }).hiddenCount, 0);
+    assert.equal(linePreviewOf(3, { head: 4 }).hiddenCount, 0);
+  });
+
+  it("counts the lines of a text without the break that ends it", () => {
+    assert.deepEqual(linesOf("a\nb\n"), ["a", "b"]);
+    assert.deepEqual(linesOf(""), []);
+  });
+
+  it("keeps each line of highlighted code whole, reopening a span that crosses lines", () => {
+    const lines = splitHighlightedLines('<span class="c">/* a\nb */</span> x\ny');
+    assert.deepEqual(lines, ['<span class="c">/* a</span>', '<span class="c">b */</span> x', "y"]);
+  });
+});
+
+describe("a file a tool touched", () => {
+  it("is named by the file first and the folder after", () => {
+    assert.deepEqual(splitFilePath("collector/test/paths.js"), { name: "paths.js", folder: "collector/test" });
+    assert.deepEqual(splitFilePath("C:\\a\\b.md"), { name: "b.md", folder: "C:/a" });
+    assert.deepEqual(splitFilePath("README.md"), { name: "README.md", folder: "" });
+  });
+
+  it("counts the lines an edit added and removed, and all lines of a written file", () => {
+    assert.deepEqual(changeCountsOf("diff", "- a\n+ b\n+ c\n d"), { added: 2, removed: 1 });
+    assert.deepEqual(changeCountsOf("code", "a\nb\nc\n"), { added: 3, removed: 0 });
+  });
+
+  it("does not count a file of which only the start was kept", () => {
+    assert.equal(changeCountsOf("code", `${"x".repeat(2_100)}…`), null);
+    assert.equal(changeCountsOf("code", ""), null);
   });
 });

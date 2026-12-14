@@ -1,0 +1,15 @@
+// How much of each part of a tool shows before "more lines" opens the rest.
+// The output keeps its end in sight, where a command says how it went.
+export const LINE_PREVIEWS = {
+  command: { head: 4 },
+  output: { head: 2, tail: 5 },
+  code: { head: 8 },
+  diff: { head: 12 },
+  // A document past this many lines of source opens closed by its top.
+  document: { head: 16 },
+};
+
+// Tools shown open, as a card with what they ran or changed; the others open on a click.
+export const CARD_TOOL_KINDS = new Set(["shell", "edit", "write"]);
+// Tools whose subject is a file, named by the file and then its folder.
+export const FILE_TOOL_NAMES = new Set(["Read", "NotebookRead", "Edit", "MultiEdit", "Write", "NotebookEdit"]);

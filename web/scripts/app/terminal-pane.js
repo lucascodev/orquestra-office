@@ -18,11 +18,20 @@ export function createTerminalPane(pane) {
   // The history is drawn again on every update; what the user opened or closed stays that way.
   function replaceHistory(html) {
     const wasOpen = new Map([...body.querySelectorAll("details[data-entry-key]")].map((details) => [details.dataset.entryKey, details.open]));
+    const wasExpanded = new Set([...body.querySelectorAll("[data-clamp-key][data-expanded]")].map((part) => part.dataset.clampKey));
     body.innerHTML = html;
     for (const details of body.querySelectorAll("details[data-entry-key]")) {
       const isOpen = wasOpen.get(details.dataset.entryKey);
       if (isOpen !== undefined) details.open = isOpen;
     }
+    for (const part of body.querySelectorAll("[data-clamp-key]")) {
+      if (wasExpanded.has(part.dataset.clampKey)) setExpanded(part, true);
+    }
+  }
+
+  function setExpanded(part, isExpanded) {
+    part.toggleAttribute("data-expanded", isExpanded);
+    part.querySelector("[data-clamp-toggle]")?.setAttribute("aria-expanded", String(isExpanded));
   }
 
   const isNearBottom = () => body.scrollHeight - body.scrollTop - body.clientHeight < NEAR_BOTTOM_PX;
@@ -46,9 +55,9 @@ export function createTerminalPane(pane) {
   }
 
   async function copyFrom(button) {
-    const block = button.closest(".code-block");
+    const block = button.closest("[data-raw], .code-block");
     const code = block?.querySelector("code");
-    if (!code) return;
+    if (!block || (!code && block.dataset.raw === undefined)) return;
     const text = block.dataset.raw ?? code.textContent.replace(/^\$ /, "");
     const outcome = await navigator.clipboard.writeText(text).then(() => "done", () => "failed");
     button.textContent = COPY_LABELS[outcome];
@@ -74,6 +83,9 @@ export function createTerminalPane(pane) {
   pane.addEventListener("click", (event) => {
     const copy = event.target.closest("[data-copy]");
     if (copy) copyFrom(copy);
+    const toggle = event.target.closest("[data-clamp-toggle]");
+    const part = toggle?.closest("[data-clamp-key]");
+    if (part) setExpanded(part, !part.hasAttribute("data-expanded"));
   });
   pane.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !pane.classList.contains("is-expanded")) return;

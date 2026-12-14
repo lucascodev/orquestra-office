@@ -1,3 +1,4 @@
+import { CARD_TOOL_KINDS, FILE_TOOL_NAMES, LINE_PREVIEWS } from "../../data/terminal-previews.js";
 import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
 import { isImageName } from "../../domain/composer/attachment-check.js";
 import { splitAttachments } from "../../domain/composer/attachment-message.js";
@@ -10,16 +11,20 @@ import { COMMAND_INTENTS } from "../../data/text/pt-br/command-intents.js";
 import { outputToneOf } from "../../domain/terminal/output-tone.js";
 import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
-import { describeToolEntry, diffLines, isClippedDetail } from "../../domain/terminal/terminal-format.js";
+import { changeCountsOf } from "../../domain/terminal/change-counts.js";
+import { splitFilePath } from "../../domain/terminal/file-path.js";
+import { linePreviewOf, linesOf } from "../../domain/terminal/line-preview.js";
+import { describeToolEntry, diffLines, isClippedDetail, toolLabelOf } from "../../domain/terminal/terminal-format.js";
 import { textPreviewOf } from "../../domain/terminal/text-preview.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago, clockTime } from "../shared/format.js";
+import { splitHighlightedLines } from "./highlighted-lines.js";
+import { clampedBlock, clampedLines } from "./line-clamp.js";
 import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
 
 const DIFF_SIGNS = { add: "+", del: "−", same: " " };
-const STATE_GLYPHS = { [TOOL_STATE.OK]: "✓", [TOOL_STATE.FAILED]: "✗", [TOOL_STATE.RUNNING]: "", [TOOL_STATE.UNKNOWN]: "" };
 const SHELL_KIND = "shell";
 const READ_KIND = "read";
 const READ_COUNT_SEPARATOR = " · ";
@@ -28,21 +33,20 @@ const NO_COLLEAGUES = () => null;
 
 const stamp = (at) => (at ? `<time class="stamp" datetime="${new Date(at).toISOString()}">${clockTime(at)}</time>` : "");
 const entryKeyOf = (entry) => entry.toolUseId ?? `${entry.kind}-${entry.at ?? ""}`;
+const copyButton = () => `<button type="button" class="copy-btn" data-copy>${HISTORY_TEXT.copy}</button>`;
 
-function renderDiff(detail) {
+function renderDiff(detail, key) {
   const rows = diffLines(detail).map((line) => `<span class="diff-line ${line.kind}"><span class="diff-sign" aria-hidden="true">${DIFF_SIGNS[line.kind]}</span>${esc(line.text)}</span>`);
-  return `<pre class="diff">${rows.join("")}</pre>`;
+  return clampedLines(rows, LINE_PREVIEWS.diff, { key: `${key}:diff`, className: "diff" });
 }
 
-// The command one step per line, under a head that names the folder it ran in; copying still gives what the agent typed.
-function renderCommand(command) {
+// The command one step per line after a prompt that names the folder it ran in; copying still gives what the agent typed.
+function renderCommand(command, key) {
   const { folder, steps } = shellSummaryOf(command);
   const shown = steps.length ? formatShellSteps(steps) : String(command);
-  const where = folder ? `<span class="code-where">${esc(fillPhrase(HISTORY_TEXT.inFolder, { folder }))}</span>` : "";
-  return `<div class="code-block command" data-raw="${esc(command)}">
-    <div class="code-head"><span>${HISTORY_TEXT.command}${where}</span><button type="button" class="copy-btn" data-copy>${HISTORY_TEXT.copy}</button></div>
-    <pre><code class="hljs">${highlight(shown, "bash")}</code></pre>
-  </div>`;
+  const prompt = `<span class="prompt-dir">${folder ? `${esc(folder)} ` : ""}$</span> `;
+  const lines = splitHighlightedLines(highlight(shown, "bash")).map((html, index) => `<span class="line">${index === 0 ? prompt : ""}${html}</span>`);
+  return `<div class="card-part shell-command" data-raw="${esc(command)}">${copyButton()}${clampedLines(lines, LINE_PREVIEWS.command, { key: `${key}:command`, className: "hljs" })}</div>`;
 }
 
 const renderOutputLine = (line) => {
@@ -50,13 +54,20 @@ const renderOutputLine = (line) => {
   return tone ? `<span class="out-line" data-tone="${tone}">${esc(line)}</span>` : `<span class="out-line">${esc(line)}</span>`;
 };
 
-function renderOutput(entry, state) {
-  const code = Number.isInteger(entry.exitCode) && entry.exitCode !== 0 ? `<span class="code-exit">${esc(fillPhrase(HISTORY_TEXT.exitCode, { code: entry.exitCode }))}</span>` : "";
-  const lines = entry.output ? entry.output.split("\n").map(renderOutputLine).join("") : `<span class="muted">${HISTORY_TEXT.noOutput}</span>`;
-  return `<div class="code-block output" data-state="${state}">
-    <div class="code-head"><span>${HISTORY_TEXT.outputTail}</span>${code}</div>
-    <pre class="plain">${lines}</pre>
-  </div>`;
+const exitBadgeOf = (entry) => (Number.isInteger(entry.exitCode) && entry.exitCode !== 0 ? `<span class="code-exit">${esc(fillPhrase(HISTORY_TEXT.exitCode, { code: entry.exitCode }))}</span>` : "");
+
+function renderOutput(entry, key) {
+  const lines = linesOf(entry.output).map(renderOutputLine);
+  const shown = lines.length ? clampedLines(lines, LINE_PREVIEWS.output, { key: `${key}:output` }) : `<pre class="lines muted">${HISTORY_TEXT.noOutput}</pre>`;
+  return `<div class="card-part output">${shown}</div>`;
+}
+
+const renderRunning = () => `<div class="card-part output is-running"><span class="running-line">${HISTORY_TEXT.running}</span></div>`;
+
+// Code the agent wrote, numbered as an editor shows it.
+function renderNumberedCode(detail, language, key) {
+  const lines = splitHighlightedLines(highlight(detail, language)).map((html, index) => `<span class="line numbered" data-n="${index + 1}"><span>${html}</span></span>`);
+  return `<div class="card-part code" data-raw="${esc(detail)}">${copyButton()}${clampedLines(lines, LINE_PREVIEWS.code, { key: `${key}:code`, className: "hljs" })}</div>`;
 }
 
 function renderFields(fields) {
@@ -66,47 +77,39 @@ function renderFields(fields) {
 }
 
 // A Markdown file the agent wrote reads as the document it is, with its raw text one click away.
-function renderDocument(detail, language) {
+function renderDocument(detail, language, key) {
   const { fields, body } = splitFrontMatter(detail);
-  return `<div class="doc-preview">
-    <div class="code-head"><span>${HISTORY_TEXT.preview}</span></div>
-    ${renderFields(fields)}<div class="md">${renderMarkdown(body)}</div>
-    ${isClippedDetail(detail) ? `<p class="doc-clipped">${HISTORY_TEXT.clipped}</p>` : ""}
-  </div>
+  const preview = `${renderFields(fields)}<div class="md">${renderMarkdown(body)}</div>${isClippedDetail(detail) ? `<p class="doc-clipped">${HISTORY_TEXT.clipped}</p>` : ""}`;
+  const isLong = key && linePreviewOf(linesOf(body).length, LINE_PREVIEWS.document).hiddenCount > 0;
+  return `<div class="card-part doc-preview">${isLong ? clampedBlock(preview, { key: `${key}:document` }) : preview}</div>
   <details class="doc-source"><summary>${HISTORY_TEXT.source}</summary>${codeBlock(detail, language)}</details>`;
 }
 
 const DETAIL_RENDERERS = {
-  document: renderDocument,
-  diff: (detail) => renderDiff(detail),
-  command: (detail) => renderCommand(detail),
+  document: (detail, language) => renderDocument(detail, language, null),
   code: (detail, language) => codeBlock(detail, language),
   text: (detail) => `<pre class="plain">${esc(detail)}</pre>`,
 };
 
-function renderState(state) {
+const CARD_DETAIL_RENDERERS = {
+  document: (detail, language, key) => renderDocument(detail, language, key),
+  diff: (detail, _language, key) => `<div class="card-part">${renderDiff(detail, key)}</div>`,
+  code: renderNumberedCode,
+  command: (detail, _language, key) => renderCommand(detail, key),
+};
+
+function renderDot(state) {
   const label = HISTORY_TEXT.toolStates[state];
-  return `<span class="tool-state" data-state="${state}" title="${esc(label)}" aria-label="${esc(label)}">${STATE_GLYPHS[state]}</span>`;
+  return `<span class="tool-dot" data-state="${state}" title="${esc(label)}" role="img" aria-label="${esc(label)}"></span>`;
 }
 
-// A command without a description is shown by what it runs; with one, the description leads and the command follows.
-function shellExtrasOf({ folder, scriptLineCount, otherStepCount, otherPrograms }) {
-  const steps = otherStepCount ? `${countPhrase(HISTORY_TEXT.moreSteps, otherStepCount)}: ${otherPrograms.join(", ")}` : "";
-  return [
-    scriptLineCount === null ? "" : countPhrase(HISTORY_TEXT.script, scriptLineCount),
-    steps,
-    folder ? fillPhrase(HISTORY_TEXT.inFolder, { folder }) : "",
-  ].filter(Boolean).join(" · ");
-}
-
-// The agent's own description leads when it wrote one; otherwise what the command does, in words, when it is known.
-function shellRowOf(entry, tool) {
+// What a command does: the agent's own description when it wrote one, else what the command is known to do, else its first step.
+function shellTitleOf(entry, tool) {
   const shell = shellSummaryOf(entry.detail);
-  const extras = shellExtrasOf(shell);
   const phrase = shell.intent ? ownValueOf(COMMAND_INTENTS, shell.intent.intentId) : undefined;
   const lead = entry.subject ? tool.summary : phrase && fillPhrase(phrase, { subject: shell.intent.subject });
-  if (lead) return { summary: lead, secondary: [shell.headline, extras].filter(Boolean).join(" · "), isCode: false };
-  return { summary: shell.headline || tool.summary, secondary: extras, isCode: Boolean(shell.headline) };
+  if (lead) return { title: esc(lead), sub: "", isCode: false };
+  return { title: esc(shell.headline || tool.summary), sub: "", isCode: Boolean(shell.headline) };
 }
 
 // Who another agent of the session is, by the name and role the office shows on the map.
@@ -115,37 +118,69 @@ function colleagueTextOf(agentKey, colleagueOf) {
   return colleague ? [colleague.name, colleague.label].filter(Boolean).join(" · ") : null;
 }
 
-function rowTextOf(entry, tool, colleagueOf) {
-  if (tool.kind === SHELL_KIND) return shellRowOf(entry, tool);
+const isFileEntry = (entry, tool) => FILE_TOOL_NAMES.has(tool.toolName) && typeof entry.subject === "string" && entry.subject !== "";
+
+function titleOf(entry, tool, colleagueOf) {
+  if (isFileEntry(entry, tool)) {
+    const { name, folder } = splitFilePath(entry.subject);
+    return { title: `<span class="tool-file">${esc(name)}</span>`, sub: folder, isCode: false };
+  }
+  if (tool.kind === SHELL_KIND) return shellTitleOf(entry, tool);
   if (tool.kind === MESSAGE_KIND) {
     const who = colleagueTextOf(entry.toAgentKey, colleagueOf);
-    return { summary: tool.summary || tool.toolName, secondary: who ? fillPhrase(HISTORY_TEXT.messageTo, { who }) : "", isCode: false };
+    return { title: esc(tool.summary || tool.toolName), sub: who ? fillPhrase(HISTORY_TEXT.messageTo, { who }) : "", isCode: false };
   }
-  const secondary = tool.kind === READ_KIND && entry.detail && !entry.detail.includes("\n") ? entry.detail : "";
-  return { summary: tool.summary || tool.toolName, secondary, isCode: false };
+  const sub = tool.kind === READ_KIND && entry.detail && !entry.detail.includes("\n") ? entry.detail : "";
+  return { title: esc(tool.summary || tool.toolName), sub, isCode: false };
 }
 
-function bodyOf(entry, tool, state) {
+function renderChanges(counts) {
+  if (!counts || (counts.added === 0 && counts.removed === 0)) return "";
+  const added = counts.added ? `<span class="add">+${counts.added}</span>` : "";
+  const removed = counts.removed ? `<span class="del">−${counts.removed}</span>` : "";
+  return `<span class="tool-changes">${added}${removed}</span>`;
+}
+
+// One line per tool, as the editor panel shows it: how it went, the tool, then what it did.
+function renderRow(entry, tool, state, colleagueOf = NO_COLLEAGUES, changes = "") {
+  const { title, sub, isCode } = titleOf(entry, tool, colleagueOf);
+  return `<span class="tool-row">${renderDot(state)}<span class="tool-name">${esc(toolLabelOf(tool.toolName))}</span>
+      <span class="tool-main"><span class="tool-title${isCode ? " is-code" : ""}">${title}</span>${sub ? `<span class="tool-sub">${esc(sub)}</span>` : ""}</span>
+      ${changes}${stamp(entry.at)}</span>`;
+}
+
+function cardBodyOf(entry, tool, state, key) {
   const parts = [];
-  if (tool.kind === SHELL_KIND && entry.detail) parts.push(renderCommand(entry.detail));
-  else if (tool.kind !== READ_KIND && entry.detail) parts.push(DETAIL_RENDERERS[tool.format](entry.detail, tool.language));
-  if (entry.output !== undefined && (entry.output || tool.kind === SHELL_KIND)) parts.push(renderOutput(entry, state));
+  const render = ownValueOf(CARD_DETAIL_RENDERERS, tool.format);
+  if (entry.detail && render) parts.push(render(entry.detail, tool.language, key));
+  if (entry.output) parts.push(renderOutput(entry, key));
+  else if (tool.kind === SHELL_KIND && state === TOOL_STATE.RUNNING) parts.push(renderRunning());
+  else if (tool.kind === SHELL_KIND && entry.output !== undefined) parts.push(renderOutput(entry, key));
   return parts.join("");
 }
 
-function renderRow(entry, tool, state, colleagueOf = NO_COLLEAGUES) {
-  const { summary, secondary, isCode } = rowTextOf(entry, tool, colleagueOf);
-  const showsName = summary !== tool.toolName;
-  return `<span class="tool-row">${renderState(state)}<span class="tool-glyph" aria-hidden="true">${esc(tool.glyph)}</span>
-      <span class="tool-main"><span class="tool-summary${isCode ? " is-code" : ""}">${esc(summary)}</span>${secondary ? `<span class="tool-sub">${esc(secondary)}</span>` : ""}</span>
-      ${showsName ? `<span class="tool-name">${esc(tool.toolName)}</span>` : ""}${stamp(entry.at)}</span>`;
+// Commands and file changes stay open, as cards with what ran and what came out; long parts close to their ends.
+function renderCard(entry, tool, state, colleagueOf) {
+  const key = entryKeyOf(entry);
+  const changes = tool.kind === SHELL_KIND ? exitBadgeOf(entry) : renderChanges(changeCountsOf(tool.format, entry.detail));
+  const row = renderRow(entry, tool, state, colleagueOf, changes);
+  const body = cardBodyOf(entry, tool, state, key);
+  return `<div class="entry tool is-card" data-kind="${esc(tool.kind)}" data-state="${state}" data-entry-key="${esc(key)}">${row}${body ? `<div class="tool-card">${body}</div>` : ""}</div>`;
+}
+
+function detailsBodyOf(entry, tool) {
+  const parts = [];
+  if (tool.kind !== READ_KIND && entry.detail) parts.push((ownValueOf(DETAIL_RENDERERS, tool.format) ?? DETAIL_RENDERERS.text)(entry.detail, tool.language, entryKeyOf(entry)));
+  if (entry.output) parts.push(`<div class="tool-card">${renderOutput(entry, entryKeyOf(entry))}</div>`);
+  return parts.join("");
 }
 
 function renderTool(entry, state, colleagueOf) {
   const tool = describeToolEntry(entry);
+  if (CARD_TOOL_KINDS.has(tool.kind)) return renderCard(entry, tool, state, colleagueOf);
   const attributes = `class="entry tool" data-kind="${esc(tool.kind)}" data-state="${state}"`;
-  const body = bodyOf(entry, tool, state);
-  const row = renderRow(entry, tool, state, colleagueOf);
+  const body = detailsBodyOf(entry, tool);
+  const row = renderRow(entry, tool, state, colleagueOf, exitBadgeOf(entry));
   if (!body) return `<div ${attributes}>${row}</div>`;
   const isOpen = state === TOOL_STATE.FAILED ? " open" : "";
   return `<details ${attributes} data-entry-key="${esc(entryKeyOf(entry))}"${isOpen}>
@@ -167,8 +202,8 @@ function renderGroup(items) {
   const state = groupStateOf(items);
   const rows = items.map(({ entry, state: itemState }) => `<div class="entry tool" data-kind="${READ_KIND}">${renderRow(entry, describeToolEntry(entry), itemState)}</div>`);
   return `<details class="entry tool-group" data-entry-key="group-${esc(entryKeyOf(first))}">
-    <summary><span class="tool-row">${renderState(state)}<span class="tool-glyph" aria-hidden="true">◇</span>
-      <span class="tool-main"><span class="tool-summary">${HISTORY_TEXT.explored}</span><span class="tool-sub">${esc(readCountsText(items))}</span></span>${stamp(items.at(-1).entry.at)}</span></summary>
+    <summary><span class="tool-row">${renderDot(state)}
+      <span class="tool-main"><span class="tool-title">${HISTORY_TEXT.explored}</span><span class="tool-sub">${esc(readCountsText(items))}</span></span>${stamp(items.at(-1).entry.at)}</span></summary>
     <div class="group-items">${rows.join("")}</div></details>`;
 }
 
@@ -210,8 +245,8 @@ function renderReport(entry, state, colleagueOf) {
 }
 
 function renderError(entry) {
-  const detail = entry.detail ? `<div class="tool-body"><pre class="plain">${esc(entry.detail)}</pre></div>` : "";
-  return `<div class="entry error"><span class="tool-row">${renderState(TOOL_STATE.FAILED)}<span class="tool-main"><span class="tool-summary">${esc(terminalEntryText(entry))}</span></span>${stamp(entry.at)}</span>${detail}</div>`;
+  const detail = entry.detail ? `<div class="tool-card"><div class="card-part output"><pre class="lines">${esc(entry.detail)}</pre></div></div>` : "";
+  return `<div class="entry error"><span class="tool-row">${renderDot(TOOL_STATE.FAILED)}<span class="tool-main"><span class="tool-title">${esc(terminalEntryText(entry))}</span></span>${stamp(entry.at)}</span>${detail}</div>`;
 }
 
 const ENTRY_RENDERERS = {

@@ -50,6 +50,21 @@ const DEMO_NOTES = [
 ].join("\n");
 
 const DEMO_FAILURE = "✖ serves the office page (12.4ms)\n  Error: ENOENT: no such file or directory, open 'C:\\C:\\projects\\web\\index.html'\nℹ tests 27\nℹ pass 26\nℹ fail 1";
+const DEMO_LOG = [
+  "a41c2e9 fix(collector): caminho da página no Windows",
+  "9be03d1 test(collector): servidor sobe numa porta livre",
+  "77f1a20 feat(web): prévia dos documentos escritos",
+  "5d0c8e4 feat(web): comandos por passo",
+  "3a9e612 refactor(collector): leitura do registro em partes",
+  "e21b7c0 docs: como rodar os testes no Windows",
+  "c0d4f15 fix(web): cópia do comando sem o prompt",
+  "b88e3a2 feat(runner): troca de modelo na sessão",
+  "0f6a9d7 chore: atualiza as dependências",
+  "6e2c1b4 feat(web): miniaturas das imagens enviadas",
+  "41d7e8a fix(collector): segredos mascarados na saída",
+  "2c95f03 test(web): arquitetura das camadas",
+].join("\n");
+
 const DEMO_PASSED = "ℹ tests 27\nℹ suites 4\nℹ pass 27\nℹ fail 0";
 
 export function demoHistory(target) {
@@ -64,6 +79,7 @@ export function demoHistory(target) {
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "collector/test/paths.js", detail: DEMO_HELPER, toolUseId: "demo-6", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "docs/notas-windows.md", detail: DEMO_NOTES, toolUseId: "demo-8", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: null, detail: "cd C:/projetos/loja/collector && npm test 2>&1 | tail -4; git status --short | grep -v '^??'", toolUseId: "demo-7", result: "ok", exitCode: 0, output: DEMO_PASSED },
+    { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: "Ver o que mudou no ramo", detail: "git log --oneline -12", toolUseId: "demo-10", result: "ok", exitCode: 0, output: DEMO_LOG },
     { at: at - 3 * MIN, kind: "tool", toolName: "SendMessage", summaryId: "send-message", subject: "Pedir a revisão do ajudante novo", detail: "Revise o `test/paths.js` e diga se o `pathOf` cobre os caminhos com espaço.", toolUseId: "demo-9", result: "ok" },
     { at: at - 2 * MIN, kind: "report", text: "## Revisão do `pathOf`\n\nO **ajudante cobre** os caminhos com espaço e com acento; só falta um teste para `file:///` com host.\n\n- `pathOf(\"../../web\")` volta o caminho certo no Windows\n- nenhum teste quebrou", detail: "" },
     { at: at - 2 * MIN, kind: "reply", text: DEMO_REPLY, detail: "" },
