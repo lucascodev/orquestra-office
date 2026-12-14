@@ -7,13 +7,13 @@ import { TOOL_RESULT } from "../shared/terminal/tool-results.js";
 import { SHELL_TOOLS } from "../shared/claude/tool-names.js";
 import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
-import { isShellCallOk, shellOutputOf } from "./work/shell-call.js";
+import { exitCodeOf, isShellCallOk, shellOutputOf } from "./work/shell-call.js";
 
 const TEXT_LIMIT = 4_000;
 const TOOL_NAME_LIMIT = 60;
 const TOOL_USE_ID_LIMIT = 100;
-const OUTPUT_LINE_LIMIT = 12;
-const OUTPUT_CHAR_LIMIT = 1_500;
+const OUTPUT_LINE_LIMIT = 20;
+const OUTPUT_CHAR_LIMIT = 2_500;
 const BACKGROUND_NOTICE = "<task-notification>";
 
 const toolUseIdOf = (payload) => (typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null);
@@ -64,7 +64,9 @@ function entryOf(payload) {
 function finishedTool(payload) {
   if (!SHELL_TOOLS.has(payload.tool_name)) return { result: TOOL_RESULT.OK };
   const response = payload.tool_response;
-  return { result: isShellCallOk(response) ? TOOL_RESULT.OK : TOOL_RESULT.FAILED, output: outputTailOf(shellOutputOf(response)) };
+  const exitCode = exitCodeOf(response);
+  const fields = { result: isShellCallOk(response) ? TOOL_RESULT.OK : TOOL_RESULT.FAILED, output: outputTailOf(shellOutputOf(response)) };
+  return exitCode === null ? fields : { ...fields, exitCode };
 }
 
 // How a tool call ended, to be written into the entry made when it started.

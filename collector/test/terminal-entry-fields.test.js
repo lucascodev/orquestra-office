@@ -78,12 +78,14 @@ test("a finished command carries how it ended and the end of its output, masked"
   const outcome = outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: output, exitCode: 0 } });
   assert.equal(outcome.toolUseId, "toolu_1");
   assert.equal(outcome.fields.result, "ok");
-  assert.equal(outcome.fields.output.split("\n").length, 12);
+  assert.equal(outcome.fields.output.split("\n").length, 20);
+  assert.equal(outcome.fields.exitCode, 0);
   assert.ok(outcome.fields.output.endsWith("API_TOKEN=[redacted]"));
 });
 
 test("a command that exits with an error is a failed result", () => {
-  assert.equal(outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: "", exitCode: 2 } }).fields.result, "failed");
+  const { fields } = outcomeOf("PostToolUse", { tool_name: "Bash", tool_response: { stdout: "", exitCode: 2 } });
+  assert.deepEqual([fields.result, fields.exitCode], ["failed", 2]);
 });
 
 test("another finished tool is ok with no output, and a failed one carries its error", () => {
