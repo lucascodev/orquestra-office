@@ -213,6 +213,20 @@
 .hq-alert-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .hq-alert-foot .btn-ghost { margin-left: auto; }
 .hq-alert-foot .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* With the drawer open, the alert centers in the map left of it instead of sliding under it. */
+.hq-hud:has(.hq-drawer:not([hidden])) .hq-alert { --hq-map-width: calc(100vw - min(var(--panel-width), 100vw) - var(--hq-gap) * 3); left: calc(var(--hq-gap) + var(--hq-map-width) / 2); width: min(560px, var(--hq-map-width)); }
+.hq-alert-actions { display: flex; flex: none; gap: var(--space-3); }
+.hq-command { max-height: 7.5em; overflow-y: auto; }
+.hq-alert-remember { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+.remembered-rules { display: flex; flex: 1 1 200px; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--muted); font-size: 12px; }
+.remembered-rules ul { display: contents; margin: 0; padding: 0; list-style: none; }
+.remembered-rules code { padding: 1px var(--space-2); border-radius: var(--radius-sm); background: var(--bg-canvas); font: 11px var(--font-mono); overflow-wrap: anywhere; }
+.hq-alert-reason { margin: 0; }
+.hq-alert-reason label { color: var(--muted); font-size: 11px; }
+.hq-alert-reason .input { min-height: var(--control-sm); font-size: 13px; }
+.pending-decision > .remembered-rules { flex-basis: 100%; }
+/* The two ways to approve a plan wrap together, so the main one never lands alone on a line. */
+.plan-approvals { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-left: auto; }
 
 /* Phone-only pieces: the request count in the top bar and the bottom sheet with the panels. */
 .hq-requests-button, .hq-sheet-toggle, .hq-sheet-panel { display: none; }
@@ -247,6 +261,10 @@
   .hq-alert-summary { display: none; }
   .hq-alert .hq-command { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hq-alert-row .btn { min-height: 36px; }
+  .hq-alert-body:not(.is-plan) .hq-alert-row { flex-wrap: wrap; }
+  .hq-alert-actions { width: 100%; }
+  .hq-alert-actions .btn, .hq-alert-remember .btn { flex: 1; }
+  .hq-alert-remember .remembered-rules { flex-basis: 100%; }
 
   .hq-sheet-toggle { all: unset; pointer-events: auto; position: absolute; left: var(--hq-gap); right: var(--hq-gap); bottom: var(--hq-gap); box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--space-4); height: var(--hq-toggle-height); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating); box-shadow: var(--shadow-popover); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
   .hq-sheet-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

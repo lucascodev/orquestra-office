@@ -1,7 +1,7 @@
 import { crossesWarning, newArrivals, pendingInFocus, requesterOf } from "../domain/office/pending-queue.js";
 import { requestIntentText } from "../domain/office/request-intent-text.js";
 import { isPlanRequest } from "../domain/work-sheet/plan-request.js";
-import { arrivalsText, arrivalText, countdownText, renderAlertBody, renderAlertHead, warningText } from "../view/hud/pending-alert-view.js";
+import { arrivalsText, arrivalText, countdownText, renderAlertBody, renderAlertHead, renderDecidedInDrawer, warningText } from "../view/hud/pending-alert-view.js";
 import { decisionBarOf, decisionOf, submitDecision } from "./decision-form.js";
 import { listenForDecisionKeys } from "./keyboard-shortcuts.js";
 
@@ -17,6 +17,8 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
   const body = element.querySelector('[data-part="body"]');
   let pending = [];
   let projects = {};
+  let liveAgents = {};
+  let drawerAgentKey = null;
   let shownId = null;
   let bodyId = null;
   let headHtml = "";
@@ -46,12 +48,16 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
     (stepButton ?? element).focus();
   }
 
+  // The drawer of the agent who asks already shows the whole request, so the alert does not repeat it beside the drawer.
+  const isInDrawer = (request) => request.agentKey === drawerAgentKey;
+
   function showBody(request) {
-    if (request.id === bodyId) return;
+    const shownBody = `${request.id}|${isInDrawer(request)}`;
+    if (shownBody === bodyId) return;
     const hadFocus = body.contains(document.activeElement);
-    bodyId = request.id;
+    bodyId = shownBody;
     lastRemaining = null;
-    body.innerHTML = renderAlertBody(request);
+    body.innerHTML = isInDrawer(request) ? renderDecidedInDrawer(request) : renderAlertBody(request, { hasTerminal: !Object.hasOwn(liveAgents, request.agentKey) });
     shortcutsFrom = Date.now() + SHORTCUT_GRACE_MS;
     if (hadFocus) element.focus();
   }
@@ -85,6 +91,7 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
   function update(next) {
     pending = next.pending;
     projects = next.projects;
+    liveAgents = next.runner?.liveAgents ?? {};
     const arrivals = knownIds ? newArrivals(knownIds, pending) : [];
     knownIds = new Set(pending.map((request) => request.id));
     if (arrivals.length > 0) announce(arrivalsText(arrivals.map(describe)));
@@ -103,7 +110,7 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
     if (button && !button.disabled) button.click();
   }
 
-  const shownRequest = () => pending.find((request) => request.id === bodyId) ?? null;
+  const shownRequest = () => pending.find((request) => request.id === shownId) ?? null;
 
   function step(direction) {
     const focus = focusNow();
@@ -123,5 +130,11 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
   listenForDecisionKeys(element, decideByKey, { canAllowByKey: () => !isPlanRequest(shownRequest()) });
   setInterval(tick, COUNTDOWN_TICK_MS);
 
-  return { update };
+  function showDrawerAgent(agentKey) {
+    if (agentKey === drawerAgentKey) return;
+    drawerAgentKey = agentKey;
+    render();
+  }
+
+  return { update, showDrawerAgent };
 }

@@ -8,7 +8,8 @@ export const PLAN_APPROVAL_TEXT = {
   reasonLabel: "O que mudar, se for continuar planejando",
   reasonPlaceholder: "Ex.: guarde o comando anterior no manifesto também",
   keepPlanning: "Continuar planejando",
-  approve: "Aprovar plano",
+  approveAcceptingEdits: "Aprovar e aceitar edições",
+  approveReviewingEdits: "Aprovar e revisar cada edição",
   approveInTerminal: "Para aprovar, leia o plano inteiro no terminal e decida lá. Daqui dá para continuar planejando.",
   terminal: "Decidir no terminal",
 };

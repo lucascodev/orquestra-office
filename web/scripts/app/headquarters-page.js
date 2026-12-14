@@ -196,6 +196,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (!found) return;
     focusedProjectKey = found.project.key;
     drawer.open(found.agent, drawerContext(found), { opener, focus });
+    pendingAlert.showDrawerAgent(agentKey);
   }
 
   const openAgentFromMap = (agentKey) => openAgent(agentKey, { opener: headquarters?.tagOf(agentKey) });
@@ -250,13 +251,19 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   });
 
   const drawer = createAgentDrawer({
-    drawer: slot("drawer"), control: source, map: headquarters ?? NO_MAP, onResize: () => fitMapBetweenPanels(), clockNow,
+    drawer: slot("drawer"), control: source, map: headquarters ?? NO_MAP, onResize: () => drawerChanged(), clockNow,
     island: {
       announce,
       onOpenAgent: (agentKey, button) => openAgent(agentKey, { opener: button }),
       onNewSession: (projectKey) => newSessionDialog.show(projectKey),
     },
   });
+
+  // Opening, closing or switching the drawer resizes it, which is when the alert learns whose request the drawer shows.
+  function drawerChanged() {
+    fitMapBetweenPanels();
+    pendingAlert.showDrawerAgent(slot("drawer").hidden ? null : drawer.openAgentKey());
+  }
 
   function frameRoom(room) {
     if (!headquarters) return;

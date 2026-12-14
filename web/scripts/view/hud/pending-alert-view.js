@@ -1,14 +1,19 @@
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
 import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
+import { PENDING_ALERT_TEXT } from "../../data/text/pt-br/pending-alert.js";
+import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { toolSummaryText } from "../../domain/terminal/tool-summary-text.js";
 import { canApprovePlan, isPlanRequest, planOfRequest } from "../../domain/work-sheet/plan-request.js";
 import { esc } from "../shared/escape-html.js";
 import { formatCountdown } from "../shared/format.js";
-import { renderPlanApproveButton } from "../shared/plan-approve-button.js";
+import { renderPlanApproveButtons } from "../shared/plan-approve-buttons.js";
+import { renderRememberedRules } from "../shared/remembered-rules.js";
 import { renderPlanContent } from "../shared/plan-content.js";
 import { shownQuestion } from "../shared/shown-question.js";
 
 const COMMAND_TOOL = "Bash";
 const PLAN_REASON_FIELD = "hq-plan-reason";
+const DENY_REASON_FIELD = "hq-deny-reason";
 const PLAN_WHY_ID = "hq-plan-why";
 const REASON_LIMIT = 1000;
 const QUESTION = "question";
@@ -55,21 +60,37 @@ export function renderAlertHead({ requester, intent, position, total, previousId
     ${stepButtons({ previousId, nextId, total })}`;
 }
 
-function permissionBody(request) {
+// A session the runner opened has no terminal to send a request back to, so it gets no such button.
+const terminalButton = (hasTerminal, label) =>
+  (hasTerminal ? `<button class="btn btn-sm btn-ghost" type="button" data-decide="${DECISION_ACTION.TERMINAL}">${label}</button>` : "");
+
+function rememberRow(request) {
+  const rules = renderRememberedRules(request.rememberRules);
+  if (!rules) return "";
+  return `
+      <div class="hq-alert-remember">
+        <button class="btn btn-sm btn-secondary" type="button" data-decide="${DECISION_ACTION.ALLOW_ALWAYS}">${PERMISSION_APPROVAL_TEXT.allowAlways}</button>${rules}
+      </div>`;
+}
+
+// The same choices as the terminal: allow once, allow and not ask again for what Claude Code suggested, or deny saying
+// what to do instead.
+function permissionBody(request, { hasTerminal }) {
   const summary = toolSummaryText(request);
   const command = request.detail
     ? `<code class="hq-command">${request.toolName === COMMAND_TOOL ? `<span class="hq-prompt" aria-hidden="true">$</span> ` : ""}${esc(request.detail)}</code>`
     : `<p class="hq-alert-what">${esc(summary)}</p>`;
   const explained = request.detail && summary && summary !== request.detail ? `<p class="hq-alert-summary">${esc(summary)}</p>` : "";
   return `<div class="hq-alert-body" data-pending="${esc(request.id)}">
-      <div class="hq-alert-decision" data-decision-bar>
+      <div class="hq-alert-decision" data-decision-bar data-reason-field="${DENY_REASON_FIELD}">
       <div class="hq-alert-row">${command}
-        <button class="btn btn-sm btn-secondary" type="button" data-decide="deny" aria-keyshortcuts="N">Negar <kbd aria-hidden="true">N</kbd></button>
-        <button class="btn btn-sm btn-primary" type="button" data-decide="allow" aria-keyshortcuts="A">Permitir <kbd aria-hidden="true">A</kbd></button>
-      </div>
-      <div class="hq-alert-foot">${explained}
-        <button class="btn btn-sm btn-ghost" type="button" data-decide="terminal">Decidir no terminal</button>
-      </div>
+        <div class="hq-alert-actions">
+          <button class="btn btn-sm btn-secondary" type="button" data-decide="${DECISION_ACTION.DENY}" aria-keyshortcuts="N">${PERMISSION_APPROVAL_TEXT.deny} <kbd aria-hidden="true">N</kbd></button>
+          <button class="btn btn-sm btn-primary" type="button" data-decide="${DECISION_ACTION.ALLOW}" aria-keyshortcuts="A">${PERMISSION_APPROVAL_TEXT.allow} <kbd aria-hidden="true">A</kbd></button>
+        </div>
+      </div>${rememberRow(request)}
+      <div class="field hq-alert-reason"><label for="${DENY_REASON_FIELD}">${PERMISSION_APPROVAL_TEXT.reasonLabel}</label><input class="input" id="${DENY_REASON_FIELD}" type="text" maxlength="${REASON_LIMIT}" autocomplete="off" placeholder="${esc(PERMISSION_APPROVAL_TEXT.reasonPlaceholder)}"></div>
+      <div class="hq-alert-foot">${explained}${terminalButton(hasTerminal, PERMISSION_APPROVAL_TEXT.terminal)}</div>
       </div>
       <p class="pending-error" role="alert" hidden></p>
     </div>`;
@@ -77,17 +98,17 @@ function permissionBody(request) {
 
 // The plan lives in its own box, apart from the bar that decides it; only the bar's buttons and its own field answer the
 // request. Approving takes a click: the plan has no A key, only N to keep planning.
-function planBody(request) {
-  const approve = renderPlanApproveButton({ canApprove: canApprovePlan(request), className: "btn btn-sm btn-primary", whyId: PLAN_WHY_ID });
+function planBody(request, { hasTerminal }) {
+  const approve = renderPlanApproveButtons({ canApprove: canApprovePlan(request), size: " btn-sm", whyId: PLAN_WHY_ID });
   return `<div class="hq-alert-body is-plan" data-pending="${esc(request.id)}">
       <article class="hq-plan md" aria-label="${PLAN_APPROVAL_TEXT.planLabel}" tabindex="0">${renderPlanContent(planOfRequest(request))}</article>
       <div class="hq-plan-decision" data-decision-bar data-reason-field="${PLAN_REASON_FIELD}">
         <div class="field"><label for="${PLAN_REASON_FIELD}">${PLAN_APPROVAL_TEXT.reasonLabel}</label><textarea class="textarea" id="${PLAN_REASON_FIELD}" rows="2" maxlength="${REASON_LIMIT}" autocomplete="off" placeholder="${esc(PLAN_APPROVAL_TEXT.reasonPlaceholder)}"></textarea></div>
         <div class="hq-alert-row">
-          <button class="btn btn-sm btn-ghost" type="button" data-decide="terminal">${PLAN_APPROVAL_TEXT.terminal}</button>
+          ${terminalButton(hasTerminal, PLAN_APPROVAL_TEXT.terminal)}
           <span class="spacer"></span>
-          <button class="btn btn-sm btn-secondary" type="button" data-decide="deny" aria-keyshortcuts="N">${PLAN_APPROVAL_TEXT.keepPlanning} <kbd aria-hidden="true">N</kbd></button>
-          ${approve.button}
+          <button class="btn btn-sm btn-secondary" type="button" data-decide="${DECISION_ACTION.DENY}" aria-keyshortcuts="N">${PLAN_APPROVAL_TEXT.keepPlanning} <kbd aria-hidden="true">N</kbd></button>
+          ${approve.buttons}
         </div>${approve.why}
       </div>
       <p class="pending-error" role="alert" hidden></p>
@@ -105,7 +126,11 @@ function questionBody(request) {
     </div>`;
 }
 
-export function renderAlertBody(request) {
+export function renderDecidedInDrawer(request) {
+  return `<div class="hq-alert-body" data-pending="${esc(request.id)}"><p class="hq-alert-what hq-muted">${PENDING_ALERT_TEXT.decideInDrawer}</p></div>`;
+}
+
+export function renderAlertBody(request, { hasTerminal = true } = {}) {
   if (request.kind === QUESTION) return questionBody(request);
-  return isPlanRequest(request) ? planBody(request) : permissionBody(request);
+  return isPlanRequest(request) ? planBody(request, { hasTerminal }) : permissionBody(request, { hasTerminal });
 }

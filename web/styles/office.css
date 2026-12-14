@@ -145,7 +145,7 @@ button:disabled { cursor: not-allowed; }
 .pane-request .pending-card pre { max-height: 120px; }
 .pane-request .pending-decision { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
 .pane-request .pending-decision > .field { flex: 1 1 180px; margin: 0; }
-.pane-request .pending-actions { flex: 0 0 auto; }
+.pane-request .pending-actions { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 .pane-request .pending-actions .spacer { display: none; }
 .pane-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .pane-foot { display: flex; align-items: center; height: 26px; padding: 0 var(--space-5); border-top: 1px solid var(--border); font: 11px/1 var(--font-mono); color: var(--muted); }

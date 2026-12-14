@@ -122,6 +122,8 @@ describe("who can receive messages", () => {
 
 describe("decisions sent from the office", () => {
   const permission = { kind: "permission", toolName: "Bash" };
+  const remembering = { ...permission, rememberRules: ["Bash(npm test:*)"] };
+  const plan = { kind: "permission", toolName: "ExitPlanMode" };
   const question = { kind: "question", questions: [{ question: "Qual motor?" }, { question: "Qual cena?" }] };
   const bothAnswered = [
     { question: "Qual motor?", picked: ["Rapier"], other: "" },
@@ -132,6 +134,9 @@ describe("decisions sent from the office", () => {
     ["allowing a permission", permission, "allow", {}, { behavior: "allow" }],
     ["denying a permission with a reason", permission, "deny", { reason: "  agora não " }, { behavior: "deny", message: "agora não" }],
     ["denying a permission without a reason", permission, "deny", {}, { behavior: "deny", message: "" }],
+    ["allowing and not asking again for what Claude Code suggested", remembering, "allow-always", {}, { behavior: "allow", remember: true }],
+    ["approving a plan and accepting the edits", plan, "plan-accepting-edits", {}, { behavior: "allow", mode: "acceptEdits" }],
+    ["approving a plan and reviewing each edit", plan, "plan-reviewing-edits", {}, { behavior: "allow", mode: "default" }],
     ["answering every question", question, "answer", { questions: bothAnswered }, { answers: { "Qual motor?": "Rapier", "Qual cena?": "a do porto" } }],
   ];
 
@@ -147,6 +152,11 @@ describe("decisions sent from the office", () => {
   it("send a request back to the terminal the way the collector expects, for permissions and questions", () => {
     assert.equal(decisionAnswerOf(permission, buildDecision("terminal")), null);
     assert.equal(decisionAnswerOf(question, buildDecision("terminal", { questions: bothAnswered })), null);
+  });
+
+  it("are not built for an action no button offers", () => {
+    assert.equal(buildDecision("bypass"), null);
+    assert.equal(buildDecision("__proto__"), null);
   });
 
   it("are not sent with an unanswered question, which the collector would refuse", () => {

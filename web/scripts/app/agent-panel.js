@@ -55,7 +55,7 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     const id = request?.id ?? null;
     if (id === shownRequestId) return;
     shownRequestId = id;
-    slot("pending").innerHTML = request ? renderPendingCard(request, agent.name) : "";
+    slot("pending").innerHTML = request ? renderPendingCard(request, agent.name, { hasTerminal: !isLive }) : "";
     if (request) workTabs.showNow();
   }
 
