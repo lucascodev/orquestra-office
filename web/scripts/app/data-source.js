@@ -1,5 +1,7 @@
 import { liveAgentsOf, liveOptionsOf, liveSessionOf } from "../domain/office/live-sessions.js";
 
+const NO_MEMORY = Object.freeze({ counts: {}, version: 0 });
+
 export function createDataSource(onState) {
   let backend = null;
   let sessions = [];
@@ -11,6 +13,7 @@ export function createDataSource(onState) {
     onState({
       mode, projects: { ...office.projects }, pending: office.pending ?? [], outbox: office.outbox ?? {}, inbox: office.inbox ?? [], usage: office.usage ?? null,
       accounts: office.accounts ?? null, timeline: office.timeline ?? null, generatedAt: office.generatedAt ?? null, security: office.security ?? null,
+      memory: office.memory ?? NO_MEMORY,
       runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions), liveOptions: liveOptionsOf(runner.sessions) },
     });
   }
@@ -53,6 +56,13 @@ export function createDataSource(onState) {
       const session = liveSessionFor(agentKey);
       return Boolean(session) && backend.setSessionOption(session, option, value);
     },
+    loadMemory: async () => backend.loadMemory(),
+    saveNote: async (projectKey, note) => backend.saveNote(projectKey, note),
+    forgetNote: async (projectKey, id) => backend.forgetNote(projectKey, id),
+    listPlugins: async (query) => backend.listPlugins(query),
+    installPlugin: async (pluginId) => backend.installPlugin(pluginId),
+    setPluginEnabled: async (pluginId, isEnabled) => backend.setPluginEnabled(pluginId, isEnabled),
+    addMarketplace: async (source) => backend.addMarketplace(source),
     listDevices: async () => backend.listDevices(),
     pairDevice: async () => backend.pairDevice(),
     revokeDevice: async (id) => backend.revokeDevice(id),

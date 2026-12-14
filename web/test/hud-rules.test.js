@@ -457,11 +457,11 @@ describe("what the search looks through", () => {
     ]);
   });
 
-  it("offers only the actions that make sense now, the request first when there is one", () => {
-    assert.deepEqual(entriesOf().actions.map(({ id }) => id), ["frame-whole"]);
+  it("offers only the actions that make sense now, the request first when there is one, and plugins only with the runner", () => {
+    assert.deepEqual(entriesOf().actions.map(({ id }) => id), ["memory", "frame-whole"]);
     const busy = entriesOf({ pendingCount: 2, isRunnerAvailable: true, isFollowing: true });
-    assert.deepEqual(busy.actions.map(({ id }) => id), ["go-to-request", "new-session", "frame-whole", "stop-following"]);
-    assert.deepEqual(busy.actions.map(({ label }) => label), ["Ir para o pedido", "Nova sessão", "Enquadrar a Sede inteira", "Parar de seguir com a câmera"]);
+    assert.deepEqual(busy.actions.map(({ id }) => id), ["go-to-request", "new-session", "memory", "plugins", "frame-whole", "stop-following"]);
+    assert.deepEqual(busy.actions.map(({ label }) => label), ["Ir para o pedido", "Nova sessão", "Abrir a memória dos projetos", "Skills e plugins", "Enquadrar a Sede inteira", "Parar de seguir com a câmera"]);
   });
 });
 

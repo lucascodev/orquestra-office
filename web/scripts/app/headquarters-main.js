@@ -7,6 +7,8 @@ import { createHeadquartersRenderer } from "../three/scene/headquarters-renderer
 import { describeStatus } from "../view/office/status-display.js";
 import { createDataSource } from "./data-source.js";
 import { createDevicesDialog } from "./devices-dialog.js";
+import { createMemoryScreen } from "./memory-screen.js";
+import { createPluginsDialog } from "./plugins-dialog.js";
 import { createFrameMeter } from "./frame-meter.js";
 import { createHeadquartersPage } from "./headquarters-page.js";
 import { createNewSessionDialog } from "./new-session-dialog.js";
@@ -46,7 +48,11 @@ const newSessionDialog = createNewSessionDialog({
   onOpened: (session) => page.awaitAgent(agentKeyOfSession(session)),
 });
 const devicesDialog = createDevicesDialog({ dialog: document.getElementById("devices"), control: source });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+// The memory and plugins screens announce through the page, which exists only once they are built: page is read when they speak.
+const announce = (text) => page.announce(text);
+const memoryScreen = createMemoryScreen({ dialog: document.getElementById("memory"), control: source, announce, officeProjects: () => page.officeProjects() });
+const pluginsDialog = createPluginsDialog({ dialog: document.getElementById("plugins"), control: source, announce });
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });

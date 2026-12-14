@@ -50,6 +50,7 @@ const FLOATING_PANELS = ".hq-panel, .hq-alert, .hq-sheet-panel";
 const EMPTY_STATE = {
   mode: "connecting", projects: {}, pending: [], outbox: {}, inbox: [], usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
   runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
+  memory: { counts: {}, version: 0 },
 };
 const UNPAIRED_MODE = "unpaired";
 const LIVE_MODE = "live";
@@ -76,7 +77,7 @@ function roomOfButton(button) {
 }
 
 // The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
-export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, isOnThisMachine }) {
+export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const rooms = slot("rooms");
   const notice = slot("notice");
@@ -84,6 +85,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   const dayPanel = slot("day");
   const devicesButton = hud.querySelector("[data-open-devices]");
   const newSessionButton = hud.querySelector("[data-new-session]");
+  const pluginsButton = hud.querySelector("[data-open-plugins]");
   const runnerOff = hud.querySelector("[data-runner-off]");
   const requestsButton = hud.querySelector("[data-requests]");
   const phoneQuery = window.matchMedia(PHONE_QUERY);
@@ -156,6 +158,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     renderRequestsButton();
     setHtml(slot("accounts"), renderAccounts(accountUsage(state)));
     newSessionButton.hidden = !state.runner.isAvailable;
+    pluginsButton.hidden = !state.runner.isAvailable;
     runnerOff.hidden = state.mode !== "live" || state.runner.isAvailable;
     renderRooms();
     renderDay();
@@ -202,20 +205,20 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   const openAgentFromMap = (agentKey) => openAgent(agentKey, { opener: headquarters?.tagOf(agentKey) });
 
   const islandFactsOf = (projectKey) => (Object.hasOwn(state.projects, projectKey) ? islandFacts(state.projects[projectKey], state.outbox) : null);
-  const islandContext = () => ({ canOpenSession: state.runner.isAvailable });
+  const islandContext = (projectKey) => ({ canOpenSession: state.runner.isAvailable, memoryCount: state.memory.counts[projectKey] ?? 0 });
   const suggestedFolder = () => (focusedProjectKey && Object.hasOwn(state.projects, focusedProjectKey) ? focusedProjectKey : "");
 
   function openIsland(projectKey, opener) {
     const facts = islandFactsOf(projectKey);
     if (!facts) return;
     focusedProjectKey = projectKey;
-    drawer.openIsland(facts, islandContext(), { opener });
+    drawer.openIsland(facts, islandContext(projectKey), { opener });
     fitMapBetweenPanels();
   }
 
   function updateDrawer() {
     const openIslandKey = drawer.openProjectKey();
-    if (openIslandKey) drawer.updateIsland(islandFactsOf(openIslandKey), islandContext());
+    if (openIslandKey) drawer.updateIsland(islandFactsOf(openIslandKey), islandContext(openIslandKey));
     const openKey = drawer.openAgentKey();
     if (!openKey) return;
     const found = findAgent(openKey);
@@ -228,6 +231,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     headquarters?.show(state.projects, state.outbox);
     render();
     pendingAlert.update(state);
+    memoryScreen.update(state.memory);
     updateDrawer();
     palette.refresh();
     followArrival();
@@ -256,6 +260,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       announce,
       onOpenAgent: (agentKey, button) => openAgent(agentKey, { opener: button }),
       onNewSession: (projectKey) => newSessionDialog.show(projectKey),
+      onOpenMemory: (projectKey) => memoryScreen.open({ projectKey }),
     },
   });
 
@@ -299,6 +304,8 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       if (!alertElement.hidden) alertElement.focus();
     },
     "new-session": () => newSessionDialog.show(suggestedFolder()),
+    memory: () => memoryScreen.open(),
+    plugins: () => pluginsDialog.show(),
     "frame-whole": () => {
       goToRoom(WHOLE_ROOM);
       headquarters?.element.focus();
@@ -425,6 +432,8 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (button) CAMERA_ACTIONS[button.dataset.camera]?.();
   });
   newSessionButton.addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
+  pluginsButton.addEventListener("click", () => pluginsDialog.show());
+  hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
   devicesButton.addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
   const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => fitMapBetweenPanels() });
@@ -447,5 +456,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     receive, awaitAgent, openAgentFromMap, showFollowing, showView: minimap.draw,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     cameraMovedByHand, refitMap: fitMapBetweenPanels, clockNow, state: () => state,
+    announce,
+    officeProjects: () => Object.values(state.projects).map(({ key, name }) => ({ key, name })),
   };
 }

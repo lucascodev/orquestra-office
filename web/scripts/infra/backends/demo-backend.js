@@ -1,6 +1,8 @@
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { demoDay } from "../demo/demo-day.js";
 import { demoDevices, demoPairingCode } from "../demo/demo-devices.js";
+import { createDemoMemory } from "../demo/demo-memory.js";
+import { demoPluginChange, demoPlugins } from "../demo/demo-plugins.js";
 import { demoPlanDocument } from "../demo/demo-plans.js";
 import { createDemoAsker } from "../demo/demo-requests.js";
 import { demoStressState } from "../demo/demo-stress.js";
@@ -17,8 +19,9 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
   let notify = () => {};
   let terminalChange = null;
   let devices = demoDevices(Date.now());
+  const memory = createDemoMemory();
 
-  const publish = () => notify({ mode: "demo", office: world, runner: world.runner });
+  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view() }, runner: world.runner });
 
   async function start(onChange) {
     notify = onChange;
@@ -94,6 +97,21 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     interruptSession: async () => false,
     stopSession: async () => false,
     setSessionOption: async () => true,
+    loadMemory: async () => memory.load(),
+    saveNote: async (projectKey, note) => {
+      const saved = memory.save(projectKey, note);
+      publish();
+      return saved;
+    },
+    forgetNote: async (projectKey, id) => {
+      const isForgotten = memory.forget(id);
+      publish();
+      return isForgotten;
+    },
+    listPlugins: async () => demoPlugins(),
+    installPlugin: demoPluginChange,
+    setPluginEnabled: demoPluginChange,
+    addMarketplace: demoPluginChange,
     listDevices: async () => devices.map((device) => ({ ...device })),
     pairDevice: async () => demoPairingCode(Date.now()),
     revokeDevice,

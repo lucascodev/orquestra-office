@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/office.css">
 <link rel="stylesheet" href="styles/headquarters.css">
+<link rel="stylesheet" href="styles/memory.css">
 </head>
 <body class="app">
 <main class="workspace">
@@ -18,6 +19,10 @@
       <button class="btn btn-sm btn-ghost hq-devices-button" type="button" aria-label="Aparelhos" title="Aparelhos" data-open-devices hidden>
         <svg class="hq-devices-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1"></rect><path d="M9 14v4M6 18h6"></path><rect x="16" y="9" width="6" height="11" rx="1"></rect></svg>
         <span class="hq-devices-label">Aparelhos</span>
+      </button>
+      <button class="btn btn-sm btn-ghost hq-memory-button" type="button" aria-haspopup="dialog" data-open-memory>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="17" r="2.5"></circle><path d="M8.3 8.2 10.6 15M15.9 7.5 13.3 15M8.5 7h7"></path></svg>
+        <span class="hq-memory-label">Memória</span>
       </button>
       <button type="button" class="hq-requests-button" aria-disabled="true" aria-label="Pedidos: nenhum esperando você" data-requests>Pedidos <b data-requests-count>0</b></button>
     </header>
@@ -47,6 +52,7 @@
     </section>
     <section class="hq-accounts hq-panel" aria-label="Contas e uso do plano">
       <div data-slot="accounts"></div>
+      <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-plugins hidden>Plugins</button>
       <button class="btn btn-sm btn-primary" type="button" data-new-session hidden>Nova sessão</button>
       <span class="badge" data-runner-off title="Rode node runner/src/main.js nesta máquina para abrir sessões pela Sede." hidden>executor desligado</span>
     </section>
@@ -96,6 +102,59 @@
       <button class="btn btn-primary" type="submit">Abrir sessão</button>
     </div>
   </form>
+</dialog>
+<dialog class="memory-screen" id="memory" aria-labelledby="memory-title">
+  <div class="memory-layout">
+    <header class="memory-head">
+      <div class="memory-heading">
+        <h2 class="dialog-title" id="memory-title">Memória</h2>
+        <p class="memory-lede">O que os agentes e o time guardaram de cada projeto. Toda sessão nova do projeto recebe as notas fixadas e as mais recentes.</p>
+      </div>
+      <div class="memory-tools">
+        <label class="sr-only" for="memory-search">Buscar nas notas</label>
+        <input class="input" id="memory-search" type="search" autocomplete="off" placeholder="Buscar nas notas" data-memory-search>
+        <label class="sr-only" for="memory-project">Projeto</label>
+        <select class="input" id="memory-project" data-memory-project></select>
+        <button class="btn btn-sm btn-primary" type="button" data-memory-new>Nova nota</button>
+        <button class="icon-btn" type="button" aria-label="Fechar a memória" title="Fechar (Esc)" data-memory-close>✕</button>
+      </div>
+    </header>
+    <div class="memory-body">
+      <div class="memory-stage">
+        <canvas aria-hidden="true" data-memory-canvas></canvas>
+        <p class="memory-hint">Arraste para mover, use a roda para aproximar e clique numa nota para ler.</p>
+      </div>
+      <aside class="memory-side" aria-label="Notas" data-memory-side></aside>
+    </div>
+  </div>
+</dialog>
+<dialog class="dialog plugins-dialog" id="plugins" aria-labelledby="plugins-title">
+  <div class="dialog-form">
+    <h2 class="dialog-title" id="plugins-title">Skills e plugins</h2>
+    <div class="dialog-body">
+      <p class="hq-muted">Toda sessão do Claude Code, aberta aqui ou no terminal, carrega as skills e os plugins abaixo. O que você instalar vale a partir da próxima sessão.</p>
+      <p class="plugins-status" role="status" data-plugins-status hidden></p>
+      <section class="plugins-section" aria-labelledby="plugins-office-title"><h3 id="plugins-office-title">Do escritório</h3><div data-plugins="office"></div></section>
+      <section class="plugins-section" aria-labelledby="plugins-installed-title"><h3 id="plugins-installed-title">Instalados</h3><div data-plugins="installed"></div></section>
+      <section class="plugins-section" aria-labelledby="plugins-search-title">
+        <h3 id="plugins-search-title">Instalar dos marketplaces</h3>
+        <p class="plugins-warning">Um plugin roda código na sua máquina com as suas permissões. Instale só de quem você confia.</p>
+        <div class="field"><label for="plugins-search">Buscar plugin</label><input class="input" id="plugins-search" type="search" autocomplete="off" placeholder="Ex.: figma, segurança, testes" data-plugins-search></div>
+        <div data-plugins="available"></div>
+      </section>
+      <section class="plugins-section" aria-labelledby="plugins-marketplace-title">
+        <h3 id="plugins-marketplace-title">Adicionar marketplace</h3>
+        <form class="plugins-marketplace" data-plugins-marketplace>
+          <div class="field"><label for="plugins-marketplace">Repositório do GitHub (dono/repo) ou endereço https</label><input class="input" id="plugins-marketplace" required autocomplete="off" spellcheck="false" placeholder="dono/repo"></div>
+          <button class="btn btn-secondary" type="submit">Adicionar</button>
+        </form>
+      </section>
+      <section class="plugins-section" aria-labelledby="plugins-skills-title"><h3 id="plugins-skills-title">Suas skills</h3><p class="hq-muted">As skills da sua pasta do Claude Code também chegam a toda sessão.</p><div data-plugins="skills"></div></section>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" type="button" data-plugins-close>Fechar</button>
+    </div>
+  </div>
 </dialog>
 <dialog class="dialog" id="devices" aria-labelledby="devices-title">
   <div class="dialog-form">

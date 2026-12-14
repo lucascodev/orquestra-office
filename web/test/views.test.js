@@ -255,7 +255,7 @@ describe("headquarters camera controls", () => {
 describe("headquarters island sheet", () => {
   const island = () => islandFacts(projectOf("c:/loja", "loja <online>", busyTeam()));
 
-  it("has the team, the day, the seven themes, a new session in the folder and closing the room", () => {
+  it("has the team, the day, the project's memory, the seven themes, a new session in the folder and closing the room", () => {
     assertMatchesRecording("hq-island-shell", renderIslandShell());
   });
 

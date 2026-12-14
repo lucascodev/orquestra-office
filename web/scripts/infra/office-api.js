@@ -50,6 +50,18 @@ export const officeApi = {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   },
+  async loadMemory() {
+    const response = await fetch("/api/memory", { cache: "no-store" });
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  },
+  // The answer says why a note was refused: no title or text, a full memory, or a note that is gone.
+  async saveNote(projectKey, note) {
+    const response = await post(`/api/projects/${encodeURIComponent(projectKey)}/memory`, note);
+    const body = await response.json().catch(() => ({}));
+    return response.ok ? { note: body.note } : { error: body.error ?? String(response.status) };
+  },
+  forgetNote: (projectKey, id) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/memory/${encodeURIComponent(id)}/forget`, {}),
   redeemPairing: (code, label) => postJson("/api/pairings/redeem", { code, label }),
   async pairDevice() {
     const response = await post("/api/pairings", {});

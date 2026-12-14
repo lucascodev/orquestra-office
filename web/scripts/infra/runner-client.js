@@ -61,6 +61,25 @@ export const runnerClient = {
       return { error: NO_ANSWER };
     }
   },
+  async listPlugins(query) {
+    try {
+      const response = await authorized((headers) => fetch(`${RUNNER_URL}/plugins?q=${encodeURIComponent(query)}`, { cache: "no-store", headers }));
+      return response.ok ? response.json() : null;
+    } catch {
+      return null;
+    }
+  },
+  // Installing waits for Claude Code to fetch the plugin, which can take a while; the answer says what went wrong, if anything.
+  async changePlugins(path, body) {
+    try {
+      const response = await post(path, body);
+      if (response.ok) return { isDone: true };
+      const answer = await response.json().catch(() => ({}));
+      return { isDone: false, error: answer.error ?? String(response.status) };
+    } catch {
+      return { isDone: false, error: NO_ANSWER };
+    }
+  },
   send: (sessionId, text) => act(`/sessions/${sessionId}/messages`, { text }),
   interrupt: (sessionId) => act(`/sessions/${sessionId}/interrupt`),
   stop: (sessionId) => act(`/sessions/${sessionId}/stop`),
