@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from "node:http";
 import { toMessageText } from "../sessions/message-text.js";
+import { isSessionOptionValue, SESSION_OPTION } from "../sessions/session-options.js";
 import { createOriginPolicy, isJson, isLocalHost, readJsonBody, tokenOf } from "./request-guard.js";
 import { requestUrlOf } from "./request-url.js";
 
@@ -40,6 +41,10 @@ export function createServer({ registry, allowedOrigins, runnerAuth }) {
     if (action === "interrupt") return sendJson(req, res, session.interrupt() ? 200 : 409, {});
     if (action === "stop") return sendJson(req, res, session.stop() ? 200 : 409, {});
     const body = await readJsonBody(req);
+    if (action === SESSION_OPTION.MODEL || action === SESSION_OPTION.MODE) {
+      if (!isSessionOptionValue(action, body?.value)) return sendJson(req, res, 400, { error: "invalid value" });
+      return sendJson(req, res, session.setOption(action, body.value) ? 200 : 409, {});
+    }
     const text = toMessageText(body?.text);
     if (!text) return sendJson(req, res, 400, { error: "Mensagem vazia." });
     return sendJson(req, res, session.send(text) ? 200 : 409, {});
@@ -59,7 +64,7 @@ export function createServer({ registry, allowedOrigins, runnerAuth }) {
     }
     const url = requestUrlOf(req);
     if (!url) return sendJson(req, res, 400, { error: "invalid url" });
-    const sessionRoute = url.pathname.match(/^\/sessions\/([\w-]+)\/(stream|messages|interrupt|stop)$/);
+    const sessionRoute = url.pathname.match(/^\/sessions\/([\w-]+)\/(stream|messages|interrupt|stop|model|mode)$/);
 
     if (req.method === "GET" && url.pathname === "/health") return sendJson(req, res, 200, { ok: true });
     if (req.method === "POST" && url.pathname === AUTH_CHALLENGE_PATH) return sendJson(req, res, 200, runnerAuth.issueChallenge());

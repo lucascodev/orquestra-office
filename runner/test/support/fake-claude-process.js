@@ -18,6 +18,9 @@ export function fakeClaudeLauncher({ sessionId = null } = {}) {
         if (sessionId) fake.printEvent({ type: "system", subtype: "init", session_id: sessionId });
       },
       interrupt: () => { fake.interrupts += 1; },
+      controls: [],
+      setModel: (model) => fake.controls.push({ subtype: "set_model", model }),
+      setPermissionMode: (mode) => fake.controls.push({ subtype: "set_permission_mode", mode }),
       stop: () => onExit(CLEAN_EXIT),
     };
     processes.push(fake);

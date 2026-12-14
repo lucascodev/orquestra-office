@@ -31,12 +31,17 @@ export function createClaudeLauncher({ command = "claude", model = "" } = {}) {
     child.on("error", (error) => exitOnce({ code: null, error: error.message }));
     child.on("exit", (code) => exitOnce({ code, error: code === 0 ? "" : stderrTail.trim() }));
 
+    // Interrupting, switching the model and the permission mode go through Claude Code's control requests on stdin.
+    const control = (request) => {
+      controlRequests += 1;
+      write({ type: "control_request", request_id: `office-${controlRequests}`, request });
+    };
+
     return {
       send: (text) => write({ type: "user", message: { role: "user", content: [{ type: "text", text }] } }),
-      interrupt: () => {
-        controlRequests += 1;
-        write({ type: "control_request", request_id: `office-${controlRequests}`, request: { subtype: "interrupt" } });
-      },
+      interrupt: () => control({ subtype: "interrupt" }),
+      setModel: (model) => control({ subtype: "set_model", model }),
+      setPermissionMode: (mode) => control({ subtype: "set_permission_mode", mode }),
       stop: () => {
         if (hasExited) return;
         child.stdin.end();
