@@ -105,6 +105,66 @@ test("another site cannot approve a pending permission", () => withOffice(async 
   viewer.abort();
 }));
 
+// Claude Code keeps the hook running after you decide in the terminal, so the office learns it from the next hooks.
+const RM_BUILD = { tool_name: "Bash", tool_input: { command: "rm -rf build" } };
+const planHook = (base, plan) => postSigned(base, "/hooks/claude/permission", { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "ExitPlanMode", tool_input: { plan } });
+
+test("a permission allowed in the terminal leaves the office once the same call runs", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, ...RM_BUILD, hook_event_name: "PostToolUse", tool_use_id: "b1", tool_response: {} });
+  assert.deepEqual((await hook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("another call of the same tool does not take the held permission away", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  const request = await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, tool_name: "Bash", tool_input: { command: "ls" }, hook_event_name: "PostToolUse", tool_use_id: "b2", tool_response: {} });
+  await postActivity(base, "/events/claude", { session_id: "s2", cwd: "/tmp/demo", ...RM_BUILD, hook_event_name: "PostToolUse", tool_use_id: "b3", tool_response: {} });
+  assert.deepEqual((await stateOf(base)).pending.map(({ id }) => id), [request.id]);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "deny" });
+  await hook;
+  viewer.abort();
+}));
+
+test("the end of the turn takes away whatever the agent still had waiting in the office", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  await pendingRequest(base);
+  await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" });
+  assert.deepEqual((await hook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("a plan sent back to planning in the terminal gives way to the next plan of the same agent", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const first = planHook(base, "# Plan\n1. First idea");
+  await pendingRequest(base);
+  const second = planHook(base, "# Plan\n1. Better idea");
+  assert.deepEqual((await first).body, { decision: null });
+  const [request, ...others] = (await stateOf(base)).pending;
+  assert.deepEqual([request.plan, others], ["# Plan\n1. Better idea", []]);
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "PostToolUse", tool_name: "ExitPlanMode", tool_use_id: "p2", tool_input: { plan: "# Plan\n1. Better idea" }, tool_response: {} });
+  assert.deepEqual((await second).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("a closed session leaves nothing of its agents waiting in the office", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const subagentHook = postSigned(base, "/hooks/claude/permission", { ...SESSION, agent_id: "a1", agent_type: "Explore", hook_event_name: "PermissionRequest", ...RM_BUILD });
+  await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "SessionEnd", reason: "exit" });
+  assert.deepEqual((await subagentHook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
 test("a question is answered from the office with the original questions echoed back", () => withOffice(async (base) => {
   const viewer = await openOfficePage(base);
   const questions = [{ question: "Which framework?", header: "Framework", multiSelect: false, options: [{ label: "React", description: "" }, { label: "Vue", description: "" }] }];

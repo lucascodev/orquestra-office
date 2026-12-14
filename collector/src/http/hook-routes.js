@@ -1,5 +1,6 @@
 import { claudeActorOf, normalizeClaudeEvent } from "../claude/claude-event.js";
 import { claudeHistoryEntry } from "../claude/claude-history-entry.js";
+import { decidedElsewhereSignalOf } from "../claude/decided-elsewhere-signal.js";
 import { questionsOf } from "../claude/hook-questions.js";
 import { answersOf, permissionDecisionOf, queuedMessagesOf } from "../claude/hook-responses.js";
 import { normalizeStatusline } from "../claude/statusline-reading.js";
@@ -13,10 +14,15 @@ const OK_STATUS = 200;
 const LEGACY_ANSWER = Object.freeze({});
 const NO_NARRATION = () => null;
 const INBOX_ROUTE = "/mod/inbox";
+const NOTHING_TO_RELEASE = () => 0;
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
-  const record = (payload) => activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload), payload?.session_id ? narrationOf(payload) : null);
+  // Every hook also tells whether a request still held in the office was already decided in the terminal.
+  function record(payload) {
+    activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload), payload?.session_id ? narrationOf(payload) : null);
+    releaseDecidedElsewhere(decidedElsewhereSignalOf(payload));
+  }
 
   async function permission(payload, onAbort) {
     record(payload);
@@ -24,7 +30,7 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
   }
 
   async function question(payload, onAbort) {
-    return answersOf(await holdQuestion({ actor: actorOf(payload), questions: questionsOf(payload?.tool_input), onAbort }));
+    return answersOf(await holdQuestion({ actor: actorOf(payload), questions: questionsOf(payload?.tool_input), toolInput: payload?.tool_input, onAbort }));
   }
 
   function stop(payload) {

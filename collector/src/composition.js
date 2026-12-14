@@ -25,6 +25,7 @@ import { createOutbox } from "./control/domain/outbox.js";
 import { createInboxPresence } from "./control/domain/inbox-presence.js";
 import { createTakeInbox } from "./control/application/take-inbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
+import { createReleaseDecidedElsewhere } from "./control/application/release-decided-elsewhere.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
 import { createSessionImages } from "./history/session-images.js";
@@ -101,6 +102,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     holdQuestion: createHoldQuestion({ holdRequest, activity }),
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
+    releaseDecidedElsewhere: createReleaseDecidedElsewhere({ decisions }),
     hookAuth,
     legacyHooks,
     narrationOf: createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: transcriptsDir }).newLinesOf }),
