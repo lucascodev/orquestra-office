@@ -6,6 +6,8 @@ import { applySecurityHeaders } from "./security-headers.js";
 import { serveFile } from "./static-files.js";
 
 const API_PREFIX = "/api/";
+// Answered without a pairing so Docker can tell a stuck collector from a running one; it says nothing about the office.
+const HEALTH_PATH = "/health";
 
 export function createServer({ allowedHosts, webDir, hookRoutes, pairingRoutes, officeApi }) {
   const hosts = createHostPolicy(allowedHosts);
@@ -20,6 +22,7 @@ export function createServer({ allowedHosts, webDir, hookRoutes, pairingRoutes, 
     const url = requestUrlOf(req);
     if (!url) return sendJson(res, 400, { error: "invalid url" });
 
+    if (req.method === "GET" && url.pathname === HEALTH_PATH) return sendJson(res, 200, { ok: true });
     if (req.method === "POST" && hookRoutes.handles(url.pathname)) return hookRoutes.handle(req, res, url);
     if (pairingRoutes.handles(req.method, url.pathname)) return pairingRoutes.handle(req, res, url);
     if (url.pathname.startsWith(API_PREFIX)) return officeApi.handle(req, res, url);

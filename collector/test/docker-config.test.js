@@ -27,3 +27,15 @@ test("Compose gives the office a folder for attachments and tells it where that 
   assert.match(COMPOSE, /OFFICE_ATTACHMENTS_HOST_DIR: \$\{OFFICE_ATTACHMENTS_HOST_DIR:-/);
   assert.match(DOCKERFILE, /\bOFFICE_ATTACHMENTS_DIR=\/attachments\b/);
 });
+
+test("the image is pinned by digest, checks its own health and runs as an unprivileged user", () => {
+  assert.match(DOCKERFILE, /^FROM node:24-alpine@sha256:[0-9a-f]{64}$/m);
+  assert.match(DOCKERFILE, /^HEALTHCHECK .*\n\s+CMD .*127\.0\.0\.1:8420\/health/m);
+  assert.match(DOCKERFILE, /^USER node$/m);
+});
+
+test("Compose runs the collector read only, with no capabilities, no new privileges, an init and capped logs", () => {
+  for (const line of ["read_only: true", "- /tmp:size=16m", "- ALL", "- no-new-privileges:true", "init: true", 'max-size: "5m"']) {
+    assert.ok(COMPOSE.includes(line), line);
+  }
+});

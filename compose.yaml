@@ -19,6 +19,24 @@ services:
     secrets:
       - office_secret
     restart: unless-stopped
+    # Hardening: nothing in the container is writable but /data, /attachments and a small /tmp in memory, the
+    # process gets no Linux capabilities and cannot gain privileges, and a tiny init forwards signals and reaps orphans.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    # The collector holds the history in memory, a few hundred MB at worst; past that something is wrong.
+    mem_limit: 768m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
 
 # The secret is created by node hooks/install-claude-hooks.mjs; run the installer before the first docker compose up.
 secrets:

@@ -1,0 +1,4 @@
+# Only package.json and src go into the image; tests and a local data folder never leave this machine.
+*
+!package.json
+!src
