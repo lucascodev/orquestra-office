@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
+import { PERMISSION_PROMPT_ARGS, refusalEntryOf, refusalOf } from "./permission-prompt.js";
 import { stdoutChanges } from "./stdout-changes.js";
 
-const STREAM_ARGS = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
+const STREAM_ARGS = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages", ...PERMISSION_PROMPT_ARGS];
 const STDERR_TAIL = 2_000;
 const STOP_GRACE_MS = 5_000;
 
@@ -24,7 +25,12 @@ export function createClaudeLauncher({ command = "claude", model = "" } = {}) {
     };
 
     child.stdout.setEncoding("utf8");
-    child.stdout.on("data", stdoutChanges(onChange));
+    // What the office hooks left undecided is refused, and the session shows the refusal like any other.
+    const refuse = (undecided) => {
+      write(refusalOf(undecided.requestId));
+      onChange(refusalEntryOf(undecided));
+    };
+    child.stdout.on("data", stdoutChanges(onChange, refuse));
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk) => { stderrTail = (stderrTail + chunk).slice(-STDERR_TAIL); });
     child.stdin.on("error", () => { /* the process is gone; "exit" reports it */ });
