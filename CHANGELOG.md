@@ -17,7 +17,15 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Changed
 
+- **Approvals with the terminal's choices.** A permission can be allowed once, allowed without asking again for the rule Claude Code suggested (shown in the alert), or denied with what to do instead, now in the alert too. A plan is approved accepting edits or reviewing each one, the two ways the terminal offers. The hook builds the rules and the mode from the request itself; the office only picks the choice.
+- **The alert and the agent sheet together.** With the sheet open, the alert sits in the map beside it instead of under it, and only points to the sheet when the sheet shows the same request. The sheet's buttons wrap instead of running off its side.
+- **Plans up to 60,000 characters** arrive whole and can be approved from the office (it was 20,000).
 - **Codex with another `notify`.** The Codex installer no longer gives up when `config.toml` already has a `notify`, such as the Codex app's for computer use: it chains it, so `hooks/office-codex-notify.mjs` reports the turn to the office and then hands it to your command, and `--remove` gives your command back.
+
+### Fixed
+
+- **A request decided in the terminal stayed in the office.** Claude Code keeps the hook that holds a request running after you answer in the terminal, so the office kept asking until the request expired. It now leaves the office when the same tool runs, the turn ends, the session closes or the agent asks for another plan.
+- **Plan mode in sessions the office opens.** Headless Claude Code drops ExitPlanMode and AskUserQuestion without a prompt tool, so those sessions could never ask for a plan's approval. The runner now passes `--permission-prompt-tool stdio` and denies, with the reason, whatever the office hooks leave undecided.
 
 ### Security
 

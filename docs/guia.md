@@ -36,10 +36,16 @@ O terminal da ficha:
 Quando o Claude Code vai pedir uma permissão ou fazer uma pergunta, o hook segura o pedido no coletor e ele aparece no escritório. Você decide lá e a resposta volta para a sessão.
 
 - O pedido só é segurado se houver uma página pareada do escritório aberta. Sem ela, ele vai direto para o terminal, como sempre.
-- Quem decide é só a página pareada. Se a resposta do coletor não vier assinada com o segredo desta máquina (coletor antigo, ou coletor parado e outro programa na porta 8420), o pedido vai para o terminal. Uma aprovação vinda do escritório nunca reescreve o comando, nunca grava regra de permissão e nunca muda o modo de permissão da sessão.
+- Quem decide é só a página pareada. Se a resposta do coletor não vier assinada com o segredo desta máquina (coletor antigo, ou coletor parado e outro programa na porta 8420), o pedido vai para o terminal. Uma aprovação vinda do escritório nunca reescreve o comando. O escritório só escolhe entre opções fechadas; quem monta a resposta para o Claude Code é o hook, na sua máquina.
 - O coletor segura o pedido por até 120 segundos (variável `OFFICE_HOLD_SECONDS` do container). Sem resposta nesse prazo, ou se você clicar em **Decidir no terminal**, o pedido volta para o terminal.
 - Enquanto o pedido está segurado, o terminal mostra "Esperando você no escritório".
-- Ao recusar, você pode escrever o motivo. O agente lê esse motivo.
+- As opções são as do terminal:
+  - **Permitir** (tecla A) libera só esta vez.
+  - **Permitir e não perguntar de novo** aparece quando o próprio Claude Code sugeriu uma regra para o pedido, e mostra a regra, por exemplo `Bash(npm test:*)`. O hook grava exatamente as sugestões que o Claude Code mandou no pedido, no mesmo lugar em que o terminal gravaria; nada que venha do escritório vira regra.
+  - **Negar** (tecla N), com o campo "O que fazer em vez disso". O agente lê o que você escrever.
+- Se você decidir no terminal enquanto o pedido está no escritório, ele sai do escritório assim que a sessão segue: quando a mesma ferramenta roda, quando o turno acaba, quando a sessão fecha ou quando o agente pede outro plano.
+- Com a ficha do agente aberta, o alerta no alto só avisa que o pedido está na ficha, para não mostrar o mesmo pedido duas vezes.
+- Uma sessão aberta pelo escritório (pelo executor) não tem terminal. Por isso o pedido dela não tem **Decidir no terminal**, e um pedido que ninguém decide é negado, com o motivo para o agente.
 
 ## Checklist, plano e testes
 
@@ -71,14 +77,15 @@ A aba **Tarefas** mostra a checklist do próprio agente, a que ele monta com as 
 
 Quando o agente termina um plano no modo de planejamento e pede para seguir, o alerta de permissão no alto mostra o próprio plano, com o nome do agente e "terminou o plano e quer sua aprovação".
 
-- **Aprovar plano** só funciona com clique. Não tem atalho de teclado, para ninguém aprovar um plano sem ler.
+- **Aprovar e aceitar edições** aprova e deixa a sessão aceitar as edições de arquivo sem perguntar, e **Aprovar e revisar cada edição** aprova e mantém a pergunta a cada edição. São as duas formas que o terminal oferece. As duas só funcionam com clique: não têm atalho de teclado, para ninguém aprovar um plano sem ler.
 - **Continuar planejando**, ou a tecla N, recusa o pedido e manda ao agente o que você escreveu no campo, e ele volta a planejar com isso.
 - **Decidir no terminal** devolve o pedido para o terminal, como qualquer outro pedido de permissão.
-- Um plano com mais de 20 000 caracteres chega cortado; o resto está no terminal.
+- Um plano com mais de 60 000 caracteres chega cortado; o resto está no terminal, e só lá dá para aprovar.
+- Uma sessão aberta pelo escritório também pode trabalhar no modo de planejamento e pedir aprovação do plano.
 
 A aba **Plano** mostra a versão mais recente, o estado (esperando sua aprovação, aprovado ou trocado por uma versão nova) e a hora. Ela busca o texto no coletor quando você a abre. O texto fica só na memória do coletor: depois de um reinício, a aba avisa que o coletor não tem mais o texto.
 
-<p><img src="images/plan-approval.png" width="640" alt="Alerta de permissão no alto da Sede com um plano para aprovar, o campo do que mudar, Continuar planejando e Aprovar plano"><br><sub>Plano no alerta de permissão: <b>Aprovar plano</b> só por clique, ou <b>Continuar planejando</b> com um comentário.</sub></p>
+<p><img src="images/plan-approval.png" width="640" alt="Alerta de permissão no alto da Sede com um plano para aprovar, o campo do que mudar, Continuar planejando, Aprovar e revisar cada edição e Aprovar e aceitar edições"><br><sub>Plano no alerta de permissão: <b>Aprovar e aceitar edições</b> ou <b>Aprovar e revisar cada edição</b>, só por clique, ou <b>Continuar planejando</b> com um comentário.</sub></p>
 
 ### Testes
 

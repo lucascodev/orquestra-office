@@ -36,10 +36,16 @@ The terminal in the agent sheet:
 When Claude Code is about to ask for a permission or ask a question, the hook holds the request in the collector and it shows up in the office. You decide there and the answer goes back to the session.
 
 - A request is only held if a paired office page is open. Without one, it goes straight to the terminal, as usual.
-- Only a paired page decides. If the collector's reply is not signed with this machine's secret (an old collector, or the collector stopped and another program on port 8420), the request goes to the terminal. An approval from the office never rewrites the command, never saves a permission rule and never changes the session's permission mode.
+- Only a paired page decides. If the collector's reply is not signed with this machine's secret (an old collector, or the collector stopped and another program on port 8420), the request goes to the terminal. An approval from the office never rewrites the command. The office only picks among closed choices; the hook, on your machine, builds the answer Claude Code reads.
 - The collector holds a request for up to 120 seconds (the container's `OFFICE_HOLD_SECONDS` variable). With no answer by then, or if you click Decide in the terminal (Decidir no terminal), the request goes back to the terminal.
 - While a request is held, the terminal shows "Esperando você no escritório" (waiting for you in the office).
-- When you deny, you can write the reason. The agent reads it.
+- The choices are the terminal's:
+  - Allow (Permitir, the A key) allows this once.
+  - Allow and don't ask again (Permitir e não perguntar de novo) shows up when Claude Code itself suggested a rule for the request, and shows that rule, such as `Bash(npm test:*)`. The hook saves exactly the suggestions Claude Code sent with the request, where the terminal would save them; nothing from the office becomes a rule.
+  - Deny (Negar, the N key), with the "what to do instead" field (O que fazer em vez disso). The agent reads what you write.
+- If you decide in the terminal while the request is in the office, it leaves the office as soon as the session moves on: when the same tool runs, when the turn ends, when the session closes or when the agent asks for another plan.
+- With the agent's sheet open, the alert at the top only says the request is in the sheet, so the same request is not shown twice.
+- A session the office opened (through the runner) has no terminal. Its requests have no Decide in the terminal, and a request nobody decides is denied, with the reason for the agent.
 
 ## Checklist, plan and tests
 
@@ -71,14 +77,15 @@ The Tasks (Tarefas) tab shows the agent's own checklist, the one it builds with 
 
 When the agent finishes a plan in plan mode and asks to go ahead, the permission alert at the top shows the plan itself, under the agent's name and "finished the plan and wants your approval" (terminou o plano e quer sua aprovação).
 
-- Approve plan (Aprovar plano) only works with a click. It has no keyboard shortcut, so nobody approves a plan without reading it.
+- Approve and accept edits (Aprovar e aceitar edições) approves and lets the session accept file edits without asking, and Approve and review each edit (Aprovar e revisar cada edição) approves and keeps asking at every edit. They are the two ways the terminal offers. Both only work with a click: they have no keyboard shortcut, so nobody approves a plan without reading it.
 - Keep planning (Continuar planejando), or the N key, denies the request and sends what you wrote in the field to the agent, which goes back to planning with it.
 - Decide in the terminal (Decidir no terminal) sends the request back to the terminal, like any other permission request.
-- A plan longer than 20,000 characters arrives cut; the rest is in the terminal.
+- A plan longer than 60,000 characters arrives cut; the rest is in the terminal, and only there can it be approved.
+- A session the office opened can also work in plan mode and ask for the plan's approval.
 
 The Plan (Plano) tab shows the latest version, its state (waiting for your approval, approved, or replaced by a new version) and the time. It fetches the text from the collector when you open it. The text only lives in the collector's memory: after a restart, the tab says the collector no longer has it.
 
-<p><img src="images/plan-approval.png" width="640" alt="Permission alert at the top of the Sede with a plan to approve, the field for what to change, Keep planning and Approve plan"><br><sub>Plan in the permission alert: Approve plan (Aprovar plano) by click only, or Keep planning (Continuar planejando) with a comment.</sub></p>
+<p><img src="images/plan-approval.png" width="640" alt="Permission alert at the top of the Sede with a plan to approve, the field for what to change, Keep planning, Approve and review each edit and Approve and accept edits"><br><sub>Plan in the permission alert: Approve and accept edits (Aprovar e aceitar edições) or Approve and review each edit (Aprovar e revisar cada edição), by click only, or Keep planning (Continuar planejando) with a comment.</sub></p>
 
 ### Tests
 
