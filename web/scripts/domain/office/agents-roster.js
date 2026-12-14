@@ -5,6 +5,8 @@ import { statusOf } from "./agent-status.js";
 import { STATUS_PRIORITY, statusGroupOf } from "./area-census.js";
 
 const SUBAGENT = "subagent";
+// A closed session or a subagent that handed in its task has left the office: the map no longer seats it, nor does the card.
+const isPresent = (agent) => !agent.endedAt;
 const LAST_RANK = STATUS_PRIORITY.length;
 
 const rankOf = (status) => {
@@ -48,14 +50,14 @@ function tasksOf(agents) {
 }
 
 /**
- * The agents card: every project with agents, in the order the room list has them, each with its folder, how many agents
+ * The agents card: every project with agents still at work, in the order the room list has them, each with its folder, how many agents
  * work there, the accounts they use, the tasks of their checklists added up, and its agents, the most urgent first, each
  * main session with its subagents under it.
  */
 export function agentsRoster(projects, { order = [], accounts = null } = {}) {
   const ranked = new Map(order.map((key, index) => [key, index]));
   return Object.values(projects)
-    .map((project) => ({ project, agents: Object.values(project.agents) }))
+    .map((project) => ({ project, agents: Object.values(project.agents).filter(isPresent) }))
     .filter(({ agents }) => agents.length > 0)
     .sort((a, b) => (ranked.get(a.project.key) ?? Infinity) - (ranked.get(b.project.key) ?? Infinity) || a.project.name.localeCompare(b.project.name, "pt-BR"))
     .map(({ project, agents }) => ({

@@ -45,6 +45,20 @@ describe("agents roster", () => {
   });
 });
 
+describe("agents who left", () => {
+  it("leave the card as they leave the map: a closed session, a subagent that handed in its task, a project with nobody left", () => {
+    const project = { key: "c:/p", name: "p", template: "cafe", agents: {
+      "claude:on": agent("claude:on", { name: "Mel" }),
+      "claude:on:s1": agent("claude:on:s1", { name: "Pedro", kind: "subagent", parentKey: "claude:on", endedAt: 5 }),
+      "claude:off": agent("claude:off", { name: "Davi", endedAt: 9 }),
+    } };
+    const gone = { key: "c:/q", name: "q", template: "cafe", agents: { "claude:x": agent("claude:x", { endedAt: 1 }) } };
+    const roster = agentsRoster({ [project.key]: project, [gone.key]: gone });
+    assert.deepEqual(roster.map(({ name, count }) => [name, count]), [["p", 1]]);
+    assert.deepEqual(roster[0].members.map(({ name, children }) => [name, children.length]), [["Mel", 0]]);
+  });
+});
+
 describe("agents card", () => {
   it("shows each agent as a button to its sheet, with its role, what it is doing and its status, escaped", () => {
     const hostile = { key: "c:/x", name: "<x>", template: "cafe", agents: { "claude:h": agent("claude:h", { name: "<img src=x>", action: "<b>rm</b>" }) } };
