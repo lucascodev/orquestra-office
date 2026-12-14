@@ -3,7 +3,7 @@ import { describeToolEntry } from "./terminal-format.js";
 
 const GROUPED_KIND = "read";
 const GROUP_MIN_SIZE = 2;
-const TURN_ENDS = new Set(["reply", "prompt", "message"]);
+const TURN_ENDS = new Set(["reply", "prompt", "message", "report"]);
 const RESULT_STATES = { ok: TOOL_STATE.OK, failed: TOOL_STATE.FAILED };
 
 // A tool whose result never came is still running only while its turn goes on; entries from before the results were

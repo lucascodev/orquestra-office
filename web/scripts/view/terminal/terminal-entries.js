@@ -198,6 +198,7 @@ const ENTRY_RENDERERS = {
   message: (entry) => renderPrompt(entry, `${HISTORY_TEXT.you} · ${HISTORY_TEXT.viaOffice}`),
   brief: renderBrief,
   report: renderReport,
+  narration: (entry) => `<div class="entry narration"><span class="narration-mark" aria-hidden="true">●</span><div class="md">${renderMarkdown(entry.text)}</div></div>`,
   tool: renderTool,
   reply: (entry) => `<div class="entry reply">${renderLabel(HISTORY_TEXT.reply, entry.at)}<div class="md">${renderMarkdown(entry.text)}</div></div>`,
   error: renderError,
