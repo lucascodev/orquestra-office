@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { outputToneOf } from "../scripts/domain/terminal/output-tone.js";
-import { formatShellSteps, shellCommandOf } from "../scripts/domain/terminal/shell-steps.js";
+import { formatShellSteps, shellCommandOf, splitShellSteps } from "../scripts/domain/terminal/shell-steps.js";
 import { shellSummaryOf } from "../scripts/domain/terminal/shell-summary.js";
+import { commandIntentOf } from "../scripts/domain/terminal/command-intent.js";
+import { PROGRAM_INTENTS, SUBCOMMAND_INTENTS } from "../scripts/data/command-programs.js";
+import { COMMAND_INTENTS } from "../scripts/data/text/pt-br/command-intents.js";
 import { splitFrontMatter } from "../scripts/domain/terminal/front-matter.js";
 import { textPreviewOf } from "../scripts/domain/terminal/text-preview.js";
 import { BLOCK, TOOL_STATE } from "../scripts/domain/terminal/history-block-kinds.js";
@@ -25,6 +28,15 @@ describe("a command in the history", () => {
     assert.deepEqual(programs, ["sed", "grep", "cut", "echo"]);
   });
 
+  it("leaves a move to another folder in the middle of the chain out of its programs", () => {
+    assert.deepEqual(shellCommandOf("sed -i 's/a/b/' x.rs && cd ../.. && cargo test").programs, ["sed", "cargo"]);
+  });
+
+  it("counts a heredoc script only for the step that leads the row", () => {
+    assert.equal(shellSummaryOf("mkdir -p src && cat > src/a.rs <<'EOF'\nfn a() {}\nEOF").scriptLineCount, null);
+    assert.equal(shellSummaryOf("python - <<'EOF'\nprint(1)\nEOF").scriptLineCount, 1);
+  });
+
   it("names the programs inside a loop, not the loop's keywords", () => {
     assert.deepEqual(shellCommandOf("for id in $(ls); do grep -q x $id || echo no; done").programs, ["grep", "echo"]);
   });
@@ -42,8 +54,8 @@ describe("a command in the history", () => {
 
   it("is summed up by its first step, the script it feeds and the other programs it runs", () => {
     const summary = shellSummaryOf("cd C:/x/ORQ-203 && grep -n a f | sort | uniq -c; grep b g");
-    assert.deepEqual([summary.headline, summary.folder, summary.otherStepCount, summary.otherPrograms, summary.scriptLineCount],
-      ["grep -n a f", "x/ORQ-203", 3, ["sort", "uniq"], null]);
+    assert.deepEqual([summary.headline, summary.folder, summary.otherStepCount, summary.otherPrograms, summary.scriptLineCount, summary.intent],
+      ["grep -n a f", "x/ORQ-203", 3, ["sort", "uniq", "grep"], null, { intentId: "search", subject: "a" }]);
     assert.equal(shellSummaryOf(undefined).headline, "");
   });
 });
@@ -98,5 +110,40 @@ describe("the preview of a closed report", () => {
   it("is its first prose line, without headings, tables or Markdown marks", () => {
     assert.equal(textPreviewOf("## T100\n\n| a | b |\n- as **14 chaves** estão em `pt-br.json`, ver [o plano](plan.md)"), "as 14 chaves estão em pt-br.json, ver o plano");
     assert.equal(textPreviewOf(undefined), "");
+  });
+});
+
+describe("what a command does, in words", () => {
+  const intentOf = (command) => commandIntentOf(splitShellSteps(command)[0]);
+  const cases = [
+    ["sed -n 135,150p src/session_rules.rs", { intentId: "readPart", subject: "session_rules.rs" }],
+    ["sed -i 's/a/b/' src/agents/mod.rs", { intentId: "editInPlace", subject: "mod.rs" }],
+    ["grep -n \"language\\|with_session\" tasks.md", { intentId: "search", subject: "language | with_session" }],
+    ["rg -t rust \"impl X\" src", { intentId: "search", subject: "impl X" }],
+    ["rg \"impl A for|impl B for\" --type rust", { intentId: "search", subject: "impl A for | impl B for" }],
+    ["grep -E \"^(warning|error)\" out.txt", { intentId: "search", subject: "^(warning | error)" }],
+    ["mkdir -p server agents/session_folder", { intentId: "makeFolders", subject: "server, session_folder" }],
+    ["head -n 20 docs/plan.md", { intentId: "read", subject: "plan.md" }],
+    ["cat a.rs b.rs c.rs d.rs", { intentId: "read", subject: "a.rs, b.rs +2" }],
+    ["cargo clippy -p domain --all-targets -- -D warnings", { intentId: "lint", subject: null }],
+    ["pnpm run build", { intentId: "runScript", subject: "build" }],
+    ["git status --short", { intentId: "gitStatus", subject: null }],
+    ["git stash pop", { intentId: "gitOther", subject: "stash" }],
+    ["python - <<'E'\nprint(1)\nE", { intentId: "script", subject: "Python" }],
+    ["node scripts/build.mjs", { intentId: "runFile", subject: "build.mjs" }],
+    ["curl -s https://api.github.com/repos", { intentId: "request", subject: "api.github.com" }],
+  ];
+  for (const [command, expected] of cases) {
+    it(`reads ${command.split("\n")[0]}`, () => assert.deepEqual(intentOf(command), expected));
+  }
+
+  it("has a phrase for every intent a program or a subcommand points to", () => {
+    const intentIds = [...Object.values(PROGRAM_INTENTS), ...Object.values(SUBCOMMAND_INTENTS).flatMap(Object.values), "script", "runFile", "readPart", "editInPlace", "gitOther", "docker"];
+    assert.deepEqual(intentIds.filter((intentId) => !Object.hasOwn(COMMAND_INTENTS, intentId)), []);
+  });
+
+  it("says nothing of a program it does not know, so the row keeps the command", () => {
+    assert.equal(intentOf("xtask layers --check"), null);
+    assert.equal(intentOf("sed 's/a/b/' f"), null);
   });
 });

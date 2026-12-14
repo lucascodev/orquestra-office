@@ -82,8 +82,9 @@ export function splitShellSteps(command) {
 
 const SHELL_KEYWORDS = new Set(["for", "while", "until", "if", "then", "else", "elif", "do", "done", "fi", "case", "esac", "in", "{", "}", "!"]);
 
-// The program a step runs; a loop header or a bare "done" runs none of its own.
-function programOf(step) {
+// The program a step runs; a loop header, a bare "done" or a move to another folder runs none of its own.
+export function programOf(step) {
+  if (FOLDER_CHANGE.test(step.text)) return "";
   const words = step.text.split(/\s+/);
   if (["for", "while", "until", "case"].includes(words[0])) return "";
   return words.find((word) => !ENV_ASSIGNMENT.test(word) && !SHELL_KEYWORDS.has(word)) ?? "";

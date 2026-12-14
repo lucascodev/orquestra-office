@@ -4,6 +4,7 @@ import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js"
 import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
 import { formatShellSteps } from "../../domain/terminal/shell-steps.js";
 import { shellSummaryOf } from "../../domain/terminal/shell-summary.js";
+import { COMMAND_INTENTS } from "../../data/text/pt-br/command-intents.js";
 import { outputToneOf } from "../../domain/terminal/output-tone.js";
 import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
@@ -88,9 +89,7 @@ function renderState(state) {
 
 // A command without a description is shown by what it runs; with one, the description leads and the command follows.
 function shellExtrasOf({ folder, scriptLineCount, otherStepCount, otherPrograms }) {
-  const steps = otherStepCount && scriptLineCount === null
-    ? `${countPhrase(HISTORY_TEXT.moreSteps, otherStepCount)}${otherPrograms.length ? `: ${otherPrograms.join(", ")}` : ""}`
-    : "";
+  const steps = otherStepCount ? `${countPhrase(HISTORY_TEXT.moreSteps, otherStepCount)}: ${otherPrograms.join(", ")}` : "";
   return [
     scriptLineCount === null ? "" : countPhrase(HISTORY_TEXT.script, scriptLineCount),
     steps,
@@ -98,10 +97,13 @@ function shellExtrasOf({ folder, scriptLineCount, otherStepCount, otherPrograms 
   ].filter(Boolean).join(" · ");
 }
 
+// The agent's own description leads when it wrote one; otherwise what the command does, in words, when it is known.
 function shellRowOf(entry, tool) {
   const shell = shellSummaryOf(entry.detail);
   const extras = shellExtrasOf(shell);
-  if (entry.subject) return { summary: tool.summary, secondary: [shell.headline, extras].filter(Boolean).join(" · "), isCode: false };
+  const phrase = shell.intent ? ownValueOf(COMMAND_INTENTS, shell.intent.intentId) : undefined;
+  const lead = entry.subject ? tool.summary : phrase && fillPhrase(phrase, { subject: shell.intent.subject });
+  if (lead) return { summary: lead, secondary: [shell.headline, extras].filter(Boolean).join(" · "), isCode: false };
   return { summary: shell.headline || tool.summary, secondary: extras, isCode: Boolean(shell.headline) };
 }
 
