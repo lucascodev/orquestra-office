@@ -83,6 +83,7 @@ button:disabled { cursor: not-allowed; }
 .sheet-identity { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .identity { flex: 1; min-width: 0; }
 .identity p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identity-task { margin-top: var(--space-1); font-size: 12px; color: var(--text); }
 .panel-title { font-size: 16px; font-weight: 600; line-height: 1.25; }
 .sheet-body { display: flex; flex-direction: column; gap: 14px; padding: 14px; overflow: auto; min-height: 0; }
 .composer { display: grid; gap: var(--space-4); }

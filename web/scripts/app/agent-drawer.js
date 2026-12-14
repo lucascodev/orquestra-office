@@ -26,7 +26,7 @@ const DRAWER_SHEET = {
   }),
   facts: (agent) => renderDrawerStatus(agent),
   tabs: (tabs) => renderWorkTabs(tabs),
-  todos: (agent) => renderChecklistTab(checklistProgress(agent.checklist)),
+  todos: (agent) => renderChecklistTab(checklistProgress(agent.checklist), { isClaudeSubagent: agent.kind === "subagent" && agent.source === "claude" }),
   plan: (agent, loaded) => renderPlanTab(planStatus(agent.plan), { text: loaded.text, loading: loaded.loading }),
   tests: (agent, day) => renderTestsTab(testsOverview(agent.tests, day)),
 };

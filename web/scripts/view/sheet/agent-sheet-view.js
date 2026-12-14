@@ -53,7 +53,8 @@ function renderPane(isLive, liveTools) {
 
 export function renderDrawerIdentity(agent, { mark, origin, projectName, accountLabel = null }) {
   const about = [...new Set([agent.label, origin]), projectName, accountLabel && `conta ${accountLabel}`].filter(Boolean).join(" · ");
-  return `${mark}<div class="identity"><h2 class="panel-title" id="sheet-title">${esc(agent.name)}</h2><p class="muted">${esc(about)}</p></div>`;
+  const task = agent.task ? `<p class="identity-task" title="${esc(agent.task)}">${esc(agent.task)}</p>` : "";
+  return `${mark}<div class="identity"><h2 class="panel-title" id="sheet-title">${esc(agent.name)}</h2><p class="muted">${esc(about)}</p>${task}</div>`;
 }
 
 function checklistStep(agent) {

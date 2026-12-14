@@ -9,6 +9,7 @@ export const WORK_TAB_HINTS = {
 
 export const CHECKLIST_TEXT = {
   empty: "O agente ainda não montou uma lista de tarefas nesta sessão.",
+  emptyForSubagent: "Subagentes do Claude Code não recebem a ferramenta de lista de tarefas, então nenhuma lista chega aqui. O pedido do coordenador abre o terminal, na aba Agora.",
   done: "{done} de {total} feitas",
   updated: "atualizada {ago}",
   note: "A lista é a do próprio agente e muda quando ele a atualiza.",

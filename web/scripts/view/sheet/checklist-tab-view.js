@@ -14,8 +14,9 @@ function itemOf(item) {
 }
 
 // The Tarefas tab: how far the list got, one segment per item, and the items with the one in progress highlighted.
-export function renderChecklistTab(progress) {
-  if (!progress) return `<p class="work-empty">${CHECKLIST_TEXT.empty}</p>`;
+// Claude Code gives its subagents no TodoWrite nor TaskCreate, so their empty tab says why instead of "not yet".
+export function renderChecklistTab(progress, { isClaudeSubagent = false } = {}) {
+  if (!progress) return `<p class="work-empty">${isClaudeSubagent ? CHECKLIST_TEXT.emptyForSubagent : CHECKLIST_TEXT.empty}</p>`;
   const updated = progress.updatedAt ? `<span class="work-muted">${esc(fillPhrase(CHECKLIST_TEXT.updated, { ago: ago(progress.updatedAt) }))}</span>` : "";
   const segments = progress.items.map((item) => `<span data-status="${item.status}"></span>`).join("");
   return `<div class="work-stack">

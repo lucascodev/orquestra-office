@@ -130,6 +130,13 @@ describe("headquarters agent drawer", () => {
     assertMatchesRecording("hq-drawer-identity-account", identity);
   });
 
+  it("shows under a subagent's name the task its coordinator gave it, escaped", () => {
+    const agent = agentOf("claude:a1:s1", { name: "João", kind: "subagent", label: "test-engineer", task: "ORQ-016 <roteiros>" });
+    const identity = renderDrawerIdentity(agent, { mark: agentMark(agent), origin: originOf(agent), projectName: "orquestra" });
+    assert.match(identity, /<p class="muted">test-engineer · /);
+    assert.match(identity, /<p class="identity-task" title="ORQ-016 &lt;roteiros&gt;">ORQ-016 &lt;roteiros&gt;<\/p>/);
+  });
+
   it("writes the status out in words with what the agent is doing and since when", () => {
     assertMatchesRecording("hq-drawer-status", renderDrawerStatus(agentOf("claude:a1", { status: "needs_you", action: undefined, actionId: "permission-requested", subject: "Bash" })));
   });
