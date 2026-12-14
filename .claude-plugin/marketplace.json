@@ -5,7 +5,7 @@
     {
       "name": "orquestra-office",
       "source": "./mod/orquestra-office",
-      "description": "Delivers the messages you write in Orquestra Office into your Claude Code sessions."
+      "description": "Brings Orquestra Office into your Claude Code sessions: project memory, skills, a memory-keeping agent and mid-turn messages."
     }
   ]
 }

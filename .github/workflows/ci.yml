@@ -35,3 +35,5 @@ jobs:
         run: npm test
       - name: Hook tests
         run: node --test hooks/test/*.test.mjs
+      - name: Claude Code plugin tests
+        run: node --test mod/orquestra-office/test/*.test.mjs
