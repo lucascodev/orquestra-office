@@ -26,15 +26,20 @@ export function demoTerminal(target) {
   return { entries: demoHistory(target).slice(0, 5), partial: "O teste usava o caminho da URL direto, que no Windows começa com **uma barra a mais**. Vou trocar por `fileURLToPath`" };
 }
 
+const DEMO_FAILURE = "✖ serves the office page (12.4ms)\n  Error: ENOENT: no such file or directory, open 'C:\\C:\\projects\\web\\index.html'\nℹ tests 27\nℹ pass 26\nℹ fail 1";
+const DEMO_PASSED = "ℹ tests 27\nℹ suites 4\nℹ pass 27\nℹ fail 0";
+
 export function demoHistory(target) {
   const at = target.updatedAt;
   return [
     { at: at - 9 * MIN, kind: "prompt", text: "Deixa os testes do coletor passando no Windows.", detail: "" },
-    { at: at - 8 * MIN, kind: "tool", toolName: "Read", summaryId: "read-file", subject: "server.test.js", detail: "" },
-    { at: at - 7 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: "Rodar os testes", detail: "cd collector && npm test -- --test-reporter=spec" },
-    { at: at - 6 * MIN, kind: "error", textId: "tool-failed", subject: "Bash", detail: "✖ serves the office page (12.4ms)\n  Error: ENOENT: no such file or directory, open 'C:\\C:\\projects\\web\\index.html'" },
-    { at: at - 4 * MIN, kind: "tool", toolName: "Edit", summaryId: "edit-file", subject: "server.test.js", detail: DEMO_DIFF },
-    { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "test/paths.js", detail: DEMO_HELPER },
+    { at: at - 8 * MIN, kind: "tool", toolName: "Read", summaryId: "read-file", subject: "collector/test/server.test.js", detail: "", toolUseId: "demo-1", result: "ok" },
+    { at: at - 8 * MIN, kind: "tool", toolName: "Grep", summaryId: "search-code", subject: "import.meta.url", detail: "collector", toolUseId: "demo-2", result: "ok" },
+    { at: at - 8 * MIN, kind: "tool", toolName: "Glob", summaryId: "find-files", subject: "**/*.test.js", detail: "", toolUseId: "demo-3", result: "ok" },
+    { at: at - 7 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: "Rodar os testes", detail: "cd collector && npm test -- --test-reporter=spec", toolUseId: "demo-4", result: "failed", output: DEMO_FAILURE },
+    { at: at - 4 * MIN, kind: "tool", toolName: "Edit", summaryId: "edit-file", subject: "collector/test/server.test.js", detail: DEMO_DIFF, toolUseId: "demo-5", result: "ok" },
+    { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "collector/test/paths.js", detail: DEMO_HELPER, toolUseId: "demo-6", result: "ok" },
+    { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: null, detail: "cd collector && npm test", toolUseId: "demo-7", result: "ok", output: DEMO_PASSED },
     { at: at - 2 * MIN, kind: "reply", text: DEMO_REPLY, detail: "" },
     { at, kind: "note", text: agentActionText(target), detail: "" },
   ];

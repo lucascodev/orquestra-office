@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { AGENT_ACTIONS } from "../scripts/data/text/pt-br/agent-actions.js";
-import { TERMINAL_NOTES } from "../scripts/data/text/pt-br/terminal-notes.js";
 import { TOOL_SUMMARIES } from "../scripts/data/text/pt-br/tool-summaries.js";
 import { createFreeTimeClock } from "../scripts/domain/behavior/free-time-clock.js";
 import { placeAgents } from "../scripts/domain/behavior/room-places.js";
@@ -79,16 +78,15 @@ describe("the demonstration", () => {
     assert.deepEqual(requests.map((request) => toolSummaryText(request)), ["Aplicar as migrações do banco", "Tem uma pergunta para você", "Usar ExitPlanMode"]);
   });
 
-  it("writes its terminal from fields, with the same lines as before", () => {
+  it("writes its terminal from fields, each tool with how it ended", () => {
     const target = { updatedAt: 0, actionId: "editing", subject: "server.js" };
     const entries = demoHistory(target);
     const tools = entries.filter((entry) => entry.kind === "tool");
     for (const entry of tools) assert.equal(entry.text, undefined);
     assert.deepEqual(tools.map((entry) => { const tool = describeToolEntry(entry); return `${tool.toolName}: ${tool.summary}`; }),
-      ["Read: Ler server.test.js", "Bash: Rodar os testes", "Edit: Editar server.test.js", "Write: Escrever test/paths.js"]);
-    const error = entries.find((entry) => entry.kind === "error");
-    assert.ok(Object.hasOwn(TERMINAL_NOTES, error.textId));
-    assert.equal(terminalEntryText(error), "Bash falhou");
+      ["Read: Ler collector/test/server.test.js", "Grep: Buscar “import.meta.url”", "Glob: Procurar arquivos **/*.test.js", "Bash: Rodar os testes",
+        "Edit: Editar collector/test/server.test.js", "Write: Escrever collector/test/paths.js", "Bash: Rodar um comando"]);
+    assert.deepEqual(tools.map((entry) => entry.result), ["ok", "ok", "ok", "failed", "ok", "ok", "ok"]);
     assert.equal(terminalEntryText(entries.at(-1)), "editando server.js");
   });
 });
