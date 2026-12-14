@@ -56,29 +56,38 @@
       <button class="btn btn-sm btn-primary" type="button" data-new-session hidden>Nova sessão</button>
       <span class="badge" data-runner-off title="Rode node runner/src/main.js nesta máquina para abrir sessões pela Sede." hidden>executor desligado</span>
     </section>
-    <nav class="hq-rooms hq-panel" aria-label="Salas" data-slot="rooms"></nav>
+    <section class="hq-agents hq-panel" aria-label="Agentes" data-slot="agents"></section>
     <section class="hq-legend hq-panel" aria-labelledby="hq-legend-title" data-slot="legend"></section>
-    <section class="hq-day hq-panel" aria-label="Hoje" data-slot="day"></section>
+    <section class="hq-dock hq-panel" aria-label="Hoje e salas" data-dock>
+      <div class="hq-dock-tabs" role="tablist" aria-label="Hoje e salas">
+        <button type="button" role="tab" id="hq-dock-tab-day" aria-controls="hq-dock-day" aria-selected="true" data-dock-tab="day">Hoje</button>
+        <button type="button" role="tab" id="hq-dock-tab-rooms" aria-controls="hq-dock-rooms" aria-selected="false" tabindex="-1" data-dock-tab="rooms">Salas</button>
+      </div>
+      <div class="hq-dock-panel" role="tabpanel" id="hq-dock-day" aria-labelledby="hq-dock-tab-day" data-dock-panel="day"><section class="hq-day" aria-label="Hoje" data-slot="day"></section></div>
+      <div class="hq-dock-panel" role="tabpanel" id="hq-dock-rooms" aria-labelledby="hq-dock-tab-rooms" data-dock-panel="rooms" hidden><nav class="hq-rooms" aria-label="Salas" data-slot="rooms"></nav></div>
+    </section>
     <div class="hq-camera hq-panel" role="group" aria-label="Câmera" data-slot="camera"></div>
     <aside class="hq-drawer hq-panel" data-slot="drawer" hidden>
       <div class="side-resizer hq-drawer-resizer" data-drawer-resizer role="separator" aria-orientation="vertical" aria-label="Largura da ficha" title="Arraste para mudar a largura · duplo clique volta ao padrão" tabindex="0"></div>
       <section class="sheet hq-sheet" aria-labelledby="sheet-title" data-slot="sheet" hidden></section>
     </aside>
     <button type="button" class="hq-sheet-toggle hq-panel" aria-expanded="false" aria-controls="hq-sheet" data-sheet-toggle>
-      <span class="hq-sheet-toggle-grip" aria-hidden="true"></span>Salas, hoje, contas e legenda
+      <span class="hq-sheet-toggle-grip" aria-hidden="true"></span>Agentes, salas, hoje, contas e legenda
     </button>
     <section class="hq-sheet-panel" id="hq-sheet" aria-label="Painéis da Sede" data-mobile-sheet hidden>
       <div class="hq-sheet-grip" aria-hidden="true" data-sheet-grip><span></span></div>
       <div class="hq-sheet-head">
         <div class="hq-sheet-tabs" role="tablist" aria-label="Painéis da Sede">
-          <button type="button" role="tab" id="hq-tab-rooms" aria-controls="hq-tabpanel-rooms" aria-selected="true" data-tab="rooms">Salas</button>
+          <button type="button" role="tab" id="hq-tab-agents" aria-controls="hq-tabpanel-agents" aria-selected="true" data-tab="agents">Agentes</button>
+          <button type="button" role="tab" id="hq-tab-rooms" aria-controls="hq-tabpanel-rooms" aria-selected="false" tabindex="-1" data-tab="rooms">Salas</button>
           <button type="button" role="tab" id="hq-tab-day" aria-controls="hq-tabpanel-day" aria-selected="false" tabindex="-1" data-tab="day">Hoje</button>
           <button type="button" role="tab" id="hq-tab-accounts" aria-controls="hq-tabpanel-accounts" aria-selected="false" tabindex="-1" data-tab="accounts">Contas</button>
           <button type="button" role="tab" id="hq-tab-legend" aria-controls="hq-tabpanel-legend" aria-selected="false" tabindex="-1" data-tab="legend">Legenda</button>
         </div>
         <button type="button" class="icon-btn" aria-label="Fechar os painéis" title="Fechar os painéis (Esc)" data-sheet-close>✕</button>
       </div>
-      <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-rooms" aria-labelledby="hq-tab-rooms" tabindex="0" data-tabpanel="rooms"></div>
+      <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-agents" aria-labelledby="hq-tab-agents" tabindex="0" data-tabpanel="agents"></div>
+      <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-rooms" aria-labelledby="hq-tab-rooms" tabindex="0" data-tabpanel="rooms" hidden></div>
       <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-day" aria-labelledby="hq-tab-day" tabindex="0" data-tabpanel="day" hidden></div>
       <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-accounts" aria-labelledby="hq-tab-accounts" tabindex="0" data-tabpanel="accounts" hidden></div>
       <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-legend" aria-labelledby="hq-tab-legend" tabindex="0" data-tabpanel="legend" hidden></div>

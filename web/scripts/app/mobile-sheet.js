@@ -2,10 +2,10 @@ import { movedCursor, TAB_KEYS } from "../domain/office/option-cursor.js";
 import { isDismissedByDrag } from "../domain/shared/drag-dismiss.js";
 
 const ESCAPE = "Escape";
-const PANELS = { rooms: ".hq-rooms", day: ".hq-day", accounts: ".hq-accounts", legend: ".hq-legend" };
+const PANELS = { agents: ".hq-agents", rooms: ".hq-rooms", day: ".hq-day", accounts: ".hq-accounts", legend: ".hq-legend" };
 const DRAGGING_CLASS = "is-dragging";
 
-// On a phone the room list, the day, the accounts and the legend leave the map and live in a bottom sheet with tabs, opened by
+// On a phone the agents card, the room list, the day, the accounts and the legend leave the map and live in a bottom sheet with tabs, opened by
 // a button and closed by its close button, Esc or a drag down. The panels are moved, not copied, so they keep updating as usual,
 // and go back to their places when the screen grows past the phone width.
 export function createMobileSheet({ hud, phoneQuery, onChange = () => {} }) {

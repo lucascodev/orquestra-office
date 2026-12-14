@@ -4,7 +4,7 @@ import { walkStep } from "../../domain/behavior/walk-step.js";
 import { PUFF_HIP, STANDING_HIP } from "../../domain/room/room-dimensions.js";
 import { box, cyl, group } from "../kit.js";
 import { createEmote } from "./emotes.js";
-import { looksOf } from "./looks.js";
+import { looksOf } from "../../domain/office/agent-looks.js";
 import { CONVERSATION_POSES, FIDGET_POSES, POSES, rallyAt, resetPose, walkPose } from "./poses.js";
 import { REACTIONS } from "./reactions.js";
 

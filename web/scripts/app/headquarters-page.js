@@ -4,6 +4,7 @@ import { areaBounds, projectBounds } from "../domain/camera/frame-target.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
 import { accountUsage, agentAccountLabel } from "../domain/office/account-usage.js";
 import { withBuildingAgentNames } from "../domain/office/agent-names.js";
+import { agentsRoster } from "../domain/office/agents-roster.js";
 import { areaCensus } from "../domain/office/area-census.js";
 import { canReceiveMessages } from "../domain/office/can-receive-messages.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
@@ -14,6 +15,7 @@ import { localDayStart } from "../domain/shared/local-day-start.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
 import { latestWorkEvent } from "../domain/work-signals/latest-work-event.js";
 import { renderAccounts } from "../view/hud/accounts-view.js";
+import { renderAgentsCard } from "../view/hud/agents-card-view.js";
 import { renderAreaList } from "../view/hud/area-list-view.js";
 import { followingStoppedText, renderCameraControls, renderFollowing } from "../view/hud/camera-controls-view.js";
 import { renderConnection } from "../view/hud/connection-view.js";
@@ -24,6 +26,7 @@ import { renderUnpaired } from "../view/office/pairing-view.js";
 import { renderSecurityNotice } from "../view/office/security-notice-view.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createCommandPalette } from "./command-palette.js";
+import { createDockTabs } from "./dock-tabs.js";
 import { createMinimap } from "./minimap.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPendingAlert } from "./pending-alert.js";
@@ -35,10 +38,10 @@ const NOTICE_GAP_PX = 8;
 const DAY_REFRESH_MS = 30_000;
 const FOCUS_KEYS = ["project", "area", "frame", "agent"];
 const DOCKED_PANELS = {
-  left: [".hq-rooms", ".hq-legend"],
+  left: [".hq-agents", ".hq-legend"],
   right: [".hq-drawer"],
   top: [".hq-capsule", ".hq-search-button", ".hq-alert", ".hq-accounts"],
-  bottom: [".hq-day", ".hq-camera"],
+  bottom: [".hq-dock", ".hq-camera"],
 };
 // On a phone only the top bar and the request card stay over the map; the drawer and the open sheet cover it whole.
 const PHONE_DOCKED_PANELS = {
@@ -80,6 +83,7 @@ function roomOfButton(button) {
 export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const rooms = slot("rooms");
+  const agentsCard = slot("agents");
   const notice = slot("notice");
   // Held from the start: on a phone the panel moves after the drawer, where the island's sheet has a slot of the same name.
   const dayPanel = slot("day");
@@ -93,9 +97,10 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   let state = EMPTY_STATE;
   const collectorClock = createCollectorClock();
   let awaitedAgentKey = null;
-  // Redrawing the list between press and release would swap the button under the pointer and swallow the click.
+  // Redrawing a list between press and release would swap the button under the pointer and swallow the click; the redraw
+  // waits for the release.
   let isPressing = false;
-  let hasDeferredRooms = false;
+  const deferredRenders = new Set();
   let currentRoom = WHOLE_ROOM;
   let focusedProjectKey = null;
 
@@ -118,10 +123,19 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   function renderRooms() {
     if (isPressing) {
-      hasDeferredRooms = true;
+      deferredRenders.add(renderRooms);
       return;
     }
     keepingFocus(rooms, () => setHtml(rooms, renderAreaList(censusNow(), currentRoom)));
+  }
+
+  function renderAgents() {
+    if (isPressing) {
+      deferredRenders.add(renderAgents);
+      return;
+    }
+    const order = censusNow().projects.map((project) => project.key);
+    keepingFocus(agentsCard, () => setHtml(agentsCard, renderAgentsCard(agentsRoster(state.projects, { order, accounts: state.accounts }))));
   }
 
   function renderDay() {
@@ -161,6 +175,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     pluginsButton.hidden = !state.runner.isAvailable;
     runnerOff.hidden = state.mode !== "live" || state.runner.isAvailable;
     renderRooms();
+    renderAgents();
     renderDay();
   }
 
@@ -408,12 +423,24 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   function releasePress() {
     isPressing = false;
-    if (!hasDeferredRooms) return;
-    hasDeferredRooms = false;
-    setTimeout(renderRooms);
+    const renders = [...deferredRenders];
+    deferredRenders.clear();
+    renders.forEach((render) => setTimeout(render));
   }
 
   rooms.addEventListener("pointerdown", () => { isPressing = true; });
+  agentsCard.addEventListener("pointerdown", () => { isPressing = true; });
+  agentsCard.addEventListener("click", (event) => {
+    const agent = event.target.closest("[data-agent]");
+    if (agent) {
+      mobileSheet.close();
+      openAgent(agent.dataset.agent, { opener: agent });
+      fitMapBetweenPanels();
+      return;
+    }
+    const project = event.target.closest("[data-project]");
+    if (project) goToRoom({ kind: "project", id: project.dataset.project }, project);
+  });
   window.addEventListener("pointerup", releasePress);
   window.addEventListener("pointercancel", releasePress);
   rooms.addEventListener("click", (event) => {
@@ -437,6 +464,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   devicesButton.addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
   const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => fitMapBetweenPanels() });
+  createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => fitMapBetweenPanels() });
   requestsButton.addEventListener("click", () => {
     const alertElement = slot("alert");
     if (alertElement.hidden) return;
