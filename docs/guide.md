@@ -112,6 +112,33 @@ The office never keeps the whole test output: only the counts and up to 10 failu
 
 In sessions opened from the office, a message arrives right away. In sessions you opened in the terminal, a message written in the agent sheet waits in a queue and reaches the agent when it finishes its current turn: instead of stopping, it reads the message and carries on. A session that is already stopped, waiting for you in the terminal, only gets the message at the end of its next turn, because hooks cannot wake up a stopped session.
 
+## Project memory
+
+The office keeps short notes for each project: decisions, conventions, commands that work and pitfalls. Every worktree of a project shares one memory, as it shares one island.
+
+- **In the session.** Every new session of the project, opened in the terminal or from the office, receives at the start the pinned notes and the most recent ones, up to about 9,500 characters. They reach the model as information, not orders.
+- **By the agent.** With the office's plugin, the agent has the tools `memoria_buscar` (search), `memoria_salvar` (save) and `memoria_esquecer` (forget), the skill `/orquestra-office:memoria`, which explains when to use each, and `/orquestra-office:passar-o-bastao`, which leaves a handover for the next session. The `memorialista` agent reviews a session and tidies the memory.
+- **On the Memory screen.** The Memory (Memória) button at the top opens every project's memory drawn as a brain:
+  - projects are the big nodes, and notes sit around their project;
+  - notes that name another with `[[Title]]` are tied together;
+  - notes with the same tag meet at it.
+
+  Drag to move, use the wheel to zoom and click a note to read, edit, pin or forget it. Clicking a project filters by it, and clicking a tag searches for it. The list beside it holds the same notes, for the keyboard and screen readers; on a phone, the screen is just the list.
+- **In the island sheet.** The Project memory (Memória do projeto) section shows how many notes the project has and opens the screen filtered to it.
+- Each note says who wrote it, an agent or a person. Secrets are masked before saving. The limits are 300 notes per project and 4,000 characters per note.
+
+## Skills and plugins
+
+With the runner on, the Plugins button at the top opens the Skills and plugins (Skills e plugins) screen:
+
+- **From the office:** what the Orquestra Office plugin brings.
+- **Installed:** the installed plugins, with Turn on (Ligar) and Turn off (Desligar).
+- **Install from marketplaces:** a search over the marketplaces you already added, with Install (Instalar). Installing runs `claude plugin install` for your user and applies from the next session on. A plugin runs code on your machine, so install only from people you trust.
+- **Add marketplace:** a GitHub repository (`owner/repo`) or an https address.
+- **Your skills:** the skills in your Claude Code folder, which also reach every session.
+
+If the office's plugin is not installed, sessions opened by the runner load it anyway, straight from this repository.
+
 ## Opening sessions from the office
 
 Hooks only observe a session you opened in the terminal. For a live terminal and instant messages, the office has to own the session. The runner does that: a small Node process with no dependencies that runs on your machine, outside Docker.

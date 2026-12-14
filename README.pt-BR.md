@@ -30,6 +30,7 @@ Cada pasta de projeto ganha uma ilha de mesas na Sede, um prédio térreo aberto
 | Atividade ao vivo | sim | só o fim de cada turno |
 | Aprovar ou recusar um pedido de permissão | sim | não |
 | Responder perguntas do agente | sim | não |
+| Memória por projeto, entregue a cada sessão e vista como um cérebro | sim | não |
 | Mandar mensagens | sim: na hora nas sessões abertas pelo escritório, no fim do turno nas demais | não |
 | Terminal ao vivo, interromper e encerrar a sessão | sim, nas sessões abertas pelo escritório | não |
 | Histórico da sessão | sim, somente leitura | não |
@@ -131,7 +132,9 @@ Cada navegador precisa de um cookie de pareamento para ver ou decidir qualquer c
 - **Revogar.** Em **Aparelhos**, **Revogar** desconecta o aparelho na hora, e **Sair deste** desconecta o navegador atual.
 - **Girar o segredo.** `node hooks/install-claude-hooks.mjs --rotate-secret` é o botão de pânico: invalida todos os aparelhos pareados, os tokens do executor e qualquer hook com o segredo antigo. Depois, rode `docker compose restart office`, porque o arquivo montado não muda dentro de um container que já está rodando.
 
-## Mensagens no meio do turno (opcional)
+## Plugin do escritório: memória, skills e mensagens no meio do turno (opcional)
+
+O plugin do escritório dá ao agente as ferramentas de memória do projeto (`memoria_buscar`, `memoria_salvar` e `memoria_esquecer`), as skills `/orquestra-office:memoria` e `/orquestra-office:passar-o-bastao` e o agente `memorialista`. Ele também entrega as mensagens no meio do turno.
 
 Sem nada a mais, uma mensagem que você manda para uma sessão aberta no terminal ou no VS Code espera o fim do turno do agente: quem entrega é o hook de Stop. O mod do escritório para o Claude Code entrega na hora, dentro do turno em andamento, e roda os comandos `/` que você manda, então o campo de mensagem consegue trocar o modelo (`/model`) e o esforço (`/effort`) da sessão.
 
@@ -140,7 +143,7 @@ node hooks/install-claude-mod.mjs           # instala para o seu usuário (Claud
 node hooks/install-claude-mod.mjs --remove  # tira
 ```
 
-O mod fica em `mod/orquestra-office`, e este repositório é o marketplace dele. Em cada sessão interativa ele pergunta ao coletor em `127.0.0.1:8420`, a cada 2 segundos, pelas mensagens que esperam aquela sessão, com o mesmo token de atividade dos hooks, lido de `~/.orquestra-office/activity.header`. Com o escritório fechado, ele segue perguntando em silêncio e a sessão continua normal. Sessões abertas antes da instalação seguem do jeito antigo até serem fechadas.
+Rode o instalador de novo depois de atualizar o repositório: ele atualiza o marketplace e o plugin. O plugin fica em `mod/orquestra-office`, e este repositório é o marketplace dele. A memória é entregue no início da sessão pelos hooks, mesmo sem o plugin; o plugin é o que deixa o agente buscar e gravar notas. Em cada sessão interativa ele pergunta ao coletor em `127.0.0.1:8420`, a cada 2 segundos, pelas mensagens que esperam aquela sessão, com o mesmo token de atividade dos hooks, lido de `~/.orquestra-office/activity.header`. Com o escritório fechado, ele segue perguntando em silêncio e a sessão continua normal. Sessões abertas antes da instalação seguem do jeito antigo até serem fechadas.
 
 ## Desinstalar
 
@@ -178,6 +181,8 @@ As sessões já abertas continuam com os hooks antigos até serem fechadas.
 ## O que fica guardado
 
 **No disco** (volume `office-data`), só o necessário para desenhar o escritório: pasta do projeto, id da sessão, nome do subagente, nome da ferramenta, nome do arquivo (sem o caminho), o primeiro termo do comando (por exemplo `cargo`, nunca os argumentos) e os totais de tokens e custo. Dos testes, ficam também os números de cada rodada (passaram, falharam e pulados), o framework e o caminho dos arquivos de teste a partir da pasta do projeto, nunca o comando de teste. Do plano, só a versão, o estado e os horários. Da linha do tempo do dia, só totais por hora: tempo trabalhando, tempo esperando você, quantas vezes você foi chamado e o custo, sem nenhum texto, guardados por 48 horas.
+
+**Memória dos projetos** (`memory.json`, no mesmo volume): o título, o texto, as tags e as datas de cada nota, se ela foi escrita por um agente ou por uma pessoa, e a pasta do projeto. O texto passa pela mesma máscara de segredos do resto do coletor. Apague uma nota na tela **Memória**.
 
 **Aparelhos pareados** (`devices.json`, no mesmo volume): o nome do navegador, o endereço por onde foi aberto, as datas e o hash SHA-256 do cookie, nunca o cookie. Um aparelho sem uso por 30 dias sai da lista.
 

@@ -30,6 +30,7 @@ Each project folder gets an island of desks in the Sede (HQ), a single open-plan
 | Live activity | yes | end of each turn only |
 | Approve or deny a permission request | yes | no |
 | Answer the agent's questions | yes | no |
+| Project memory, handed to every session and drawn as a brain | yes | no |
 | Send messages | yes: right away in sessions opened from the office, at the end of the turn in the others | no |
 | Live terminal, interrupt and end the session | yes, in sessions opened from the office | no |
 | Session history | yes, read-only | no |
@@ -131,7 +132,9 @@ Every browser needs a pairing cookie to see or decide anything. The cookie lasts
 - **Revoke.** In Devices (Aparelhos), Revoke (Revogar) disconnects a device right away, and Sign out this one (Sair deste) disconnects the current browser.
 - **Rotate the secret.** `node hooks/install-claude-hooks.mjs --rotate-secret` is the panic button: it invalidates every paired device, every runner token and every hook that still has the old secret. Then run `docker compose restart office`, because the mounted file does not change inside a running container.
 
-## Messages mid-turn (optional)
+## The office's plugin: memory, skills and mid-turn messages (optional)
+
+The office's plugin gives the agent the project memory tools (`memoria_buscar`, `memoria_salvar` and `memoria_esquecer`), the skills `/orquestra-office:memoria` and `/orquestra-office:passar-o-bastao` and the `memorialista` agent. It also delivers messages mid-turn.
 
 Without anything else, a message you send to a session opened in a terminal or in VS Code waits for the end of the agent's turn: the Stop hook hands it over. The office's Claude Code mod delivers it right away instead, into the running turn, and runs the slash commands you send, so the message box can switch the session's model (`/model`) and effort (`/effort`).
 
@@ -140,7 +143,7 @@ node hooks/install-claude-mod.mjs           # install for your user (Claude Code
 node hooks/install-claude-mod.mjs --remove  # take it out
 ```
 
-The mod lives in `mod/orquestra-office` and this repository is its plugin marketplace. In each interactive session it asks the collector at `127.0.0.1:8420` every 2 seconds for the messages waiting for that session, with the same activity token as the hooks, read from `~/.orquestra-office/activity.header`. When the office is closed it keeps asking quietly and the session goes on as usual. Sessions started before the install keep the old way until they are closed.
+Run the installer again after updating the repository: it updates the marketplace and the plugin. The plugin lives in `mod/orquestra-office` and this repository is its marketplace. The hooks hand the memory to each session even without the plugin; the plugin is what lets the agent search and save notes. In each interactive session it asks the collector at `127.0.0.1:8420` every 2 seconds for the messages waiting for that session, with the same activity token as the hooks, read from `~/.orquestra-office/activity.header`. When the office is closed it keeps asking quietly and the session goes on as usual. Sessions started before the install keep the old way until they are closed.
 
 ## Uninstall
 
@@ -178,6 +181,8 @@ Sessions that are already open keep the old hooks until they are closed.
 ## What is stored
 
 **On disk** (the `office-data` volume), only what is needed to draw the office: project folder, session id, subagent name, tool name, file name (without the path), the first word of a command (for example `cargo`, never the arguments) and the token and cost totals. For tests, it also keeps the counts of each run (passed, failed and skipped), the framework and the test files' paths relative to the project, never the test command. For the plan, only its version, state and times. For the day's timeline, only totals per hour: time worked, time waiting for you, how many times you were asked and the cost, with no text, kept for 48 hours.
+
+**Project memory** (`memory.json`, in the same volume): each note's title, text, tags and dates, whether an agent or a person wrote it, and the project folder. The text goes through the same secret masking as the rest of the collector. Forget a note on the Memory screen.
 
 **Paired devices** (`devices.json`, in the same volume): the browser name, the address it was opened from, the dates and the SHA-256 hash of the cookie, never the cookie itself. A device unused for 30 days drops off the list.
 

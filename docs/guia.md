@@ -112,6 +112,33 @@ O escritório nunca guarda a saída inteira dos testes: só os números e até 1
 
 Nas sessões abertas pelo escritório, a mensagem chega na hora. Nas sessões que você abriu no terminal, a mensagem escrita na ficha fica numa fila e chega ao agente quando ele termina o turno atual: em vez de parar, ele lê a mensagem e continua. Uma sessão que já está parada esperando você no terminal só recebe a mensagem no fim do próximo turno, porque os hooks não conseguem acordar uma sessão parada.
 
+## Memória do projeto
+
+O escritório guarda notas curtas de cada projeto: decisões, convenções, comandos que funcionam e armadilhas. Todos os worktrees de um projeto dividem a mesma memória, como dividem a mesma ilha.
+
+- **Na sessão.** Toda sessão nova do projeto, aberta no terminal ou pelo escritório, recebe logo no início as notas fixadas e as mais recentes, até uns 9 500 caracteres. Elas chegam ao modelo como informação, não como ordens.
+- **Pelo agente.** Com o plugin do escritório, o agente tem as ferramentas `memoria_buscar`, `memoria_salvar` e `memoria_esquecer`, a skill `/orquestra-office:memoria`, que explica quando usar cada uma, e a `/orquestra-office:passar-o-bastao`, que deixa uma passagem para a próxima sessão. O agente `memorialista` revisa uma sessão e organiza a memória.
+- **Na tela Memória.** O botão **Memória**, no alto, abre a memória de todos os projetos desenhada como um cérebro:
+  - os projetos são os nós grandes, e as notas ficam em volta do seu projeto;
+  - as notas que citam outra com `[[Título]]` ficam ligadas;
+  - as notas com a mesma tag se encontram nela.
+
+  Arraste para mover, use a roda para aproximar e clique numa nota para ler, editar, fixar ou esquecer. Clicar num projeto filtra por ele, e clicar numa tag busca por ela. A lista ao lado tem as mesmas notas, para o teclado e para leitores de tela; no celular, a tela é só a lista.
+- **Na ficha da ilha.** A seção **Memória do projeto** mostra quantas notas o projeto tem e abre a tela já filtrada nele.
+- Cada nota diz quem a escreveu, um agente ou uma pessoa. Segredos são mascarados antes de gravar. O limite é de 300 notas por projeto e 4 000 caracteres por nota.
+
+## Skills e plugins
+
+Com o executor ligado, o botão **Plugins**, no alto, abre a tela **Skills e plugins**:
+
+- **Do escritório:** o que o plugin do Orquestra Office traz.
+- **Instalados:** os plugins instalados, com **Ligar** e **Desligar**.
+- **Instalar dos marketplaces:** a busca nos marketplaces que você já adicionou, com **Instalar**. Instalar roda o `claude plugin install` no seu usuário e vale a partir da próxima sessão. Um plugin roda código na sua máquina, então instale só de quem você confia.
+- **Adicionar marketplace:** um repositório do GitHub (`dono/repo`) ou um endereço https.
+- **Suas skills:** as skills da sua pasta do Claude Code, que também chegam a toda sessão.
+
+Se o plugin do escritório não estiver instalado, as sessões abertas pelo executor o carregam assim mesmo, direto deste repositório.
+
 ## Abrir sessões pelo escritório
 
 Hooks só observam uma sessão que você abriu no terminal. Para ter terminal ao vivo e mensagem na hora, o escritório precisa ser o dono da sessão. Quem faz isso é o executor, um processo pequeno (Node, sem dependências) que roda na sua máquina, fora do Docker:
