@@ -2,6 +2,7 @@ import { AGENT_ACTION } from "../office/domain/agent-actions.js";
 import { baseName } from "../office/domain/path-name.js";
 import { ASK_TOOLS, DELEGATE_TOOLS, EDIT_TOOLS, PLAN_TOOL, READ_TOOLS, SHELL_TOOLS, TODO_TOOLS, WEB_TOOLS, WRITE_TOOLS } from "../shared/claude/tool-names.js";
 import { projectPathOf } from "../shared/path/project-path.js";
+import { commandSegmentsOf } from "../work/domain/commands/command-segments.js";
 import { testCommandOf } from "../work/domain/commands/test-command.js";
 import { isTestFile } from "../work/domain/tests/test-file.js";
 
@@ -9,9 +10,10 @@ const COMMAND_NAME_LIMIT = 24;
 const AGENT_TYPE_LIMIT = 40;
 const SHOWN_NAME_LIMIT = 30;
 
+// The program that does the work: "cd repo && npm run build" is npm, not cd.
 function firstWord(command) {
   if (typeof command !== "string") return "";
-  const word = command.trim().split(/\s+/)[0] ?? "";
+  const word = commandSegmentsOf(command)[0]?.words[0] ?? "";
   return baseName(word).replace(/[^\w.+-]/g, "").slice(0, COMMAND_NAME_LIMIT);
 }
 
