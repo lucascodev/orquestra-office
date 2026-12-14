@@ -4,6 +4,7 @@ import { PLAN_TOOL } from "../shared/claude/tool-names.js";
 import { PATH_LIMIT } from "../shared/text/field-limits.js";
 import { claudeDelegationOf } from "./claude-delegation.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
+import { claudeTranscriptPathOf } from "./claude-transcript.js";
 import { describeActivity } from "./describe-activity.js";
 import { claudeWorkOf } from "./work/claude-work.js";
 
@@ -36,8 +37,10 @@ export function claudeActorOf(payload) {
   };
 }
 
+// Where the agent's transcript is, below Claude Code's projects folder, so its history can be read again after a restart.
 function base(payload, now) {
-  return { ...claudeActorOf(payload), at: now };
+  const transcriptPath = claudeTranscriptPathOf(payload);
+  return { ...claudeActorOf(payload), at: now, ...(transcriptPath && { transcriptPath }) };
 }
 
 const named = (actionId, subject = null) => ({ actionId, subject });

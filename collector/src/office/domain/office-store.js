@@ -143,6 +143,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     if (!wasNeedingYou && agent.status === NEEDS_YOU_STATUS) state.timeline = markNeedsYou(state.timeline, event.at);
     if (!isLate && event.activity) agent.activity = event.activity;
     if (event.team) project.team = event.team;
+    if (event.transcriptPath && agent.transcriptPath !== event.transcriptPath) agent.transcriptPath = event.transcriptPath;
     if (event.counts === "tools") agent.tools += 1;
     countStat(project, event.counts, event.at);
     agent.updatedAt = event.at;

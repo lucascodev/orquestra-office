@@ -19,6 +19,8 @@ export function createSessionHistory() {
   // own time, after everything that happened before it.
   function addInOrder(agentKey, entry) {
     const entries = entriesOf(agentKey);
+    // The same words read twice, once again after the history was rebuilt from the transcript, stay once.
+    if (entries.some((other) => other.kind === entry.kind && other.at === entry.at && other.text === entry.text)) return;
     const after = entries.findLastIndex((other) => !(other.at > entry.at));
     keep(agentKey, entries.toSpliced(after + 1, 0, entry));
   }

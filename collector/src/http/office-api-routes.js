@@ -23,7 +23,7 @@ const ATTACHMENT_FILE_ROUTE = /^\/api\/attachments\/([\w.-]+)$/;
 
 const NO_MEMORY = Object.freeze({ handlesGet: () => false, handlesPost: () => false });
 
-export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket, memory = NO_MEMORY }) {
+export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket, memory = NO_MEMORY, historyOf = (agentKey) => history.of(agentKey) }) {
   // The runner on this machine trusts a page that brings its nonce signed with the office key; only a paired page gets one.
   function runnerTicket(res, nonce) {
     if (!isNonce(nonce)) return sendJson(res, 400, { error: "invalid nonce" });
@@ -63,7 +63,7 @@ export function createOfficeApiRoutes({ store, history, images, stream, officeVi
   const getRoutes = {
     "/api/state": (req, res, url, session) => sendJson(res, 200, officeView(), { "Set-Cookie": panelAuth.sessionCookie(session.token) }),
     "/api/stream": (req, res, url, session) => stream.subscribe(req, res, session.device.id),
-    "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: history.of(url.searchParams.get("key") ?? "") }),
+    "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: historyOf(url.searchParams.get("key") ?? "") }),
     "/api/agents/plan": (req, res, url) => sendJson(res, 200, store.planOf(url.searchParams.get("key") ?? "") ?? NO_PLAN),
     "/api/history-images": (req, res, url) => {
       const image = images.get(url.searchParams.get("id") ?? "");

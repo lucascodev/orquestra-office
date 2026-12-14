@@ -45,6 +45,9 @@ import { createServer } from "./http/server.js";
 import { runnerTicketMessage } from "./shared/auth/signed-message.js";
 import { createPublicOfficeView } from "./office/application/public-office-view.js";
 import { createRecordActivity } from "./office/application/record-activity.js";
+import { createAgentHistory } from "./office/application/agent-history.js";
+import { claudeTranscriptHistory } from "./claude/claude-transcript-history.js";
+import { createTranscriptFile } from "./transcripts/infra/transcript-file.js";
 import { createOfficeStore } from "./office/domain/office-store.js";
 import { createOfficeStateFile } from "./office/infra/office-state-file.js";
 import { createTranscriptTail } from "./transcripts/infra/transcript-tail.js";
@@ -138,6 +141,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     panelAuth,
     signRunnerTicket: (nonce) => officeKey.sign(runnerTicketMessage(nonce)),
     memory: memoryRoutes.panel,
+    historyOf: createAgentHistory({ history, findAgent: store.findAgent, readTranscript: createTranscriptFile({ rootDir: transcriptsDir }), entriesFromTranscript: claudeTranscriptHistory }),
   });
   const pairingRoutes = createPairingRoutes({
     hookAuth,
