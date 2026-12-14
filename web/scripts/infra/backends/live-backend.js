@@ -89,6 +89,7 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     watchTerminal: (agent, session, handlers) => runnerClient.watch(session.id, handlers),
     interruptSession: (session) => runnerClient.interrupt(session.id),
     stopSession: (session) => runnerClient.stop(session.id),
+    setSessionOption: (session, option, value) => runnerClient.setOption(session.id, option, value),
     listDevices: () => officeApi.listDevices(),
     pairDevice: () => officeApi.pairDevice(),
     revokeDevice: (id) => officeApi.revokeDevice(id),

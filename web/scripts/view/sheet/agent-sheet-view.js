@@ -64,13 +64,13 @@ export function renderDrawerStatus(agent) {
       <span class="hq-drawer-when">atualizado ${ago(agent.updatedAt)} · ${tools === 1 ? "1 ferramenta" : `${tools} ferramentas`} · começou ${ago(agent.startedAt)}${checklistStep(agent)}</span></span>`;
 }
 
-function renderNow({ agentName, canReceiveMessages, isLive, isFollowed }) {
+function renderNow({ agentName, canReceiveMessages, isLive, isFollowed, liveSession = null }) {
   return `<div class="hq-drawer-actions">
         <button type="button" class="btn btn-sm btn-secondary" data-action="follow" aria-pressed="${isFollowed}">Seguir com a câmera</button>${isLive ? `
         ${INTERRUPT}` : ""}
       </div>
       ${renderPane(isLive, STOP)}
-      ${canReceiveMessages ? renderComposer({ agentName, hint: isLive ? DELIVERY_HINT.live : DELIVERY_HINT.queued }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
+      ${canReceiveMessages ? renderComposer({ agentName, hint: isLive ? DELIVERY_HINT.live : DELIVERY_HINT.queued, sessionOptions: isLive ? { model: liveSession?.model ?? null, mode: liveSession?.mode ?? null } : null }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
 }
 
 const WORK_PANELS = ["todos", "plan", "tests"];

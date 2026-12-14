@@ -5,7 +5,9 @@ import { renderPendingCard } from "../view/sheet/pending-request-view.js";
 import { renderEntries, renderHistory } from "../view/terminal/terminal-entries.js";
 import { decisionOf, submitDecision, toggleOption } from "./decision-form.js";
 import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
+import { SESSION_OPTION_TEXT } from "../data/text/pt-br/session-options.js";
 import { messageWithAttachments } from "../domain/composer/attachment-message.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { createComposer } from "./composer.js";
 import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
@@ -159,6 +161,19 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     const action = event.target.closest("[data-action]");
     if (action) return ownValueOf(actions, action.dataset.action)?.(agentKey, action);
     return undefined;
+  });
+
+  async function switchOption(select) {
+    const form = select.closest("form");
+    const text = SESSION_OPTION_TEXT[select.dataset.sessionOption];
+    const value = text.values[select.value];
+    const wasSwitched = await control.setSessionOption(agentKey, select.dataset.sessionOption, select.value).catch(() => false);
+    showStatus(form, fillPhrase(wasSwitched ? SESSION_OPTION_TEXT.switched : SESSION_OPTION_TEXT.failed, { label: text.label, value }), !wasSwitched);
+  }
+
+  sheet.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-session-option]");
+    if (select) switchOption(select);
   });
 
   sheet.addEventListener("submit", (event) => {

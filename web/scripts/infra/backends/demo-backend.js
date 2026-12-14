@@ -93,6 +93,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     watchTerminal,
     interruptSession: async () => false,
     stopSession: async () => false,
+    setSessionOption: async () => true,
     listDevices: async () => devices.map((device) => ({ ...device })),
     pairDevice: async () => demoPairingCode(Date.now()),
     revokeDevice,

@@ -64,6 +64,7 @@ export const runnerClient = {
   send: (sessionId, text) => act(`/sessions/${sessionId}/messages`, { text }),
   interrupt: (sessionId) => act(`/sessions/${sessionId}/interrupt`),
   stop: (sessionId) => act(`/sessions/${sessionId}/stop`),
+  setOption: (sessionId, option, value) => act(`/sessions/${sessionId}/${option}`, { value }),
   // EventSource cannot send headers, so the token goes in the address of the stream, the one route that reads it there.
   watch(sessionId, { onSnapshot, onChange }) {
     let stream = null;

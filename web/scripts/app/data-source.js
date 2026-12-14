@@ -1,4 +1,4 @@
-import { liveAgentsOf, liveSessionOf } from "../domain/office/live-sessions.js";
+import { liveAgentsOf, liveOptionsOf, liveSessionOf } from "../domain/office/live-sessions.js";
 
 export function createDataSource(onState) {
   let backend = null;
@@ -11,7 +11,7 @@ export function createDataSource(onState) {
     onState({
       mode, projects: { ...office.projects }, pending: office.pending ?? [], outbox: office.outbox ?? {}, usage: office.usage ?? null,
       accounts: office.accounts ?? null, timeline: office.timeline ?? null, generatedAt: office.generatedAt ?? null, security: office.security ?? null,
-      runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions) },
+      runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions), liveOptions: liveOptionsOf(runner.sessions) },
     });
   }
 
@@ -49,6 +49,10 @@ export function createDataSource(onState) {
     watchTerminal,
     interruptSession: onLiveSession((session) => backend.interruptSession(session)),
     stopSession: onLiveSession((session) => backend.stopSession(session)),
+    setSessionOption: async (agentKey, option, value) => {
+      const session = liveSessionFor(agentKey);
+      return Boolean(session) && backend.setSessionOption(session, option, value);
+    },
     listDevices: async () => backend.listDevices(),
     pairDevice: async () => backend.pairDevice(),
     revokeDevice: async (id) => backend.revokeDevice(id),

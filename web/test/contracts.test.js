@@ -223,3 +223,15 @@ describe("attachments", () => {
     assert.equal(ATTACHMENT_BYTES_LIMIT, COLLECTOR_LIMIT);
   });
 });
+
+describe("session options", () => {
+  it("the page offers exactly the models and modes the runner accepts, each with a name in Portuguese", async () => {
+    const runner = await import("../../runner/src/sessions/session-options.js");
+    const page = await import("../scripts/data/session-options.js");
+    const { SESSION_OPTION_TEXT } = await import("../scripts/data/text/pt-br/session-options.js");
+    assert.deepEqual(page.SESSION_MODELS, [...runner.SESSION_MODELS]);
+    assert.deepEqual(page.PERMISSION_MODES, [...runner.PERMISSION_MODES]);
+    assert.deepEqual(Object.keys(SESSION_OPTION_TEXT.model.values), page.SESSION_MODELS);
+    assert.deepEqual(Object.keys(SESSION_OPTION_TEXT.mode.values), page.PERMISSION_MODES);
+  });
+});

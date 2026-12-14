@@ -49,7 +49,7 @@ const PHONE_QUERY = "(max-width: 719px)";
 const FLOATING_PANELS = ".hq-panel, .hq-alert, .hq-sheet-panel";
 const EMPTY_STATE = {
   mode: "connecting", projects: {}, pending: [], outbox: {}, usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
-  runner: { isAvailable: false, liveAgents: {} },
+  runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
 };
 const UNPAIRED_MODE = "unpaired";
 const LIVE_MODE = "live";
@@ -181,6 +181,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       request: state.pending.find((request) => request.agentKey === agent.key) ?? null,
       queued: state.outbox[agent.key] ?? 0,
       liveStatus,
+      liveSession: state.runner.liveOptions?.[agent.key] ?? null,
       canReceiveMessages: Boolean(liveStatus) || canReceiveMessages(agent),
       projectName: project.name,
       colleagues: project.agents,
