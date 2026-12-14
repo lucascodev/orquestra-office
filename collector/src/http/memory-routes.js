@@ -6,7 +6,7 @@ const API_BODY_LIMIT = 64 * 1024;
 const STATUS_OF_OUTCOME = { [MEMORY_OUTCOME.SAVED]: 200, [MEMORY_OUTCOME.INVALID]: 400, [MEMORY_OUTCOME.FULL]: 409, [MEMORY_OUTCOME.NOT_FOUND]: 404 };
 const PROJECT_MEMORY_ROUTE = /^\/api\/projects\/(.+)\/memory$/;
 const FORGET_ROUTE = /^\/api\/projects\/(.+)\/memory\/([\w-]+)\/forget$/;
-const GRAPH_ROUTE = "/api/memory";
+const ALL_MEMORY_ROUTE = "/api/memory";
 
 // What leaves the collector about a note: never anything but what the note says and who wrote it.
 const shownNote = ({ id, projectKey, title, text, tags, isPinned, source, author, createdAt, updatedAt }) =>
@@ -33,11 +33,14 @@ export function createMemoryRoutes({ readMemory, saveAgentNote, savePersonNote, 
     "/mod/memory/forget": (payload) => answerOf(forgetNote.byAgent({ projectRoot: projectRootOf(payload), id: payload?.id })),
   };
 
-  const handlesGet = (pathname) => pathname === GRAPH_ROUTE || PROJECT_MEMORY_ROUTE.test(pathname);
+  const handlesGet = (pathname) => pathname === ALL_MEMORY_ROUTE || PROJECT_MEMORY_ROUTE.test(pathname);
   const handlesPost = (pathname) => FORGET_ROUTE.test(pathname) || PROJECT_MEMORY_ROUTE.test(pathname);
 
   function get(res, url) {
-    if (url.pathname === GRAPH_ROUTE) return sendJson(res, 200, { ...readMemory.graph(), counts: readMemory.counts() });
+    if (url.pathname === ALL_MEMORY_ROUTE) {
+      const { notes, projectNames } = readMemory.all();
+      return sendJson(res, 200, { notes: notes.map(shownNote), projectNames });
+    }
     const projectKey = decodePathSegment(url.pathname.match(PROJECT_MEMORY_ROUTE)[1]);
     if (projectKey === null) return sendJson(res, 400, {});
     return sendJson(res, 200, { notes: readMemory.ofProject(projectKey).map(shownNote) });

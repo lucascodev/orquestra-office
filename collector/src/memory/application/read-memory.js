@@ -1,4 +1,3 @@
-import { memoryGraphOf } from "../domain/memory-graph.js";
 import { searchNotes } from "../domain/memory-search.js";
 import { sessionMemoryTextOf } from "../domain/session-memory-text.js";
 import { memoryProjectKeyOf } from "./project-of.js";
@@ -15,7 +14,12 @@ export function createReadMemory({ book, projectNameOf = () => null }) {
     forSession: (projectRoot) => sessionMemoryTextOf(notesAt(projectRoot)),
     search: ({ projectRoot, query }) => searchNotes(notesAt(projectRoot), query),
     ofProject: (projectKey) => book.notesOf(projectKey),
-    graph: () => memoryGraphOf(book.all(), projectNameOf),
+    // Every note with its project's name: the memory screen draws the graph from them, in the demo as well.
+    all: () => {
+      const notes = book.all();
+      const projectNames = Object.fromEntries([...new Set(notes.map((note) => note.projectKey))].map((key) => [key, projectNameOf(key) ?? null]));
+      return { notes, projectNames };
+    },
     counts: () => book.counts(),
   };
 }

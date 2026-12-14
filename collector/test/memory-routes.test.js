@@ -53,7 +53,7 @@ test("a starting session gets its project's memory through a signed answer, and 
   assert.deepEqual(empty.body, { context: "" });
 }));
 
-test("the paired page reads the graph, writes, pins and forgets notes, and the office state counts them", () => withOffice(async (base, page) => {
+test("the paired page reads every note, writes, pins and forgets notes, and the office state counts them", () => withOffice(async (base, page) => {
   const project = `/api/projects/${encodeURIComponent(KEY)}/memory`;
   const written = await page.post(project, { title: "Regra", text: "Commits em português, ver [[Deploy]]", tags: ["git"] });
   assert.equal(written.status, 200);
@@ -61,9 +61,9 @@ test("the paired page reads the graph, writes, pins and forgets notes, and the o
   assert.equal(note.source, "person");
   await saveFromPlugin(base);
 
-  const graph = await (await page.get("/api/memory")).json();
-  assert.deepEqual(graph.counts, { [KEY]: 2 });
-  assert.ok(graph.edges.some((edge) => edge.kind === "mentions"));
+  const memory = await (await page.get("/api/memory")).json();
+  assert.equal(memory.notes.length, 2);
+  assert.deepEqual(memory.projectNames, { [KEY]: null });
 
   const pinned = await (await page.post(project, { id: note.id, title: "Regra", text: note.text, isPinned: true })).json();
   assert.equal(pinned.note.isPinned, true);
