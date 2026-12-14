@@ -1,10 +1,11 @@
 import { agentKeyOf } from "../office/domain/agent-key.js";
+import { agentReportOf } from "./agent-report.js";
 import { PATH_LIMIT } from "../shared/text/field-limits.js";
 import { clip } from "../shared/text/clip.js";
 import { summarizeTool } from "../shared/claude/summarize-tool.js";
 import { ENTRY_TEXT } from "../shared/terminal/entry-text-ids.js";
 import { TOOL_RESULT } from "../shared/terminal/tool-results.js";
-import { SHELL_TOOLS } from "../shared/claude/tool-names.js";
+import { MESSAGE_TOOLS, SHELL_TOOLS } from "../shared/claude/tool-names.js";
 import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
 import { exitCodeOf, isShellCallOk, shellOutputOf } from "./work/shell-call.js";
@@ -30,21 +31,33 @@ function outputTailOf(text) {
   return redactSecrets(tail.length > OUTPUT_CHAR_LIMIT ? `…${tail.slice(-OUTPUT_CHAR_LIMIT)}` : tail);
 }
 
-// Claude Code also reports finished background tasks through UserPromptSubmit; those are not something the user typed.
-function promptEntry(prompt) {
+const AGENT_ID = /^[\w-]{1,64}$/;
+
+// Another agent of the same session, by the id Claude Code gives it.
+function colleagueKeyOf(payload, agentId) {
+  return typeof agentId === "string" && AGENT_ID.test(agentId) ? agentKeyOf({ source: "claude", sessionId: claudeSessionIdOf(payload), agentId }) : null;
+}
+
+// Claude Code also reports finished background tasks and subagent reports through UserPromptSubmit; the user typed neither.
+function promptEntry(payload) {
+  const prompt = payload.prompt;
   if (String(prompt ?? "").startsWith(BACKGROUND_NOTICE)) return { kind: "note", textId: ENTRY_TEXT.BACKGROUND_TASK_FINISHED };
+  const report = agentReportOf(prompt);
+  if (report) return { kind: "report", text: report.text, fromAgentKey: colleagueKeyOf(payload, report.agentId) };
   return { kind: "prompt", text: clip(prompt, TEXT_LIMIT) };
 }
 
 function toolEntry(payload) {
   const { toolName, summaryId, subject, detail } = summarizeTool(payload.tool_name, payload.tool_input, rootOf(payload));
-  return { kind: "tool", toolName, summaryId, subject, detail, toolUseId: toolUseIdOf(payload) };
+  const entry = { kind: "tool", toolName, summaryId, subject, detail, toolUseId: toolUseIdOf(payload) };
+  const toAgentKey = MESSAGE_TOOLS.has(payload.tool_name) ? colleagueKeyOf(payload, payload.tool_input?.to) : null;
+  return toAgentKey ? { ...entry, toAgentKey } : entry;
 }
 
 function entryOf(payload) {
   switch (payload.hook_event_name) {
     case "UserPromptSubmit":
-      return promptEntry(payload.prompt);
+      return promptEntry(payload);
     case "PreToolUse":
       return toolEntry(payload);
     case "PostToolUseFailure": {

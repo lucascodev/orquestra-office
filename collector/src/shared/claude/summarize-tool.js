@@ -1,10 +1,11 @@
 import { projectPathOf } from "../path/project-path.js";
 import { clip } from "../text/clip.js";
 import { TOOL_SUMMARY } from "./tool-summary-ids.js";
-import { DELEGATE_TOOLS, EDIT_TOOLS, SHELL_TOOLS, WRITE_TOOLS } from "./tool-names.js";
+import { DELEGATE_TOOLS, EDIT_TOOLS, MESSAGE_TOOLS, SHELL_TOOLS, WRITE_TOOLS } from "./tool-names.js";
 
 const DETAIL_LIMIT = 2_000;
-// A written file is read as a document in the history, so more of it is kept than of a command or a diff.
+// A written file, a message to another agent and a delegated task read as documents in the history, so more of them is
+// kept than of a command or a diff.
 const WRITTEN_DETAIL_LIMIT = 8_000;
 const SUBJECT_LIMIT = 160;
 const TOOL_NAME_LIMIT = 60;
@@ -42,6 +43,7 @@ function describe(name, input, root) {
   if (name === "Glob" && input?.pattern) return described(TOOL_SUMMARY.FIND_FILES, String(input.pattern), searchedIn(input, root));
   if (name === "WebFetch") return described(TOOL_SUMMARY.OPEN_PAGE, null, input?.url);
   if (name === "WebSearch") return described(TOOL_SUMMARY.SEARCH_WEB, null, input?.query);
+  if (MESSAGE_TOOLS.has(name)) return described(TOOL_SUMMARY.SEND_MESSAGE, input?.summary ? String(input.summary) : null, input?.message);
   if (DELEGATE_TOOLS.has(name)) return described(TOOL_SUMMARY.DELEGATE, delegateOf(input), input?.prompt ?? input?.description);
   return described(null, null, JSON.stringify(input ?? {}, null, 2));
 }
@@ -53,6 +55,6 @@ export function summarizeTool(toolName, toolInput, root = NO_ROOT) {
     toolName: clip(name, TOOL_NAME_LIMIT),
     summaryId,
     subject: subject === null ? null : clip(subject, SUBJECT_LIMIT),
-    detail: clip(detail, WRITE_TOOLS.has(name) ? WRITTEN_DETAIL_LIMIT : DETAIL_LIMIT),
+    detail: clip(detail, WRITE_TOOLS.has(name) || MESSAGE_TOOLS.has(name) || DELEGATE_TOOLS.has(name) ? WRITTEN_DETAIL_LIMIT : DETAIL_LIMIT),
   };
 }

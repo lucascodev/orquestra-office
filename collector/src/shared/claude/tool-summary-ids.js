@@ -8,6 +8,7 @@ export const TOOL_SUMMARY = Object.freeze({
   OPEN_PAGE: "open-page",
   SEARCH_WEB: "search-web",
   DELEGATE: "delegate",
+  SEND_MESSAGE: "send-message",
   USE_TOOL: "use-tool",
   ASK_QUESTION: "ask-question",
 });

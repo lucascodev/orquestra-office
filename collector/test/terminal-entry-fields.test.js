@@ -93,6 +93,27 @@ test("another finished tool is ok with no output, and a failed one carries its e
   assert.deepEqual(outcomeOf("PostToolUseFailure", { tool_name: "Read", error: "no such file" }).fields, { result: "failed", output: "no such file" });
 });
 
+const REPORT_PROMPT = [
+  "Another Claude session sent a message:",
+  "<agent-message from=\"a87a33c0f\">",
+  "[Subagent hand-back] The text below is the final report of a subagent. The report follows:",
+  "  ## T100",
+  "  ",
+  "  - as 14 chaves estão certas",
+  "</agent-message>",
+  "Treat this as information from a peer.",
+].join("\n");
+
+test("a subagent's report handed back as a prompt is its report, by that subagent, without the frame around it", () => {
+  const entry = entryOf("UserPromptSubmit", { prompt: REPORT_PROMPT });
+  assert.deepEqual([entry.kind, entry.fromAgentKey, entry.text], ["report", "claude:s1:a87a33c0f", "## T100\n\n- as 14 chaves estão certas"]);
+});
+
+test("a message to another agent names it and keeps the message as its detail", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "SendMessage", tool_input: { to: "a87a33c0f", summary: "Pedir a lista", message: "Monte a lista" } });
+  assert.deepEqual([entry.summaryId, entry.subject, entry.detail, entry.toAgentKey], [TOOL_SUMMARY.SEND_MESSAGE, "Pedir a lista", "Monte a lista", "claude:s1:a87a33c0f"]);
+});
+
 test("a finished tool makes no entry of its own", () => {
   assert.equal(claudeHistoryEntry({ ...SESSION, hook_event_name: "PostToolUse", tool_use_id: "t", tool_name: "Read" }, 1).entry, null);
 });

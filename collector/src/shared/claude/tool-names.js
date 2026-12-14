@@ -6,4 +6,5 @@ export const DELEGATE_TOOLS = new Set(["Task", "Agent"]);
 export const PLAN_TOOL = "ExitPlanMode";
 export const ASK_TOOLS = new Set(["AskUserQuestion", PLAN_TOOL]);
 export const TODO_TOOLS = new Set(["TodoWrite", "TaskCreate", "TaskUpdate"]);
+export const MESSAGE_TOOLS = new Set(["SendMessage"]);
 export const WEB_TOOLS = new Set(["WebFetch", "WebSearch"]);
