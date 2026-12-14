@@ -8,6 +8,8 @@ const READ_LIMIT_BYTES = 24 * 1024 * 1024;
 const FILE_LIMIT = 300;
 const NEWLINE = 0x0a;
 const QUIET_ERRORS = new Set(["ENOENT", "ENOTDIR", "EACCES", "EPERM"]);
+// A subagent's transcript is created after its first event, so a missing file is expected and not worth a warning.
+const NOT_YET_WRITTEN = "ENOENT";
 
 /**
  * Reads the lines added to a transcript since the last read. Only whole lines count: one still being written waits for the
@@ -54,7 +56,7 @@ export function createTranscriptTail({ rootDir }) {
       return start > 0 && start !== known ? lines.slice(1) : lines;
     } catch (error) {
       if (!QUIET_ERRORS.has(error.code)) throw error;
-      warnOnce(path, error);
+      if (error.code !== NOT_YET_WRITTEN) warnOnce(path, error);
       return [];
     } finally {
       if (fd !== null) closeSync(fd);
