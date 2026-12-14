@@ -104,6 +104,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     toolOrder.note(agent.key, event);
 
     if (event.work) work.apply(agent, event.work, { at: event.at, isLate });
+    if (event.leavesPlanMode && !isLate) work.leavePlanMode(agent, event.at);
     if (event.endsTurn) work.endTurn(agent);
 
     if (event.kind === "session-end") {

@@ -13,6 +13,7 @@ const TEAM_LIMIT = 40;
 const AGENT_TYPE_LIMIT = 40;
 const TOOL_NAME_LIMIT = 30;
 const TOOL_USE_ID_LIMIT = 100;
+const PLAN_PERMISSION_MODE = "plan";
 
 function projectRootOf(payload) {
   const root = payload.office?.repoRoot;
@@ -49,6 +50,10 @@ function toolNamed(actionId, payload) {
 const toolUseIdOf = (payload) => (typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null);
 const rootOf = (payload) => projectRootOf(payload) || claudeActorOf(payload).cwd;
 
+// While a plan waits, the agent stands still; a new tool outside plan mode means the user said yes, even if the end of
+// ExitPlanMode never reached the office.
+const leavesPlanModeOf = (payload) => typeof payload.permission_mode === "string" && payload.permission_mode !== PLAN_PERMISSION_MODE && payload.tool_name !== PLAN_TOOL;
+
 function toolCallOf(payload, toolPhase) {
   const toolUseId = toolUseIdOf(payload);
   const work = claudeWorkOf(payload, { toolUseId, root: rootOf(payload) });
@@ -73,7 +78,9 @@ export function normalizeClaudeEvent(payload, now = Date.now()) {
       return activity(payload, now, "working", named(AGENT_ACTION.PROMPT_RECEIVED), { counts: "prompts", activity: "thinking" });
     case "PreToolUse": {
       const { status, activity: doing, actionId, subject } = describeActivity(payload.tool_name, payload.tool_input, rootOf(payload));
-      return activity(payload, now, status, named(actionId, subject), { counts: "tools", activity: doing, ...toolCallOf(payload, TOOL_PHASE.BEFORE) });
+      return activity(payload, now, status, named(actionId, subject), {
+        counts: "tools", activity: doing, ...toolCallOf(payload, TOOL_PHASE.BEFORE), ...(leavesPlanModeOf(payload) && { leavesPlanMode: true }),
+      });
     }
     case "PostToolUse":
       return activity(payload, now, "working", afterToolAction(payload), toolCallOf(payload, TOOL_PHASE.AFTER));
