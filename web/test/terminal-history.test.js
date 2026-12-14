@@ -147,3 +147,23 @@ describe("what a command does, in words", () => {
     assert.equal(intentOf("sed 's/a/b/' f"), null);
   });
 });
+
+describe("a message with attachments", () => {
+  it("tells the agent each name and path, and the history gets the text and the names back", async () => {
+    const { messageWithAttachments, splitAttachments } = await import("../scripts/domain/composer/attachment-message.js");
+    const attachments = [{ name: "tela.png", path: "C:/Users/ana/.orquestra-office/attachments/1a2b-tela.png" }];
+    const message = messageWithAttachments("  veja o erro  ", attachments);
+    assert.equal(message, "veja o erro\n\nAnexos (abra cada um pelo caminho):\n- tela.png: C:/Users/ana/.orquestra-office/attachments/1a2b-tela.png");
+    assert.deepEqual(splitAttachments(message), { text: "veja o erro", names: ["tela.png"] });
+    assert.deepEqual(splitAttachments(messageWithAttachments("", attachments)), { text: "", names: ["tela.png"] });
+    assert.equal(messageWithAttachments("só texto", []), "só texto");
+  });
+
+  it("only takes images, PDFs and text files up to 8 MB, six per message", async () => {
+    const { attachmentProblemOf } = await import("../scripts/domain/composer/attachment-check.js");
+    assert.equal(attachmentProblemOf({ name: "a.PNG", size: 10 }, 0), null);
+    assert.equal(attachmentProblemOf({ name: "a.exe", size: 10 }, 0), "type");
+    assert.equal(attachmentProblemOf({ name: "a.pdf", size: 9 * 1024 * 1024 }, 0), "size");
+    assert.equal(attachmentProblemOf({ name: "a.md", size: 10 }, 6), "count");
+  });
+});

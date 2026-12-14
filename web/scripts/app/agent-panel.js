@@ -4,10 +4,12 @@ import { ago } from "../view/shared/format.js";
 import { renderPendingCard } from "../view/sheet/pending-request-view.js";
 import { renderEntries, renderHistory } from "../view/terminal/terminal-entries.js";
 import { decisionOf, submitDecision, toggleOption } from "./decision-form.js";
+import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
+import { messageWithAttachments } from "../domain/composer/attachment-message.js";
+import { createComposer } from "./composer.js";
 import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
 
-const MESSAGE_FAILED = "Não deu para enviar a mensagem.";
 const LIVE_STATUS = { starting: "abrindo a sessão…", working: "trabalhando…", idle: "aguardando sua mensagem", ended: "sessão encerrada" };
 const FIRST_ANSWER = "[data-pending] [data-option], [data-pending] input";
 
@@ -27,6 +29,7 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
   let historyStamp = null;
   let colleagues = {};
   let terminal = null;
+  let composer = null;
   let stopWatching = () => {};
   const workTabs = createWorkTabs({ sheet, control, view, clockNow });
 
@@ -84,6 +87,8 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     sheet.innerHTML = view.shell(agent, { ...context, isLive });
     workTabs.open(agent.key);
     terminal = createTerminalPane(sheet.querySelector("[data-pane]"));
+    const form = sheet.querySelector(".composer");
+    composer = form ? createComposer({ form, upload: control.uploadAttachment, onStatus: (text, isError) => showStatus(form, text, isError) }) : null;
     onOpen(agent);
     sheet.hidden = false;
     stopWatching = isLive ? watchLiveTerminal(agent) : () => {};
@@ -116,15 +121,29 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     refreshHistory(agent);
   }
 
+  function showStatus(form, text, isError) {
+    const status = form.querySelector(".composer-status");
+    status.dataset.error = String(isError);
+    status.textContent = text;
+  }
+
   async function sendMessage(form) {
     const field = form.elements.message;
-    const status = form.querySelector(".composer-status");
     const text = field.value.trim();
-    if (!text) return;
-    const wasSent = await control.sendMessage(agentKey, text).catch(() => false);
-    status.dataset.error = String(!wasSent);
-    if (wasSent) field.value = "";
-    else status.textContent = MESSAGE_FAILED;
+    if (!text && !composer?.count()) return;
+    form.toggleAttribute("aria-busy", true);
+    try {
+      const attachments = composer?.count() ? await composer.uploadAll() : [];
+      const wasSent = await control.sendMessage(agentKey, messageWithAttachments(text, attachments)).catch(() => false);
+      if (!wasSent) return showStatus(form, COMPOSER_TEXT.failed, true);
+      field.value = "";
+      composer?.clear();
+      return showStatus(form, "", false);
+    } catch (error) {
+      return showStatus(form, error.message, true);
+    } finally {
+      form.toggleAttribute("aria-busy", false);
+    }
   }
 
   const LIVE_ACTIONS = { interrupt: control.interruptSession, stop: control.stopSession };

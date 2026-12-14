@@ -55,6 +55,11 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     return wasQueued;
   }
 
+  // The demo keeps nothing: it answers as the collector would, with a made-up path.
+  async function uploadAttachment({ name }) {
+    return { name, kind: "file", path: `~/.orquestra-office/attachments/demo-${name}` };
+  }
+
   async function closeProject(projectKey) {
     const { [projectKey]: closed, ...open } = world.projects;
     world = { ...world, projects: open };
@@ -80,6 +85,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     setTemplate,
     decide,
     sendMessage,
+    uploadAttachment,
     loadHistory: async (agent) => demoHistory(agent),
     loadPlan: async (agent) => demoPlanDocument(agent),
     closeProject,

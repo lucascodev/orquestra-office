@@ -1,4 +1,5 @@
 import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { splitAttachments } from "../../domain/composer/attachment-message.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
 import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
@@ -172,7 +173,12 @@ function renderGroup(items) {
 
 const renderLabel = (text, at, extra = "") => `<div class="entry-label"><span>${esc(text)}</span>${extra}${stamp(at)}</div>`;
 
-const renderPrompt = (entry, label) => `<div class="entry prompt">${renderLabel(label, entry.at)}<div class="prompt-text">${esc(entry.text)}</div></div>`;
+// A message sent with attachments shows their names; the paths are for the agent.
+function renderPrompt(entry, label) {
+  const { text, names } = splitAttachments(entry.text);
+  const attached = names.length ? `<ul class="prompt-attachments">${names.map((name) => `<li>${esc(name)}</li>`).join("")}</ul>` : "";
+  return `<div class="entry prompt">${renderLabel(label, entry.at)}${text ? `<div class="prompt-text">${esc(text)}</div>` : ""}${attached}</div>`;
+}
 
 const renderBrief = (entry) => `<details class="entry brief" data-entry-key="${esc(entryKeyOf(entry))}">
     <summary>${renderLabel(HISTORY_TEXT.brief, entry.at, entry.subject ? `<span class="brief-subject">${esc(entry.subject)}</span>` : "")}</summary>

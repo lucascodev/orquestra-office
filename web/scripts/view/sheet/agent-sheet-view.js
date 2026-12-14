@@ -8,6 +8,7 @@ import { STATUS } from "../office/status-display.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";
 import { icon } from "../shared/icons.js";
+import { renderComposer } from "./composer-view.js";
 import { workPanelId, workTabId } from "./work-tabs-view.js";
 
 const NO_MESSAGES = "Só sessões do Claude Code abertas nesta máquina recebem mensagens pela Sede.";
@@ -16,18 +17,6 @@ const DELIVERY_HINT = {
   queued: "Chega quando o agente terminar o turno atual.",
   live: "Chega na hora. No meio de um turno, entra logo em seguida.",
 };
-
-function renderComposer(isLive, label) {
-  return `<form class="composer">
-    <div class="field"><label for="agent-message">${esc(label)}</label>
-      <textarea class="textarea" id="agent-message" name="message" rows="3" maxlength="4000" required placeholder="Ex.: também atualize o README"></textarea></div>
-    <div class="composer-foot">
-      <span class="muted composer-hint">${isLive ? DELIVERY_HINT.live : DELIVERY_HINT.queued}</span>
-      <button class="btn btn-primary" type="submit">Enviar</button>
-    </div>
-    <p class="composer-status" role="status"></p>
-  </form>`;
-}
 
 const INTERRUPT = `<button class="btn btn-sm btn-secondary" data-live="interrupt">Interromper</button>`;
 const STOP = `<button class="btn btn-sm btn-ghost" data-live="stop">Encerrar sessão</button>`;
@@ -81,7 +70,7 @@ function renderNow({ agentName, canReceiveMessages, isLive, isFollowed }) {
         ${INTERRUPT}` : ""}
       </div>
       ${renderPane(isLive, STOP)}
-      ${canReceiveMessages ? renderComposer(isLive, `Mensagem para ${agentName}`) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
+      ${canReceiveMessages ? renderComposer({ agentName, hint: isLive ? DELIVERY_HINT.live : DELIVERY_HINT.queued }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
 }
 
 const WORK_PANELS = ["todos", "plan", "tests"];

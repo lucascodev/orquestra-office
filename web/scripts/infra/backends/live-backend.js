@@ -81,6 +81,7 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     setTemplate,
     decide: (requestId, body) => officeApi.decide(requestId, body),
     sendMessage: (agentKey, text, session) => (session ? runnerClient.send(session.id, text) : officeApi.sendMessage(agentKey, text)),
+    uploadAttachment: (file) => officeApi.uploadAttachment(file),
     loadHistory: (agent) => officeApi.loadHistory(agent.key),
     loadPlan: (agent) => officeApi.loadPlan(agent.key),
     closeProject: (projectKey) => officeApi.closeProject(projectKey),

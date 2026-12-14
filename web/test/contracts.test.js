@@ -213,3 +213,13 @@ describe("the day's timeline published by the collector", () => {
     assert.ok(Math.abs(day.totals.costUsd - 0.6) < COST_TOLERANCE, `cost was ${day.totals.costUsd}`);
   });
 });
+
+describe("attachments", () => {
+  it("the page offers exactly the file types and the size the collector accepts", async () => {
+    const { ATTACHMENT_BYTES_LIMIT: COLLECTOR_LIMIT, KIND_BY_EXTENSION } = await import("../../collector/src/attachments/domain/attachment-rules.js");
+    const { ATTACHMENT_BYTES_LIMIT, ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS } = await import("../scripts/data/attachment-types.js");
+    assert.deepEqual([...ATTACHMENT_EXTENSIONS].sort(), Object.keys(KIND_BY_EXTENSION).sort());
+    assert.deepEqual(IMAGE_EXTENSIONS, Object.keys(KIND_BY_EXTENSION).filter((extension) => KIND_BY_EXTENSION[extension] === "image"));
+    assert.equal(ATTACHMENT_BYTES_LIMIT, COLLECTOR_LIMIT);
+  });
+});

@@ -41,6 +41,7 @@ export function createDataSource(onState) {
     setTemplate: async (projectKey, template) => backend.setTemplate(projectKey, template),
     decide: async (requestId, body) => backend.decide(requestId, body),
     sendMessage,
+    uploadAttachment: async (file) => backend.uploadAttachment(file),
     loadHistory: async (agent) => backend.loadHistory(agent),
     loadPlan: async (agent) => backend.loadPlan(agent),
     closeProject: async (projectKey) => backend.closeProject(projectKey),

@@ -20,11 +20,16 @@
         <footer class="pane-foot" data-slot="history-foot"></footer>
       </section>
       <form class="composer">
-    <div class="field"><label for="agent-message">Mensagem para Ana</label>
-      <textarea class="textarea" id="agent-message" name="message" rows="3" maxlength="4000" required placeholder="Ex.: também atualize o README"></textarea></div>
-    <div class="composer-foot">
-      <span class="muted composer-hint">Chega quando o agente terminar o turno atual.</span>
-      <button class="btn btn-primary" type="submit">Enviar</button>
+    <label class="sr-only" for="agent-message">Mensagem para Ana</label>
+    <div class="composer-box" data-drop-zone>
+      <ul class="composer-attachments" data-slot="attachments" aria-label="Anexos" hidden></ul>
+      <textarea class="composer-input" id="agent-message" name="message" rows="2" maxlength="4000" placeholder="Mensagem para Ana…"></textarea>
+      <div class="composer-tools">
+        <button type="button" class="icon-btn composer-attach" data-attach aria-label="Anexar imagem ou arquivo" title="Anexar imagem ou arquivo"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input type="file" data-attach-input multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.md,.json,.csv,.log,.yaml,.yml,.toml,.xml,.html,.css,.js,.ts,.tsx,.jsx,.py,.rs,.go,.java,.cs,.sql,.diff,.patch" hidden>
+        <span class="composer-hint">Chega quando o agente terminar o turno atual.</span>
+        <button class="composer-send" type="submit" aria-label="Enviar (Enter)" title="Enviar (Enter)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
     </div>
     <p class="composer-status" role="status"></p>
   </form>

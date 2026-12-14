@@ -35,6 +35,10 @@ export const officeApi = {
   },
   decide: (id, body) => postJson(`/api/decisions/${encodeURIComponent(id)}`, body),
   sendMessage: (agentKey, text) => postJson("/api/agents/message", { key: agentKey, text }),
+  async uploadAttachment(file) {
+    const response = await post("/api/attachments", file);
+    return response.ok ? response.json() : null;
+  },
   setTemplate: (projectKey, template) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/template`, { template }),
   closeProject: (projectKey) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/close`, {}),
   async loadHistory(agentKey) {

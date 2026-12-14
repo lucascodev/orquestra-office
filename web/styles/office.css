@@ -86,9 +86,35 @@ button:disabled { cursor: not-allowed; }
 .identity-task { margin-top: var(--space-1); font-size: 12px; color: var(--text); }
 .panel-title { font-size: 16px; font-weight: 600; line-height: 1.25; }
 .sheet-body { display: flex; flex-direction: column; gap: 14px; padding: 14px; overflow: auto; min-height: 0; }
-.composer { display: grid; gap: var(--space-4); }
-.composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.composer-hint { font-size: 12px; }
+.composer { display: grid; gap: var(--space-3); }
+/* One box like Claude Code's: the text on top, the tools under it, and the accent border while you type. */
+.composer-box { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-lg); background: var(--bg-raised); transition: border-color var(--duration-fast) var(--easing-standard); }
+.composer-box:focus-within, .composer-box.is-dragging { border-color: var(--accent); }
+.composer-box.is-dragging { background: var(--bg-selected); }
+.composer-input { min-height: 44px; max-height: 40vh; padding: 0 var(--space-2); border: 0; outline: 0; background: transparent; color: var(--text); font: 14px/1.45 var(--font-sans); resize: none; field-sizing: content; }
+.composer-input::placeholder { color: var(--subtle); }
+/* The box's accent border already shows the focus; a second ring inside it would only crowd the text. */
+.app .composer-input:focus-visible { outline: none; }
+.composer-tools { display: flex; align-items: center; gap: var(--space-4); }
+.composer-attach { width: var(--control-sm); height: var(--control-sm); }
+.composer-hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--subtle); }
+.composer-send { display: grid; flex: none; place-items: center; width: var(--control-sm); height: var(--control-sm); padding: 0; border: 0; border-radius: var(--radius-md); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.composer-send svg { width: 16px; height: 16px; }
+.composer-send:hover { filter: brightness(1.08); }
+.composer-send:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.composer[aria-busy] .composer-send { opacity: 0.5; cursor: progress; }
+.composer-attachments { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.composer-attachments[hidden] { display: none; }
+.composer-chip { display: flex; align-items: center; gap: var(--space-3); max-width: 220px; padding: 2px 2px 2px var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); font-size: 12px; }
+.composer-chip img { width: 28px; height: 28px; border-radius: var(--radius-sm); object-fit: cover; }
+.chip-file { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); }
+.chip-file svg { width: 16px; height: 16px; }
+.chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-remove { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); cursor: pointer; }
+.chip-remove:hover { background: var(--bg-hover); color: var(--text); }
+.chip-remove svg { width: 12px; height: 12px; }
+.prompt-attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.prompt-attachments li { padding: 1px var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-full); font: 11px var(--font-mono); color: var(--muted); }
 .composer-status { font-size: 12px; color: var(--muted); }
 .composer-status:empty { display: none; }
 
