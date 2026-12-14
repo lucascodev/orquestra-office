@@ -8,7 +8,7 @@ const AT = 1_000;
 const LATER = 2_000;
 const ITEM_LIMIT = 50;
 const TEXT_LIMIT = 200;
-const PLAN_TEXT_LIMIT = 20_000;
+const PLAN_TEXT_LIMIT = 60_000;
 
 const todo = (content, status = "pending", activeForm = undefined) => ({ content, status, activeForm });
 const textsOf = (checklist) => checklist.items.map((item) => item.text);
@@ -157,9 +157,9 @@ test("the plan text keeps the markdown and masks secrets", () => {
   assert.deepEqual(planTextOf(written), { text: "# Plan\n\n1. Set API_KEY=[redacted]\n2. Test", length: written.length, isTruncated: false });
 });
 
-test("a plan text over 20 000 characters is cut and says so", () => {
-  const plan = planTextOf("x".repeat(25_000));
-  assert.deepEqual([plan.text.length, plan.length, plan.isTruncated], [PLAN_TEXT_LIMIT, 25_000, true]);
+test("a plan text over 60 000 characters is cut and says so", () => {
+  const plan = planTextOf("x".repeat(65_000));
+  assert.deepEqual([plan.text.length, plan.length, plan.isTruncated], [PLAN_TEXT_LIMIT, 65_000, true]);
 });
 
 test("an empty plan has no text", () => {

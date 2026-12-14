@@ -1,6 +1,7 @@
 import { cleanTextBlockOf } from "./values/clean-text.js";
 
-export const PLAN_TEXT_LIMIT = 20_000;
+// A long plan, with code and tables, still fits whole: only a plan read whole can be approved from the office.
+export const PLAN_TEXT_LIMIT = 60_000;
 
 function codePointCountOver(text, limit) {
   let count = 0;
