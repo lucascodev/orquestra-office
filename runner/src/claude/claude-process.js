@@ -6,11 +6,14 @@ const STREAM_ARGS = ["-p", "--input-format", "stream-json", "--output-format", "
 const STDERR_TAIL = 2_000;
 const STOP_GRACE_MS = 5_000;
 
-export function createClaudeLauncher({ command = "claude", model = "" } = {}) {
-  const args = model ? [...STREAM_ARGS, "--model", model] : STREAM_ARGS;
+const NO_EXTRA_ARGS = () => [];
+
+// extraArgs is asked at every start, so a plugin installed while the runner is up changes the next session.
+export function createClaudeLauncher({ command = "claude", model = "", extraArgs = NO_EXTRA_ARGS } = {}) {
+  const baseArgs = model ? [...STREAM_ARGS, "--model", model] : STREAM_ARGS;
 
   return function startClaudeProcess({ cwd, onChange, onExit }) {
-    const child = spawn(command, args, { cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+    const child = spawn(command, [...baseArgs, ...extraArgs()], { cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     let stderrTail = "";
     let hasExited = false;
     let controlRequests = 0;
