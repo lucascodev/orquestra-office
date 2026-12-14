@@ -12,6 +12,10 @@ services:
       - office-data:/data
       # Read only: the office reads what the agents wrote between their tools from their sessions' transcripts.
       - ${CLAUDE_PROJECTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.claude/projects}:/claude-projects:ro
+      # What you attach to a message: the collector writes it here and the agent opens it by its path on this machine.
+      - ${OFFICE_ATTACHMENTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.orquestra-office/attachments}:/attachments
+    environment:
+      OFFICE_ATTACHMENTS_HOST_DIR: ${OFFICE_ATTACHMENTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.orquestra-office/attachments}
     secrets:
       - office_secret
     restart: unless-stopped

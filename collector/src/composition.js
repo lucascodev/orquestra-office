@@ -1,4 +1,7 @@
 import { createBootstrapPairing } from "./access/application/bootstrap-pairing.js";
+import { createSaveAttachment } from "./attachments/application/save-attachment.js";
+import { ATTACHMENT_KEEP_MS } from "./attachments/domain/attachment-rules.js";
+import { createAttachmentsFolder } from "./attachments/infra/attachments-folder.js";
 import { createIdentifyDevice } from "./access/application/identify-device.js";
 import { createIssuePairingCode } from "./access/application/issue-pairing-code.js";
 import { createRedeemPairing } from "./access/application/redeem-pairing.js";
@@ -37,7 +40,7 @@ import { parseTestOutput } from "./work/domain/test-output.js";
 
 const SWEEP_INTERVAL_MS = 30_000;
 
-export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], secretFile = null, transcriptsDir = null }) {
+export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], secretFile = null, transcriptsDir = null, attachmentsDir = null, attachmentsHostDir = null }) {
   const stateFile = dataDir ? createOfficeStateFile(dataDir) : null;
   const store = createOfficeStore(stateFile?.load());
   if (stateFile) store.onChange(() => stateFile.scheduleSave(store.snapshot()));
@@ -94,6 +97,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     legacyHooks,
     narrationOf: createClaudeNarrationSource({ readNewLines: createTranscriptTail({ rootDir: transcriptsDir }).newLinesOf }),
   });
+  const attachmentsFolder = attachmentsDir ? createAttachmentsFolder({ dir: attachmentsDir }) : null;
   const officeApi = createOfficeApiRoutes({
     store,
     history,
@@ -101,6 +105,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     officeView,
     decidePendingRequest: createDecidePendingRequest({ decisions }),
     sendMessageToAgent: createSendMessageToAgent({ store, outbox, history }),
+    saveAttachment: createSaveAttachment({ folder: attachmentsFolder, hostDir: attachmentsHostDir }),
     panelAuth,
     signRunnerTicket: (nonce) => officeKey.sign(runnerTicketMessage(nonce)),
   });
@@ -124,6 +129,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
       store.sweep(Date.now());
       legacyHooks.sweep();
       applyCurrentKey();
+      attachmentsFolder?.removeOlderThan(Date.now() - ATTACHMENT_KEEP_MS);
     } catch (error) {
       console.error("office sweep failed:", error);
     }

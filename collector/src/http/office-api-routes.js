@@ -1,3 +1,4 @@
+import { ATTACHMENT_OUTCOME } from "../attachments/application/save-attachment.js";
 import { OUTCOME } from "../control/application/outcome.js";
 import { isNonce } from "../shared/auth/signed-message.js";
 import { readJsonBody, sendJson } from "./json-io.js";
@@ -9,10 +10,17 @@ const TEMPLATE_ROUTE = /^\/api\/projects\/(.+)\/template$/;
 const CLOSE_ROUTE = /^\/api\/projects\/(.+)\/close$/;
 const DECISION_ROUTE = /^\/api\/decisions\/([\w-]+)$/;
 const MESSAGE_ROUTE = "/api/agents/message";
+const ATTACHMENT_ROUTE = "/api/attachments";
+// An 8 MB file grows by a third in base64, plus the JSON around it.
+const ATTACHMENT_BODY_LIMIT = 11 * 1024 * 1024;
+const STATUS_OF_ATTACHMENT = {
+  [ATTACHMENT_OUTCOME.SAVED]: 200, [ATTACHMENT_OUTCOME.UNSUPPORTED]: 415, [ATTACHMENT_OUTCOME.TOO_LARGE]: 413,
+  [ATTACHMENT_OUTCOME.INVALID]: 400, [ATTACHMENT_OUTCOME.UNAVAILABLE]: 503,
+};
 const RUNNER_TICKET_ROUTE = "/api/runner-ticket";
 const NO_PLAN = Object.freeze({ plan: null });
 
-export function createOfficeApiRoutes({ store, history, stream, officeView, decidePendingRequest, sendMessageToAgent, panelAuth, signRunnerTicket }) {
+export function createOfficeApiRoutes({ store, history, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, panelAuth, signRunnerTicket }) {
   // The runner on this machine trusts a page that brings its nonce signed with the office key; only a paired page gets one.
   function runnerTicket(res, nonce) {
     if (!isNonce(nonce)) return sendJson(res, 400, { error: "invalid nonce" });
@@ -20,8 +28,15 @@ export function createOfficeApiRoutes({ store, history, stream, officeView, deci
     return ticket ? sendJson(res, 200, { ticket }) : sendJson(res, 503, { error: "office secret missing" });
   }
 
+  function attachment(res, body) {
+    const { outcome, attachment: saved } = saveAttachment({ name: body?.name, data: body?.data });
+    return sendJson(res, STATUS_OF_ATTACHMENT[outcome], saved ?? { error: outcome });
+  }
+
   async function post(req, res, url) {
-    const body = await readJsonBody(req, API_BODY_LIMIT);
+    const isAttachment = url.pathname === ATTACHMENT_ROUTE;
+    const body = await readJsonBody(req, isAttachment ? ATTACHMENT_BODY_LIMIT : API_BODY_LIMIT);
+    if (isAttachment) return attachment(res, body);
 
     const templateRoute = url.pathname.match(TEMPLATE_ROUTE);
     if (templateRoute) {

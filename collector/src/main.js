@@ -11,6 +11,8 @@ const DEFAULT_WEB_DIR = fileURLToPath(new URL("../../web", import.meta.url));
 const DEFAULT_DATA_DIR = fileURLToPath(new URL("../data", import.meta.url));
 const DEFAULT_SECRET_FILE = join(homedir(), ".orquestra-office", "secret");
 const DEFAULT_TRANSCRIPTS_DIR = join(homedir(), ".claude", "projects");
+const DEFAULT_ATTACHMENTS_DIR = join(homedir(), ".orquestra-office", "attachments");
+const attachmentsDir = process.env.OFFICE_ATTACHMENTS_DIR || DEFAULT_ATTACHMENTS_DIR;
 
 const port = Number(process.env.PORT ?? DEFAULT_PORT);
 const host = process.env.OFFICE_HOST || DEFAULT_HOST;
@@ -25,6 +27,9 @@ const office = createOffice({
   allowedHosts,
   secretFile,
   transcriptsDir: process.env.CLAUDE_PROJECTS_DIR || DEFAULT_TRANSCRIPTS_DIR,
+  attachmentsDir,
+  // In Docker the folder has one path inside the container and another on your machine, which is the one the agent opens.
+  attachmentsHostDir: process.env.OFFICE_ATTACHMENTS_HOST_DIR || attachmentsDir,
 });
 
 if (office.isSecretMissing()) {
