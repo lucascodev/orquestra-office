@@ -1,23 +1,37 @@
+import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
+import { commandHeadline } from "../../domain/terminal/command-headline.js";
+import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
+import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
 import { describeToolEntry, diffLines } from "../../domain/terminal/terminal-format.js";
+import { countPhrase } from "../../domain/text/count-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago, clockTime } from "../shared/format.js";
 import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
 
-const COLLAPSE_AFTER_LINES = 12;
 const DIFF_SIGNS = { add: "+", del: "−", same: " " };
+const STATE_GLYPHS = { [TOOL_STATE.OK]: "✓", [TOOL_STATE.FAILED]: "✗", [TOOL_STATE.RUNNING]: "", [TOOL_STATE.UNKNOWN]: "" };
+const SHELL_KIND = "shell";
+const READ_KIND = "read";
+const READ_COUNT_SEPARATOR = " · ";
 
-const stamp = (entry) => (entry.at ? `<time class="stamp" datetime="${new Date(entry.at).toISOString()}">${clockTime(entry.at)}</time>` : "");
+const stamp = (at) => (at ? `<time class="stamp" datetime="${new Date(at).toISOString()}">${clockTime(at)}</time>` : "");
+const entryKeyOf = (entry) => entry.toolUseId ?? `${entry.kind}-${entry.at ?? ""}`;
 
 function renderDiff(detail) {
   const rows = diffLines(detail).map((line) => `<span class="diff-line ${line.kind}"><span class="diff-sign" aria-hidden="true">${DIFF_SIGNS[line.kind]}</span>${esc(line.text)}</span>`);
   return `<pre class="diff">${rows.join("")}</pre>`;
 }
 
-const renderCommand = (detail) => `<div class="code-block command">
-    <div class="code-head"><span>comando</span><button type="button" class="copy-btn" data-copy>copiar</button></div>
-    <pre><code class="hljs"><span class="prompt-sign" aria-hidden="true">$ </span>${highlight(detail, "bash")}</code></pre>
+const renderCommand = (command) => `<div class="code-block command">
+    <div class="code-head"><span>${HISTORY_TEXT.command}</span><button type="button" class="copy-btn" data-copy>copiar</button></div>
+    <pre><code class="hljs"><span class="prompt-sign" aria-hidden="true">$ </span>${highlight(command, "bash")}</code></pre>
+  </div>`;
+
+const renderOutput = (output, state) => `<div class="code-block output" data-state="${state}">
+    <div class="code-head"><span>${HISTORY_TEXT.output}</span></div>
+    <pre class="plain">${output ? esc(output) : `<span class="muted">${HISTORY_TEXT.noOutput}</span>`}</pre>
   </div>`;
 
 const DETAIL_RENDERERS = {
@@ -27,34 +41,97 @@ const DETAIL_RENDERERS = {
   text: (detail) => `<pre class="plain">${esc(detail)}</pre>`,
 };
 
-function renderDetail(detail, format, language) {
-  if (!detail) return "";
-  const body = DETAIL_RENDERERS[format](detail, language);
-  const lineCount = detail.split("\n").length;
-  if (lineCount <= COLLAPSE_AFTER_LINES) return `<div class="detail">${body}</div>`;
-  return `<details class="detail"><summary>${lineCount} linhas</summary>${body}</details>`;
+function renderState(state) {
+  const label = HISTORY_TEXT.toolStates[state];
+  return `<span class="tool-state" data-state="${state}" title="${esc(label)}" aria-label="${esc(label)}">${STATE_GLYPHS[state]}</span>`;
 }
 
-function renderTool(entry) {
+// A command without a description is shown by what it runs; with one, the description leads and the command follows.
+function rowTextOf(entry, tool) {
+  if (tool.kind === SHELL_KIND) {
+    const headline = commandHeadline(entry.detail);
+    return entry.subject ? { summary: tool.summary, secondary: headline, isCode: false } : { summary: headline || tool.summary, secondary: "", isCode: Boolean(headline) };
+  }
+  const secondary = tool.kind === READ_KIND && entry.detail && !entry.detail.includes("\n") ? entry.detail : "";
+  return { summary: tool.summary || tool.toolName, secondary, isCode: false };
+}
+
+function bodyOf(entry, tool, state) {
+  const parts = [];
+  if (tool.kind === SHELL_KIND && entry.detail) parts.push(renderCommand(entry.detail));
+  else if (tool.kind !== READ_KIND && entry.detail) parts.push(DETAIL_RENDERERS[tool.format](entry.detail, tool.language));
+  if (entry.output !== undefined && (entry.output || tool.kind === SHELL_KIND)) parts.push(renderOutput(entry.output, state));
+  return parts.join("");
+}
+
+function renderRow(entry, tool, state) {
+  const { summary, secondary, isCode } = rowTextOf(entry, tool);
+  const showsName = summary !== tool.toolName;
+  return `<span class="tool-row">${renderState(state)}<span class="tool-glyph" aria-hidden="true">${esc(tool.glyph)}</span>
+      <span class="tool-main"><span class="tool-summary${isCode ? " is-code" : ""}">${esc(summary)}</span>${secondary ? `<span class="tool-sub">${esc(secondary)}</span>` : ""}</span>
+      ${showsName ? `<span class="tool-name">${esc(tool.toolName)}</span>` : ""}${stamp(entry.at)}</span>`;
+}
+
+function renderTool(entry, state) {
   const tool = describeToolEntry(entry);
-  return `<div class="entry tool" data-kind="${esc(tool.kind)}">
-    <div class="entry-head"><span class="tool-glyph" aria-hidden="true">${esc(tool.glyph)}</span><b>${esc(tool.toolName)}</b>
-      <span class="tool-summary">${esc(tool.summary)}</span>${stamp(entry)}</div>
-    ${renderDetail(entry.detail, tool.format, tool.language)}
-  </div>`;
+  const attributes = `class="entry tool" data-kind="${esc(tool.kind)}" data-state="${state}"`;
+  const body = bodyOf(entry, tool, state);
+  if (!body) return `<div ${attributes}>${renderRow(entry, tool, state)}</div>`;
+  const isOpen = state === TOOL_STATE.FAILED ? " open" : "";
+  return `<details ${attributes} data-entry-key="${esc(entryKeyOf(entry))}"${isOpen}>
+    <summary>${renderRow(entry, tool, state)}</summary><div class="tool-body">${body}</div></details>`;
+}
+
+function groupStateOf(items) {
+  return items.some(({ state }) => state === TOOL_STATE.RUNNING) ? TOOL_STATE.RUNNING : TOOL_STATE.OK;
+}
+
+function readCountsText(items) {
+  return readCountsOf(items)
+    .map(({ toolName, count }) => countPhrase(ownValueOf(HISTORY_TEXT.readCounts, toolName) ?? HISTORY_TEXT.readCounts.other, count))
+    .join(READ_COUNT_SEPARATOR);
+}
+
+function renderGroup(items) {
+  const first = items[0].entry;
+  const state = groupStateOf(items);
+  const rows = items.map(({ entry, state: itemState }) => `<div class="entry tool" data-kind="${READ_KIND}">${renderRow(entry, describeToolEntry(entry), itemState)}</div>`);
+  return `<details class="entry tool-group" data-entry-key="group-${esc(entryKeyOf(first))}">
+    <summary><span class="tool-row">${renderState(state)}<span class="tool-glyph" aria-hidden="true">◇</span>
+      <span class="tool-main"><span class="tool-summary">${HISTORY_TEXT.explored}</span><span class="tool-sub">${esc(readCountsText(items))}</span></span>${stamp(items.at(-1).entry.at)}</span></summary>
+    <div class="group-items">${rows.join("")}</div></details>`;
+}
+
+const renderLabel = (text, at, extra = "") => `<div class="entry-label"><span>${esc(text)}</span>${extra}${stamp(at)}</div>`;
+
+const renderPrompt = (entry, label) => `<div class="entry prompt">${renderLabel(label, entry.at)}<div class="prompt-text">${esc(entry.text)}</div></div>`;
+
+const renderBrief = (entry) => `<details class="entry brief" data-entry-key="${esc(entryKeyOf(entry))}">
+    <summary>${renderLabel(HISTORY_TEXT.brief, entry.at, entry.subject ? `<span class="brief-subject">${esc(entry.subject)}</span>` : "")}</summary>
+    <div class="md">${renderMarkdown(entry.text)}</div></details>`;
+
+function renderError(entry) {
+  const detail = entry.detail ? `<div class="tool-body"><pre class="plain">${esc(entry.detail)}</pre></div>` : "";
+  return `<div class="entry error"><span class="tool-row">${renderState(TOOL_STATE.FAILED)}<span class="tool-main"><span class="tool-summary">${esc(terminalEntryText(entry))}</span></span>${stamp(entry.at)}</span>${detail}</div>`;
 }
 
 const ENTRY_RENDERERS = {
-  prompt: (entry) => `<div class="entry prompt"><span class="busy" aria-hidden="true">›</span><span class="prompt-text">${esc(entry.text)}</span>${stamp(entry)}</div>`,
-  message: (entry) => `<div class="entry prompt"><span class="busy" aria-hidden="true">›</span><span class="prompt-text">${esc(entry.text)} <span class="muted">· pelo escritório</span></span>${stamp(entry)}</div>`,
+  prompt: (entry) => renderPrompt(entry, HISTORY_TEXT.you),
+  message: (entry) => renderPrompt(entry, `${HISTORY_TEXT.you} · ${HISTORY_TEXT.viaOffice}`),
+  brief: renderBrief,
   tool: renderTool,
-  reply: (entry) => `<div class="entry reply"><div class="md">${renderMarkdown(entry.text)}</div></div>`,
-  error: (entry) => `<div class="entry error"><div class="entry-head"><span class="tool-glyph" aria-hidden="true">✗</span><b>${esc(terminalEntryText(entry))}</b>${stamp(entry)}</div>${renderDetail(entry.detail, "text")}</div>`,
+  reply: (entry) => `<div class="entry reply">${renderLabel(HISTORY_TEXT.reply, entry.at)}<div class="md">${renderMarkdown(entry.text)}</div></div>`,
+  error: renderError,
   note: (entry) => `<div class="entry note">${esc(terminalEntryText(entry))} <span class="when">· ${ago(entry.at)}</span></div>`,
 };
 
-export const renderEntries = (entries) => entries.map((entry) => (ownValueOf(ENTRY_RENDERERS, entry.kind) ?? ENTRY_RENDERERS.note)(entry)).join("");
+function renderBlock(block) {
+  if (block.type === BLOCK.GROUP) return renderGroup(block.items);
+  return (ownValueOf(ENTRY_RENDERERS, block.entry.kind) ?? ENTRY_RENDERERS.note)(block.entry, block.state);
+}
+
+export const renderEntries = (entries) => historyBlocks(entries).map(renderBlock).join("");
 
 export function renderHistory(entries) {
-  return entries.length === 0 ? `<div class="entry note">Sem registros ainda.</div>` : renderEntries(entries);
+  return entries.length === 0 ? `<div class="entry note">${HISTORY_TEXT.empty}</div>` : renderEntries(entries);
 }

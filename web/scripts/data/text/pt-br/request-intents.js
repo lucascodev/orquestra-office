@@ -8,6 +8,8 @@ export const REQUEST_INTENTS = {
   "write-file": { withSubject: "quer escrever {subject}", withoutSubject: "quer escrever um arquivo" },
   "edit-file": { withSubject: "quer editar {subject}", withoutSubject: "quer editar um arquivo" },
   "read-file": { withSubject: "quer ler {subject}", withoutSubject: "quer ler um arquivo" },
+  "search-code": { withSubject: "quer buscar “{subject}” no código", withoutSubject: "quer buscar no código" },
+  "find-files": { withSubject: "quer procurar arquivos {subject}", withoutSubject: "quer procurar arquivos" },
   "open-page": "quer abrir uma página",
   "search-web": "quer pesquisar na web",
   delegate: { withSubject: "quer delegar para {subject}", withoutSubject: "quer delegar uma tarefa" },

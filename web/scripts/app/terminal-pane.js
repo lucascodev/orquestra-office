@@ -15,6 +15,16 @@ export function createTerminalPane(pane) {
   let isFollowing = true;
   let pendingFrame = 0;
 
+  // The history is drawn again on every update; what the user opened or closed stays that way.
+  function replaceHistory(html) {
+    const wasOpen = new Map([...body.querySelectorAll("details[data-entry-key]")].map((details) => [details.dataset.entryKey, details.open]));
+    body.innerHTML = html;
+    for (const details of body.querySelectorAll("details[data-entry-key]")) {
+      const isOpen = wasOpen.get(details.dataset.entryKey);
+      if (isOpen !== undefined) details.open = isOpen;
+    }
+  }
+
   const isNearBottom = () => body.scrollHeight - body.scrollTop - body.clientHeight < NEAR_BOTTOM_PX;
   pane.classList.toggle("no-clipboard", !navigator.clipboard);
 
@@ -72,11 +82,11 @@ export function createTerminalPane(pane) {
 
   return {
     show(html) {
-      body.innerHTML = html;
+      replaceHistory(html);
       settle();
     },
     showLive(html, partial) {
-      body.innerHTML = html;
+      replaceHistory(html);
       streamedText = partial;
       paintStreaming();
       body.append(streaming);

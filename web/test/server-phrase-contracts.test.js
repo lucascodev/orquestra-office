@@ -155,8 +155,11 @@ function terminalTools() {
   const runnerTool = (name, input) => runnerEntries({ type: "assistant", message: { content: [{ type: "tool_use", name, input }] } })[0];
   return [
     [historyEntry("PreToolUse", { tool_name: "Bash", tool_input: { command: "npm test", description: "Rodar os testes" } }), ["Bash", "Rodar os testes"]],
-    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "C:\\meu projeto\\main.ts", content: "x" } }), ["Write", "Escrever C:\\meu projeto\\main.ts"]],
-    [historyEntry("PreToolUse", { tool_name: "Grep", tool_input: { pattern: "x" } }), ["Grep", ""]],
+    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "/repo/meu projeto/main.ts", content: "x" } }), ["Write", "Escrever meu projeto/main.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "C:\\outro\\main.ts", content: "x" } }), ["Write", "Escrever main.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "Grep", tool_input: { pattern: "x" } }), ["Grep", "Buscar “x”"]],
+    [historyEntry("PreToolUse", { tool_name: "Glob", tool_input: { pattern: "**/*.ts" } }), ["Glob", "Procurar arquivos **/*.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "ToolSearch", tool_input: { query: "x" } }), ["ToolSearch", ""]],
     [historyEntry("PreToolUse", { tool_name: "mcp__notion__search", tool_input: {} }), ["mcp__notion__search", ""]],
     [runnerTool("Read", { file_path: "/repo/server.test.js" }), ["Read", "Ler /repo/server.test.js"]],
     [runnerTool("Agent", { subagent_type: "Explore", prompt: "p" }), ["Agent", "Delegar para Explore"]],

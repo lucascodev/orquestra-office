@@ -62,7 +62,7 @@ describe("activity reported by the collector", () => {
 });
 
 function terminalToolFor(toolName, toolInput) {
-  const { entry } = claudeHistoryEntry({ hook_event_name: "PreToolUse", session_id: SESSION_ID, tool_name: toolName, tool_input: toolInput });
+  const { entry } = claudeHistoryEntry({ hook_event_name: "PreToolUse", session_id: SESSION_ID, cwd: "C:\\Users\\dev\\meu projeto", tool_name: toolName, tool_input: toolInput });
   return { entry, tool: describeToolEntry(entry) };
 }
 
@@ -71,7 +71,7 @@ describe("tool entries recorded by the collector", () => {
     const { tool } = terminalToolFor("Write", { file_path: "C:\\Users\\dev\\meu projeto\\src\\main.ts", content: "const a = 1;" });
     assert.deepEqual(
       [tool.toolName, tool.summary, tool.kind, tool.format, tool.language],
-      ["Write", "Escrever C:\\Users\\dev\\meu projeto\\src\\main.ts", "write", "code", "typescript"],
+      ["Write", "Escrever src/main.ts", "write", "code", "typescript"],
     );
   });
 

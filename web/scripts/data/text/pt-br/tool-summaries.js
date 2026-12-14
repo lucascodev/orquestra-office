@@ -3,6 +3,8 @@ export const TOOL_SUMMARIES = {
   "write-file": "Escrever {subject}",
   "edit-file": "Editar {subject}",
   "read-file": "Ler {subject}",
+  "search-code": { withSubject: "Buscar “{subject}”", withoutSubject: "Buscar no código" },
+  "find-files": { withSubject: "Procurar arquivos {subject}", withoutSubject: "Procurar arquivos" },
   "open-page": "Abrir uma página",
   "search-web": "Pesquisar na web",
   delegate: { withSubject: "Delegar para {subject}", withoutSubject: "Delegar para um subagente" },
