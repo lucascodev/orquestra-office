@@ -46,9 +46,10 @@ export function createTerminalPane(pane) {
   }
 
   async function copyFrom(button) {
-    const code = button.closest(".code-block")?.querySelector("code");
+    const block = button.closest(".code-block");
+    const code = block?.querySelector("code");
     if (!code) return;
-    const text = code.textContent.replace(/^\$ /, "");
+    const text = block.dataset.raw ?? code.textContent.replace(/^\$ /, "");
     const outcome = await navigator.clipboard.writeText(text).then(() => "done", () => "failed");
     button.textContent = COPY_LABELS[outcome];
     setTimeout(() => { button.textContent = COPY_LABELS.idle; }, COPIED_LABEL_MS);

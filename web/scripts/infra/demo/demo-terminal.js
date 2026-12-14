@@ -59,11 +59,11 @@ export function demoHistory(target) {
     { at: at - 8 * MIN, kind: "tool", toolName: "Read", summaryId: "read-file", subject: "collector/test/server.test.js", detail: "", toolUseId: "demo-1", result: "ok" },
     { at: at - 8 * MIN, kind: "tool", toolName: "Grep", summaryId: "search-code", subject: "import.meta.url", detail: "collector", toolUseId: "demo-2", result: "ok" },
     { at: at - 8 * MIN, kind: "tool", toolName: "Glob", summaryId: "find-files", subject: "**/*.test.js", detail: "", toolUseId: "demo-3", result: "ok" },
-    { at: at - 7 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: "Rodar os testes", detail: "cd collector && npm test -- --test-reporter=spec", toolUseId: "demo-4", result: "failed", output: DEMO_FAILURE },
+    { at: at - 7 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: "Rodar os testes", detail: "cd collector && npm test -- --test-reporter=spec", toolUseId: "demo-4", result: "failed", exitCode: 1, output: DEMO_FAILURE },
     { at: at - 4 * MIN, kind: "tool", toolName: "Edit", summaryId: "edit-file", subject: "collector/test/server.test.js", detail: DEMO_DIFF, toolUseId: "demo-5", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "collector/test/paths.js", detail: DEMO_HELPER, toolUseId: "demo-6", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "docs/notas-windows.md", detail: DEMO_NOTES, toolUseId: "demo-8", result: "ok" },
-    { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: null, detail: "cd collector && npm test", toolUseId: "demo-7", result: "ok", output: DEMO_PASSED },
+    { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: null, detail: "cd C:/projetos/loja/collector && npm test 2>&1 | tail -4; git status --short | grep -v '^??'", toolUseId: "demo-7", result: "ok", exitCode: 0, output: DEMO_PASSED },
     { at: at - 2 * MIN, kind: "reply", text: DEMO_REPLY, detail: "" },
     { at, kind: "note", text: agentActionText(target), detail: "" },
   ];

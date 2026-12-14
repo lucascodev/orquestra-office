@@ -186,7 +186,11 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .code-block pre { margin: 0; padding: var(--space-4); overflow-x: auto; white-space: pre; font: 12px/1.5 var(--font-mono); }
 .code-block.command pre, .code-block.output pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-block.output[data-state="failed"] { border-color: var(--danger); }
-.code-block.output[data-state="failed"] pre { color: var(--danger); }
+.code-where { margin-left: var(--space-4); font-family: var(--font-mono); color: var(--subtle); }
+.code-exit { padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--diff-del-bg); font-family: var(--font-mono); color: var(--danger); }
+.out-line { display: block; min-height: 1.5em; }
+.out-line[data-tone="bad"] { color: var(--danger); }
+.out-line[data-tone="good"] { color: var(--success); }
 .copy-btn { all: unset; padding: 1px 6px; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted); }
 .copy-btn:hover { background: var(--bg-hover); color: var(--text); }
 .copy-btn:focus-visible { outline: 2px solid var(--focus); }

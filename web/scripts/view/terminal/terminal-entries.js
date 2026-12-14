@@ -1,12 +1,15 @@
 import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
-import { commandHeadline } from "../../domain/terminal/command-headline.js";
 import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
 import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
+import { formatShellSteps } from "../../domain/terminal/shell-steps.js";
+import { shellSummaryOf } from "../../domain/terminal/shell-summary.js";
+import { outputToneOf } from "../../domain/terminal/output-tone.js";
 import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
 import { describeToolEntry, diffLines, isClippedDetail } from "../../domain/terminal/terminal-format.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
+import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago, clockTime } from "../shared/format.js";
 import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
@@ -25,15 +28,30 @@ function renderDiff(detail) {
   return `<pre class="diff">${rows.join("")}</pre>`;
 }
 
-const renderCommand = (command) => `<div class="code-block command">
-    <div class="code-head"><span>${HISTORY_TEXT.command}</span><button type="button" class="copy-btn" data-copy>copiar</button></div>
-    <pre><code class="hljs"><span class="prompt-sign" aria-hidden="true">$ </span>${highlight(command, "bash")}</code></pre>
+// The command one step per line, under a head that names the folder it ran in; copying still gives what the agent typed.
+function renderCommand(command) {
+  const { folder, steps } = shellSummaryOf(command);
+  const shown = steps.length ? formatShellSteps(steps) : String(command);
+  const where = folder ? `<span class="code-where">${esc(fillPhrase(HISTORY_TEXT.inFolder, { folder }))}</span>` : "";
+  return `<div class="code-block command" data-raw="${esc(command)}">
+    <div class="code-head"><span>${HISTORY_TEXT.command}${where}</span><button type="button" class="copy-btn" data-copy>${HISTORY_TEXT.copy}</button></div>
+    <pre><code class="hljs">${highlight(shown, "bash")}</code></pre>
   </div>`;
+}
 
-const renderOutput = (output, state) => `<div class="code-block output" data-state="${state}">
-    <div class="code-head"><span>${HISTORY_TEXT.output}</span></div>
-    <pre class="plain">${output ? esc(output) : `<span class="muted">${HISTORY_TEXT.noOutput}</span>`}</pre>
+const renderOutputLine = (line) => {
+  const tone = outputToneOf(line);
+  return tone ? `<span class="out-line" data-tone="${tone}">${esc(line)}</span>` : `<span class="out-line">${esc(line)}</span>`;
+};
+
+function renderOutput(entry, state) {
+  const code = Number.isInteger(entry.exitCode) && entry.exitCode !== 0 ? `<span class="code-exit">${esc(fillPhrase(HISTORY_TEXT.exitCode, { code: entry.exitCode }))}</span>` : "";
+  const lines = entry.output ? entry.output.split("\n").map(renderOutputLine).join("") : `<span class="muted">${HISTORY_TEXT.noOutput}</span>`;
+  return `<div class="code-block output" data-state="${state}">
+    <div class="code-head"><span>${HISTORY_TEXT.outputTail}</span>${code}</div>
+    <pre class="plain">${lines}</pre>
   </div>`;
+}
 
 function renderFields(fields) {
   if (fields.length === 0) return "";
@@ -66,11 +84,26 @@ function renderState(state) {
 }
 
 // A command without a description is shown by what it runs; with one, the description leads and the command follows.
+function shellExtrasOf({ folder, scriptLineCount, otherStepCount, otherPrograms }) {
+  const steps = otherStepCount && scriptLineCount === null
+    ? `${countPhrase(HISTORY_TEXT.moreSteps, otherStepCount)}${otherPrograms.length ? `: ${otherPrograms.join(", ")}` : ""}`
+    : "";
+  return [
+    scriptLineCount === null ? "" : countPhrase(HISTORY_TEXT.script, scriptLineCount),
+    steps,
+    folder ? fillPhrase(HISTORY_TEXT.inFolder, { folder }) : "",
+  ].filter(Boolean).join(" · ");
+}
+
+function shellRowOf(entry, tool) {
+  const shell = shellSummaryOf(entry.detail);
+  const extras = shellExtrasOf(shell);
+  if (entry.subject) return { summary: tool.summary, secondary: [shell.headline, extras].filter(Boolean).join(" · "), isCode: false };
+  return { summary: shell.headline || tool.summary, secondary: extras, isCode: Boolean(shell.headline) };
+}
+
 function rowTextOf(entry, tool) {
-  if (tool.kind === SHELL_KIND) {
-    const headline = commandHeadline(entry.detail);
-    return entry.subject ? { summary: tool.summary, secondary: headline, isCode: false } : { summary: headline || tool.summary, secondary: "", isCode: Boolean(headline) };
-  }
+  if (tool.kind === SHELL_KIND) return shellRowOf(entry, tool);
   const secondary = tool.kind === READ_KIND && entry.detail && !entry.detail.includes("\n") ? entry.detail : "";
   return { summary: tool.summary || tool.toolName, secondary, isCode: false };
 }
@@ -79,7 +112,7 @@ function bodyOf(entry, tool, state) {
   const parts = [];
   if (tool.kind === SHELL_KIND && entry.detail) parts.push(renderCommand(entry.detail));
   else if (tool.kind !== READ_KIND && entry.detail) parts.push(DETAIL_RENDERERS[tool.format](entry.detail, tool.language));
-  if (entry.output !== undefined && (entry.output || tool.kind === SHELL_KIND)) parts.push(renderOutput(entry.output, state));
+  if (entry.output !== undefined && (entry.output || tool.kind === SHELL_KIND)) parts.push(renderOutput(entry, state));
   return parts.join("");
 }
 
