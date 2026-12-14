@@ -13,6 +13,7 @@ import { manifestSection, withManifestSection } from "./lib/install-manifest.mjs
 import { manifestPath, readManifestFile, writeManifestFile } from "./lib/manifest-file.mjs";
 import { openBrowser } from "./lib/open-browser.mjs";
 import { officeFilesOf } from "./lib/office-home.mjs";
+import { prepareAttachmentsDir } from "./lib/office-attachments.mjs";
 import { prepareOfficeSecret, ROTATE_SECRET_FLAG } from "./lib/office-secret-setup.mjs";
 import { ALLOW_REMOTE_FLAG, installerOfficeUrl } from "./lib/office-url.mjs";
 import { pairingLinkOf } from "./lib/pairing-link.mjs";
@@ -89,6 +90,7 @@ const options = {
   activityHeaderFile: officeFiles.activityHeaderFile,
 };
 const secret = isRemoving ? null : prepareOfficeSecret({ officeFiles, rotate: process.argv.includes(ROTATE_SECRET_FLAG), fail });
+if (!isRemoving) prepareAttachmentsDir({ officeFiles, fail });
 const isMigratingFromHttp = !isRemoving && hasHttpOfficeHooks(settings, options);
 if (isForeignStatusline(settings.statusLine, options)) {
   console.log("You already have a statusLine, so it was left alone. Usage limits, tokens and cost need the office statusline.");
