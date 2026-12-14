@@ -58,7 +58,7 @@ function describe(name, input, root) {
   if (name === "WebSearch") return described(TOOL_SUMMARY.SEARCH_WEB, null, input?.query);
   if (MESSAGE_TOOLS.has(name)) return described(TOOL_SUMMARY.SEND_MESSAGE, input?.summary ? String(input.summary) : null, input?.message);
   if (DELEGATE_TOOLS.has(name)) return described(TOOL_SUMMARY.DELEGATE, delegateOf(input), input?.prompt ?? input?.description);
-  if (name.startsWith(MCP_PREFIX)) return described(TOOL_SUMMARY.MCP_ACTION, mcpSubjectOf(input), mcpDetailOf(input));
+  if (name.startsWith(MCP_PREFIX)) return described(TOOL_SUMMARY.MCP_ACTION, mcpSubjectOf(input, name), mcpDetailOf(input));
   if (name === LOAD_TOOLS_TOOL) return described(TOOL_SUMMARY.LOAD_TOOLS, loadedToolsOf(input?.query), "");
   if (STOP_TASK_TOOLS.has(name)) return described(TOOL_SUMMARY.STOP_TASK, taskIdOf(input), "");
   if (TASK_OUTPUT_TOOLS.has(name)) return described(TOOL_SUMMARY.READ_TASK_OUTPUT, taskIdOf(input), "");

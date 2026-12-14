@@ -39,6 +39,8 @@ const summarized = [
   ["a page opened through an MCP server", "mcp__playwright__browser_navigate", { url: "http://127.0.0.1:8420/" }, TOOL_SUMMARY.MCP_ACTION, "http://127.0.0.1:8420/"],
   ["a batch of browser actions", "mcp__claude-in-chrome__browser_batch", { actions: [{ name: "computer", input: { action_summary: "Clicks Mel" } }, { name: "computer", input: { action: "screenshot" } }] }, TOOL_SUMMARY.MCP_ACTION, "Clicks Mel; screenshot"],
   ["an MCP call with nothing to say", "mcp__github__create_issue", {}, TOOL_SUMMARY.MCP_ACTION, null],
+  ["a script run in the page, never shown as its code", "mcp__claude-in-chrome__javascript_tool", { action: "javascript_exec", text: "document.title" }, TOOL_SUMMARY.MCP_ACTION, null],
+  ["a batch with a script in it", "mcp__claude-in-chrome__browser_batch", { actions: [{ name: "javascript_tool", input: { text: "1 + 1" } }, { name: "computer", input: { action_summary: "Clicks" } }] }, TOOL_SUMMARY.MCP_ACTION, "script; Clicks"],
 ];
 
 for (const [what, toolName, toolInput, summaryId, subject] of summarized) {
