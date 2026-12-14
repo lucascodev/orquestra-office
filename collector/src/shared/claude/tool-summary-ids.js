@@ -11,4 +11,5 @@ export const TOOL_SUMMARY = Object.freeze({
   SEND_MESSAGE: "send-message",
   USE_TOOL: "use-tool",
   ASK_QUESTION: "ask-question",
+  PRESENT_PLAN: "present-plan",
 });

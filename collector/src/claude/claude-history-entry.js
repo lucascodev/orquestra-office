@@ -5,7 +5,11 @@ import { clip } from "../shared/text/clip.js";
 import { summarizeTool } from "../shared/claude/summarize-tool.js";
 import { ENTRY_TEXT } from "../shared/terminal/entry-text-ids.js";
 import { TOOL_RESULT } from "../shared/terminal/tool-results.js";
-import { MESSAGE_TOOLS, SHELL_TOOLS } from "../shared/claude/tool-names.js";
+import { MESSAGE_TOOLS, PLAN_TOOL, QUESTION_TOOL, SHELL_TOOLS } from "../shared/claude/tool-names.js";
+import { TOOL_SUMMARY } from "../shared/claude/tool-summary-ids.js";
+import { questionsOf } from "./hook-questions.js";
+import { planFieldsOf } from "./plan-entry-fields.js";
+import { answersOf } from "./question-answers.js";
 import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
 import { exitCodeOf, isShellCallOk, shellOutputOf } from "./work/shell-call.js";
@@ -47,9 +51,18 @@ function promptEntry(payload) {
   return { kind: "prompt", text: clip(prompt, TEXT_LIMIT) };
 }
 
+// A question reads as its questions and options, as the editor shows it, not as the raw input; one too long to keep
+// falls back to that input.
+function questionFieldsOf(toolInput) {
+  const questions = questionsOf(toolInput);
+  return questions.length ? { summaryId: TOOL_SUMMARY.ASK_QUESTION, detail: "", questions } : {};
+}
+
 function toolEntry(payload) {
   const { toolName, summaryId, subject, detail } = summarizeTool(payload.tool_name, payload.tool_input, rootOf(payload));
   const entry = { kind: "tool", toolName, summaryId, subject, detail, toolUseId: toolUseIdOf(payload) };
+  if (payload.tool_name === QUESTION_TOOL) return { ...entry, ...questionFieldsOf(payload.tool_input) };
+  if (payload.tool_name === PLAN_TOOL) return { ...entry, ...planFieldsOf(payload.tool_input) };
   const toAgentKey = MESSAGE_TOOLS.has(payload.tool_name) ? colleagueKeyOf(payload, payload.tool_input?.to) : null;
   return toAgentKey ? { ...entry, toAgentKey } : entry;
 }
@@ -74,7 +87,13 @@ function entryOf(payload) {
   }
 }
 
+function answeredQuestion(toolResponse) {
+  const answers = answersOf(toolResponse);
+  return answers ? { result: TOOL_RESULT.OK, answers } : { result: TOOL_RESULT.OK };
+}
+
 function finishedTool(payload) {
+  if (payload.tool_name === QUESTION_TOOL) return answeredQuestion(payload.tool_response);
   if (!SHELL_TOOLS.has(payload.tool_name)) return { result: TOOL_RESULT.OK };
   const response = payload.tool_response;
   const exitCode = exitCodeOf(response);

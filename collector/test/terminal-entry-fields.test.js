@@ -114,6 +114,52 @@ test("a message to another agent names it and keeps the message as its detail", 
   assert.deepEqual([entry.summaryId, entry.subject, entry.detail, entry.toAgentKey], [TOOL_SUMMARY.SEND_MESSAGE, "Pedir a lista", "Monte a lista", "claude:s1:a87a33c0f"]);
 });
 
+const ASKED = {
+  questions: [
+    { question: "Onde fica o time?", header: "Lugar", multiSelect: false, options: [{ label: "Local", description: "Agentes no projeto" }, { label: "Plugin" }] },
+    { question: "O que entra?", header: "Itens", multiSelect: true, options: [{ label: "Agents" }, { label: "Skills" }] },
+  ],
+};
+
+test("a question in the history carries its questions and options apart, not the raw input", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "AskUserQuestion", tool_input: ASKED });
+  assert.deepEqual([entry.summaryId, entry.detail], [TOOL_SUMMARY.ASK_QUESTION, ""]);
+  assert.deepEqual(entry.questions.map((item) => [item.header, item.question, item.multiSelect, item.options.map((option) => option.label)]), [
+    ["Lugar", "Onde fica o time?", false, ["Local", "Plugin"]],
+    ["Itens", "O que entra?", true, ["Agents", "Skills"]],
+  ]);
+  assert.equal(entry.questions[0].options[0].description, "Agentes no projeto");
+});
+
+test("a question too long to keep falls back to the raw input", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "AskUserQuestion", tool_input: { questions: [{ question: "q".repeat(5_000), options: [] }] } });
+  assert.equal(entry.questions, undefined);
+  assert.ok(entry.detail.startsWith("{"));
+});
+
+test("an answered question carries the answers in the order the questions were asked", () => {
+  const tool_response = { ...ASKED, answers: { "O que entra?": "Agents, Skills", "Onde fica o time?": "Local" } };
+  assert.deepEqual(outcomeOf("PostToolUse", { tool_name: "AskUserQuestion", tool_response }).fields, { result: "ok", answers: ["Local", "Agents, Skills"] });
+  const unanswered = { ...ASKED, answers: { "Onde fica o time?": "Local" } };
+  assert.deepEqual(outcomeOf("PostToolUse", { tool_name: "AskUserQuestion", tool_response: unanswered }).fields.answers, ["Local", ""]);
+  assert.deepEqual(outcomeOf("PostToolUse", { tool_name: "AskUserQuestion", tool_response: "texto" }).fields, { result: "ok" });
+});
+
+test("a plan handed in for approval reads as its text, named by its first heading, with secrets masked", () => {
+  const plan = "Intro\n\n# Reforma do time ##\n\n- usar API_TOKEN=abc123\n";
+  const entry = entryOf("PreToolUse", { tool_name: "ExitPlanMode", tool_input: { plan } });
+  assert.deepEqual([entry.summaryId, entry.subject], [TOOL_SUMMARY.PRESENT_PLAN, "Reforma do time"]);
+  assert.ok(entry.detail.startsWith("Intro\n\n# Reforma do time"));
+  assert.ok(entry.detail.includes("API_TOKEN=[redacted]"));
+});
+
+test("a plan too long to keep ends in the mark of a cut text, and an input with no plan stays raw", () => {
+  const entry = entryOf("PreToolUse", { tool_name: "ExitPlanMode", tool_input: { plan: `# P\n${"x".repeat(70_000)}` } });
+  assert.ok(entry.detail.endsWith("…"));
+  assert.equal(entry.subject, "P");
+  assert.equal(entryOf("PreToolUse", { tool_name: "ExitPlanMode", tool_input: {} }).detail, "{}");
+});
+
 test("a finished tool makes no entry of its own", () => {
   assert.equal(claudeHistoryEntry({ ...SESSION, hook_event_name: "PostToolUse", tool_use_id: "t", tool_name: "Read" }, 1).entry, null);
 });
