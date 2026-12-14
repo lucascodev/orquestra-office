@@ -130,6 +130,17 @@ Every browser needs a pairing cookie to see or decide anything. The cookie lasts
 - **Revoke.** In Devices (Aparelhos), Revoke (Revogar) disconnects a device right away, and Sign out this one (Sair deste) disconnects the current browser.
 - **Rotate the secret.** `node hooks/install-claude-hooks.mjs --rotate-secret` is the panic button: it invalidates every paired device, every runner token and every hook that still has the old secret. Then run `docker compose restart office`, because the mounted file does not change inside a running container.
 
+## Messages mid-turn (optional)
+
+Without anything else, a message you send to a session opened in a terminal or in VS Code waits for the end of the agent's turn: the Stop hook hands it over. The office's Claude Code mod delivers it right away instead, into the running turn, and runs the slash commands you send, so the message box can switch the session's model (`/model`) and effort (`/effort`).
+
+```bash
+node hooks/install-claude-mod.mjs           # install for your user (Claude Code 2.1.287 or later)
+node hooks/install-claude-mod.mjs --remove  # take it out
+```
+
+The mod lives in `mod/orquestra-office` and this repository is its plugin marketplace. In each interactive session it asks the collector at `127.0.0.1:8420` every 2 seconds for the messages waiting for that session, with the same activity token as the hooks, read from `~/.orquestra-office/activity.header`. When the office is closed it keeps asking quietly and the session goes on as usual. Sessions started before the install keep the old way until they are closed.
+
 ## Uninstall
 
 ```bash

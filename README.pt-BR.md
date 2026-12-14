@@ -130,6 +130,17 @@ Cada navegador precisa de um cookie de pareamento para ver ou decidir qualquer c
 - **Revogar.** Em **Aparelhos**, **Revogar** desconecta o aparelho na hora, e **Sair deste** desconecta o navegador atual.
 - **Girar o segredo.** `node hooks/install-claude-hooks.mjs --rotate-secret` é o botão de pânico: invalida todos os aparelhos pareados, os tokens do executor e qualquer hook com o segredo antigo. Depois, rode `docker compose restart office`, porque o arquivo montado não muda dentro de um container que já está rodando.
 
+## Mensagens no meio do turno (opcional)
+
+Sem nada a mais, uma mensagem que você manda para uma sessão aberta no terminal ou no VS Code espera o fim do turno do agente: quem entrega é o hook de Stop. O mod do escritório para o Claude Code entrega na hora, dentro do turno em andamento, e roda os comandos `/` que você manda, então o campo de mensagem consegue trocar o modelo (`/model`) e o esforço (`/effort`) da sessão.
+
+```bash
+node hooks/install-claude-mod.mjs           # instala para o seu usuário (Claude Code 2.1.287 ou mais novo)
+node hooks/install-claude-mod.mjs --remove  # tira
+```
+
+O mod fica em `mod/orquestra-office`, e este repositório é o marketplace dele. Em cada sessão interativa ele pergunta ao coletor em `127.0.0.1:8420`, a cada 2 segundos, pelas mensagens que esperam aquela sessão, com o mesmo token de atividade dos hooks, lido de `~/.orquestra-office/activity.header`. Com o escritório fechado, ele segue perguntando em silêncio e a sessão continua normal. Sessões abertas antes da instalação seguem do jeito antigo até serem fechadas.
+
 ## Desinstalar
 
 ```bash
