@@ -3,13 +3,13 @@ export const TOOL_KINDS = {
   Read: "read", Glob: "read", Grep: "read", LS: "read", NotebookRead: "read",
   Edit: "edit", MultiEdit: "edit", Write: "write", NotebookEdit: "write",
   WebFetch: "web", WebSearch: "web",
-  Agent: "delegate", Task: "delegate",
+  Agent: "delegate", Task: "delegate", SendMessage: "message",
   TodoWrite: "plan", TaskCreate: "plan", TaskUpdate: "plan",
   AskUserQuestion: "ask", ExitPlanMode: "ask",
 };
 
 export const TOOL_GLYPHS = {
-  shell: "$", read: "◇", edit: "✎", write: "✎", web: "◎", delegate: "→", plan: "☰", ask: "?", other: "●",
+  shell: "$", read: "◇", edit: "✎", write: "✎", web: "◎", delegate: "→", message: "✉", plan: "☰", ask: "?", other: "●",
 };
 
 export const CODE_LANGUAGES = {

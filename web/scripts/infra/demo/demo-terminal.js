@@ -64,6 +64,8 @@ export function demoHistory(target) {
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "collector/test/paths.js", detail: DEMO_HELPER, toolUseId: "demo-6", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Write", summaryId: "write-file", subject: "docs/notas-windows.md", detail: DEMO_NOTES, toolUseId: "demo-8", result: "ok" },
     { at: at - 3 * MIN, kind: "tool", toolName: "Bash", summaryId: "run-command", subject: null, detail: "cd C:/projetos/loja/collector && npm test 2>&1 | tail -4; git status --short | grep -v '^??'", toolUseId: "demo-7", result: "ok", exitCode: 0, output: DEMO_PASSED },
+    { at: at - 3 * MIN, kind: "tool", toolName: "SendMessage", summaryId: "send-message", subject: "Pedir a revisão do ajudante novo", detail: "Revise o `test/paths.js` e diga se o `pathOf` cobre os caminhos com espaço.", toolUseId: "demo-9", result: "ok" },
+    { at: at - 2 * MIN, kind: "report", text: "## Revisão do `pathOf`\n\nO **ajudante cobre** os caminhos com espaço e com acento; só falta um teste para `file:///` com host.\n\n- `pathOf(\"../../web\")` volta o caminho certo no Windows\n- nenhum teste quebrou", detail: "" },
     { at: at - 2 * MIN, kind: "reply", text: DEMO_REPLY, detail: "" },
     { at, kind: "note", text: agentActionText(target), detail: "" },
   ];

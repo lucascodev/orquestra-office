@@ -41,8 +41,11 @@ describe("tool entries in the terminal", () => {
     }
   });
 
-  it("keeps plain text for a delegation prompt", () => {
-    assert.equal(describeToolEntry({ text: "Agent: Delegar para Explore", detail: "procure os testes" }).format, "text");
+  it("reads a delegation prompt and a message to another agent as Markdown documents", () => {
+    const delegation = describeToolEntry({ text: "Agent: Delegar para Explore", detail: "procure os testes" });
+    assert.deepEqual([delegation.format, delegation.language], ["document", "markdown"]);
+    const message = describeToolEntry({ toolName: "SendMessage", summaryId: "send-message", subject: "Pedir a lista", detail: "Monte a lista" });
+    assert.deepEqual([message.kind, message.summary, message.format], ["message", "Mensagem: Pedir a lista", "document"]);
   });
 });
 

@@ -183,6 +183,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       liveStatus,
       canReceiveMessages: Boolean(liveStatus) || canReceiveMessages(agent),
       projectName: project.name,
+      colleagues: project.agents,
       accountLabel: agentAccountLabel({ accounts: state.accounts, accountId: agent.accountId }),
       isFollowed: headquarters?.followedKey() === agent.key,
     };

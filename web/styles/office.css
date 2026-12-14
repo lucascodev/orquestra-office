@@ -99,10 +99,24 @@ button:disabled { cursor: not-allowed; }
 .pane-tools { display: flex; align-items: center; gap: var(--space-2); }
 .live-dot { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--success); animation: blink 1.6s steps(2) infinite; }
 .pane-body { display: flex; flex-direction: column; gap: var(--space-2); min-height: 120px; max-height: 46vh; overflow: auto; padding: 10px var(--space-5); font: 12.5px/1.55 var(--font-sans); font-variant-ligatures: none; overflow-wrap: anywhere; scrollbar-width: thin; }
+.pane-scroll { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.pane.is-expanded .pane-scroll { flex: 1; }
 .pane.is-expanded .pane-body { flex: 1; max-height: none; font-size: 13px; }
+.pane-request:empty { display: none; }
+/* The request waits at the end of the conversation, as the terminal itself would ask it. */
+.pane-request { max-height: 60vh; overflow: auto; padding: var(--space-5); border-top: 1px solid var(--warning-border); background: var(--warning-bg); }
+.pane:has(.pane-request:not(:empty)) .pane-body { max-height: 30vh; }
+.pane.is-expanded:has(.pane-request:not(:empty)) .pane-body { max-height: none; }
+.pane-request .pending-card { gap: var(--space-4); margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.pane-request .card-title { font-size: 13px; }
+.pane-request .pending-card pre { max-height: 120px; }
+.pane-request .pending-decision { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.pane-request .pending-decision > .field { flex: 1 1 180px; margin: 0; }
+.pane-request .pending-actions { flex: 0 0 auto; }
+.pane-request .pending-actions .spacer { display: none; }
 .pane-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .pane-foot { display: flex; align-items: center; height: 26px; padding: 0 var(--space-5); border-top: 1px solid var(--border); font: 11px/1 var(--font-mono); color: var(--muted); }
-.pane-jump { position: absolute; right: var(--space-6); bottom: 36px; box-shadow: var(--shadow-popover); }
+.pane-jump { position: absolute; right: var(--space-6); bottom: var(--space-4); box-shadow: var(--shadow-popover); }
 
 .entry { min-width: 0; }
 .stamp { flex: none; margin-left: auto; padding-left: var(--space-4); font: 10px var(--font-mono); color: var(--subtle); }
@@ -125,6 +139,16 @@ button:disabled { cursor: not-allowed; }
 .brief-subject { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: var(--text); }
 .entry.brief > .md { max-height: 40vh; overflow: auto; padding: 0 var(--space-5) var(--space-4); }
 
+.entry.report { border: 1px solid var(--border-strong); border-left: 2px solid var(--info); border-radius: var(--radius-md); background: var(--bg-surface); }
+.entry.report > summary { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5); cursor: pointer; list-style: none; }
+.entry.report > summary::-webkit-details-marker { display: none; }
+.entry.report > summary .entry-label { margin: 0; color: var(--info); }
+.entry.report > summary .entry-label > span:first-child::before { content: "▸ "; }
+.entry.report[open] > summary .entry-label > span:first-child::before { content: "▾ "; }
+.report-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.entry.report[open] .report-preview { display: none; }
+.entry.report > .md { max-height: 50vh; overflow: auto; padding: 0 var(--space-5) var(--space-4); }
+.entry.tool[data-kind="message"] .tool-glyph { color: var(--info); }
 .entry.tool, .entry.tool-group, .entry.error { border-radius: var(--radius-sm); }
 .entry.tool > summary, .entry.tool-group > summary { list-style: none; cursor: pointer; border-radius: var(--radius-sm); }
 .entry.tool > summary::-webkit-details-marker, .entry.tool-group > summary::-webkit-details-marker { display: none; }

@@ -13,6 +13,7 @@ export const REQUEST_INTENTS = {
   "open-page": "quer abrir uma página",
   "search-web": "quer pesquisar na web",
   delegate: { withSubject: "quer delegar para {subject}", withoutSubject: "quer delegar uma tarefa" },
+  "send-message": { withSubject: "quer mandar uma mensagem: {subject}", withoutSubject: "quer mandar uma mensagem" },
   "use-tool": USE_TOOL,
   "ask-question": QUESTION_INTENT,
 };

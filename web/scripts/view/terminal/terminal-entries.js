@@ -8,6 +8,7 @@ import { outputToneOf } from "../../domain/terminal/output-tone.js";
 import { historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
 import { describeToolEntry, diffLines, isClippedDetail } from "../../domain/terminal/terminal-format.js";
+import { textPreviewOf } from "../../domain/terminal/text-preview.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
@@ -19,6 +20,8 @@ const STATE_GLYPHS = { [TOOL_STATE.OK]: "✓", [TOOL_STATE.FAILED]: "✗", [TOOL
 const SHELL_KIND = "shell";
 const READ_KIND = "read";
 const READ_COUNT_SEPARATOR = " · ";
+const MESSAGE_KIND = "message";
+const NO_COLLEAGUES = () => null;
 
 const stamp = (at) => (at ? `<time class="stamp" datetime="${new Date(at).toISOString()}">${clockTime(at)}</time>` : "");
 const entryKeyOf = (entry) => entry.toolUseId ?? `${entry.kind}-${entry.at ?? ""}`;
@@ -102,8 +105,18 @@ function shellRowOf(entry, tool) {
   return { summary: shell.headline || tool.summary, secondary: extras, isCode: Boolean(shell.headline) };
 }
 
-function rowTextOf(entry, tool) {
+// Who another agent of the session is, by the name and role the office shows on the map.
+function colleagueTextOf(agentKey, colleagueOf) {
+  const colleague = agentKey ? colleagueOf(agentKey) : null;
+  return colleague ? [colleague.name, colleague.label].filter(Boolean).join(" · ") : null;
+}
+
+function rowTextOf(entry, tool, colleagueOf) {
   if (tool.kind === SHELL_KIND) return shellRowOf(entry, tool);
+  if (tool.kind === MESSAGE_KIND) {
+    const who = colleagueTextOf(entry.toAgentKey, colleagueOf);
+    return { summary: tool.summary || tool.toolName, secondary: who ? fillPhrase(HISTORY_TEXT.messageTo, { who }) : "", isCode: false };
+  }
   const secondary = tool.kind === READ_KIND && entry.detail && !entry.detail.includes("\n") ? entry.detail : "";
   return { summary: tool.summary || tool.toolName, secondary, isCode: false };
 }
@@ -116,22 +129,23 @@ function bodyOf(entry, tool, state) {
   return parts.join("");
 }
 
-function renderRow(entry, tool, state) {
-  const { summary, secondary, isCode } = rowTextOf(entry, tool);
+function renderRow(entry, tool, state, colleagueOf = NO_COLLEAGUES) {
+  const { summary, secondary, isCode } = rowTextOf(entry, tool, colleagueOf);
   const showsName = summary !== tool.toolName;
   return `<span class="tool-row">${renderState(state)}<span class="tool-glyph" aria-hidden="true">${esc(tool.glyph)}</span>
       <span class="tool-main"><span class="tool-summary${isCode ? " is-code" : ""}">${esc(summary)}</span>${secondary ? `<span class="tool-sub">${esc(secondary)}</span>` : ""}</span>
       ${showsName ? `<span class="tool-name">${esc(tool.toolName)}</span>` : ""}${stamp(entry.at)}</span>`;
 }
 
-function renderTool(entry, state) {
+function renderTool(entry, state, colleagueOf) {
   const tool = describeToolEntry(entry);
   const attributes = `class="entry tool" data-kind="${esc(tool.kind)}" data-state="${state}"`;
   const body = bodyOf(entry, tool, state);
-  if (!body) return `<div ${attributes}>${renderRow(entry, tool, state)}</div>`;
+  const row = renderRow(entry, tool, state, colleagueOf);
+  if (!body) return `<div ${attributes}>${row}</div>`;
   const isOpen = state === TOOL_STATE.FAILED ? " open" : "";
   return `<details ${attributes} data-entry-key="${esc(entryKeyOf(entry))}"${isOpen}>
-    <summary>${renderRow(entry, tool, state)}</summary><div class="tool-body">${body}</div></details>`;
+    <summary>${row}</summary><div class="tool-body">${body}</div></details>`;
 }
 
 function groupStateOf(items) {
@@ -162,6 +176,16 @@ const renderBrief = (entry) => `<details class="entry brief" data-entry-key="${e
     <summary>${renderLabel(HISTORY_TEXT.brief, entry.at, entry.subject ? `<span class="brief-subject">${esc(entry.subject)}</span>` : "")}</summary>
     <div class="md">${renderMarkdown(entry.text)}</div></details>`;
 
+// A subagent's final report, closed to its first line like the hand-backs in Claude Code's own panel.
+function renderReport(entry, state, colleagueOf) {
+  const who = colleagueTextOf(entry.fromAgentKey, colleagueOf);
+  const title = who ? fillPhrase(HISTORY_TEXT.reportFrom, { who }) : HISTORY_TEXT.report;
+  const preview = textPreviewOf(entry.text);
+  return `<details class="entry report" data-entry-key="${esc(entryKeyOf(entry))}">
+    <summary>${renderLabel(title, entry.at)}${preview ? `<span class="report-preview">${esc(preview)}</span>` : ""}</summary>
+    <div class="md">${renderMarkdown(entry.text)}</div></details>`;
+}
+
 function renderError(entry) {
   const detail = entry.detail ? `<div class="tool-body"><pre class="plain">${esc(entry.detail)}</pre></div>` : "";
   return `<div class="entry error"><span class="tool-row">${renderState(TOOL_STATE.FAILED)}<span class="tool-main"><span class="tool-summary">${esc(terminalEntryText(entry))}</span></span>${stamp(entry.at)}</span>${detail}</div>`;
@@ -171,19 +195,21 @@ const ENTRY_RENDERERS = {
   prompt: (entry) => renderPrompt(entry, HISTORY_TEXT.you),
   message: (entry) => renderPrompt(entry, `${HISTORY_TEXT.you} · ${HISTORY_TEXT.viaOffice}`),
   brief: renderBrief,
+  report: renderReport,
   tool: renderTool,
   reply: (entry) => `<div class="entry reply">${renderLabel(HISTORY_TEXT.reply, entry.at)}<div class="md">${renderMarkdown(entry.text)}</div></div>`,
   error: renderError,
   note: (entry) => `<div class="entry note">${esc(terminalEntryText(entry))} <span class="when">· ${ago(entry.at)}</span></div>`,
 };
 
-function renderBlock(block) {
+function renderBlock(block, colleagueOf) {
   if (block.type === BLOCK.GROUP) return renderGroup(block.items);
-  return (ownValueOf(ENTRY_RENDERERS, block.entry.kind) ?? ENTRY_RENDERERS.note)(block.entry, block.state);
+  return (ownValueOf(ENTRY_RENDERERS, block.entry.kind) ?? ENTRY_RENDERERS.note)(block.entry, block.state, colleagueOf);
 }
 
-export const renderEntries = (entries) => historyBlocks(entries).map(renderBlock).join("");
+// colleagueOf finds another agent of the session by its key, so reports and messages say who they come from or go to.
+export const renderEntries = (entries, { colleagueOf = NO_COLLEAGUES } = {}) => historyBlocks(entries).map((block) => renderBlock(block, colleagueOf)).join("");
 
-export function renderHistory(entries) {
-  return entries.length === 0 ? `<div class="entry note">${HISTORY_TEXT.empty}</div>` : renderEntries(entries);
+export function renderHistory(entries, options) {
+  return entries.length === 0 ? `<div class="entry note">${HISTORY_TEXT.empty}</div>` : renderEntries(entries, options);
 }

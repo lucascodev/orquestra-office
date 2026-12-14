@@ -4,6 +4,7 @@ import { outputToneOf } from "../scripts/domain/terminal/output-tone.js";
 import { formatShellSteps, shellCommandOf } from "../scripts/domain/terminal/shell-steps.js";
 import { shellSummaryOf } from "../scripts/domain/terminal/shell-summary.js";
 import { splitFrontMatter } from "../scripts/domain/terminal/front-matter.js";
+import { textPreviewOf } from "../scripts/domain/terminal/text-preview.js";
 import { BLOCK, TOOL_STATE } from "../scripts/domain/terminal/history-block-kinds.js";
 import { historyBlocks, readCountsOf } from "../scripts/domain/terminal/history-blocks.js";
 
@@ -90,5 +91,12 @@ describe("the YAML block at the top of a Markdown file", () => {
   it("is left alone when the file does not open with one or never closes it", () => {
     assert.deepEqual(splitFrontMatter("# Plano\n---"), { fields: [], body: "# Plano\n---" });
     assert.deepEqual(splitFrontMatter("---\nstatus: x"), { fields: [], body: "---\nstatus: x" });
+  });
+});
+
+describe("the preview of a closed report", () => {
+  it("is its first prose line, without headings, tables or Markdown marks", () => {
+    assert.equal(textPreviewOf("## T100\n\n| a | b |\n- as **14 chaves** estão em `pt-br.json`, ver [o plano](plan.md)"), "as 14 chaves estão em pt-br.json, ver o plano");
+    assert.equal(textPreviewOf(undefined), "");
   });
 });

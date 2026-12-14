@@ -8,6 +8,7 @@ export const TOOL_SUMMARIES = {
   "open-page": "Abrir uma página",
   "search-web": "Pesquisar na web",
   delegate: { withSubject: "Delegar para {subject}", withoutSubject: "Delegar para um subagente" },
+  "send-message": { withSubject: "Mensagem: {subject}", withoutSubject: "Mandar uma mensagem" },
   "use-tool": { withSubject: "Usar {subject}", withoutSubject: "Usar uma ferramenta" },
   "ask-question": "Tem uma pergunta para você",
 };

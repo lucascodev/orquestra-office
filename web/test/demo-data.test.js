@@ -85,8 +85,8 @@ describe("the demonstration", () => {
     for (const entry of tools) assert.equal(entry.text, undefined);
     assert.deepEqual(tools.map((entry) => { const tool = describeToolEntry(entry); return `${tool.toolName}: ${tool.summary}`; }),
       ["Read: Ler collector/test/server.test.js", "Grep: Buscar “import.meta.url”", "Glob: Procurar arquivos **/*.test.js", "Bash: Rodar os testes",
-        "Edit: Editar collector/test/server.test.js", "Write: Escrever collector/test/paths.js", "Write: Escrever docs/notas-windows.md", "Bash: Rodar um comando"]);
-    assert.deepEqual(tools.map((entry) => entry.result), ["ok", "ok", "ok", "failed", "ok", "ok", "ok", "ok"]);
+        "Edit: Editar collector/test/server.test.js", "Write: Escrever collector/test/paths.js", "Write: Escrever docs/notas-windows.md", "Bash: Rodar um comando", "SendMessage: Mensagem: Pedir a revisão do ajudante novo"]);
+    assert.deepEqual(tools.map((entry) => entry.result), ["ok", "ok", "ok", "failed", "ok", "ok", "ok", "ok", "ok"]);
     assert.equal(terminalEntryText(entries.at(-1)), "editando server.js");
   });
 });

@@ -25,6 +25,7 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
   let isLive = false;
   let shownRequestId = null;
   let historyStamp = null;
+  let colleagues = {};
   let terminal = null;
   let stopWatching = () => {};
   const workTabs = createWorkTabs({ sheet, control, view, clockNow });
@@ -46,6 +47,7 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     if (id === shownRequestId) return;
     shownRequestId = id;
     slot("pending").innerHTML = request ? renderPendingCard(request, agent.name) : "";
+    if (request) workTabs.showNow();
   }
 
   async function refreshHistory(agent) {
@@ -54,7 +56,8 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     historyStamp = stamp;
     const entries = await control.loadHistory(agent).catch(() => []);
     if (agentKey !== agent.key || isLive) return;
-    terminal.show(renderHistory(entries.length ? entries : logAsHistory(agent)));
+    const colleagueOf = (key) => (Object.hasOwn(colleagues, key) ? colleagues[key] : null);
+    terminal.show(renderHistory(entries.length ? entries : logAsHistory(agent), { colleagueOf }));
   }
 
   function watchLiveTerminal(agent) {
@@ -98,6 +101,7 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
       open(agent, context);
       return;
     }
+    colleagues = context.colleagues ?? {};
     slot("identity").innerHTML = view.identity(agent, context);
     slot("facts").innerHTML = view.facts(agent, context);
     showRequest(context.request, agent);

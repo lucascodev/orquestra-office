@@ -5,7 +5,7 @@ import { toolSummaryText } from "./tool-summary-text.js";
 const TOOL_TEXT = /^([\w.-]+)(?::\s*(.*))?$/s;
 const WRITE_SUMMARY = /^Escrever\s+(.+)$/;
 const DIFF_MARKS = { "- ": "del", "+ ": "add" };
-const DETAIL_FORMAT_BY_KIND = { edit: "diff", shell: "command", write: "code" };
+const DETAIL_FORMAT_BY_KIND = { edit: "diff", shell: "command", write: "code", message: "document", delegate: "document" };
 const DOCUMENT_LANGUAGE = "markdown";
 const DOCUMENT_FORMAT = "document";
 // The collector cuts long texts with an ellipsis; anything this long that ends in one is only the start of the file.
@@ -28,6 +28,7 @@ function kindOf(toolName) {
 
 function languageOf(kind, writtenFile, detail) {
   if (kind === "shell") return "bash";
+  if (kind === "message" || kind === "delegate") return DOCUMENT_LANGUAGE;
   if (kind === "write") return languageOfFile(writtenFile);
   if (kind === "other" && /^\s*[{[]/.test(detail)) return "json";
   return null;
