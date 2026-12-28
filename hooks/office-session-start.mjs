@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { activityAuthorizationOf } from "./lib/activity-authorization.mjs";
 import { canLookUpGitSafely } from "./lib/git-lookup.mjs";
@@ -19,6 +20,9 @@ const AGENT_FILE = /\.md$/i;
 const CAN_LOOK_UP_GIT = canLookUpGitSafely({ platform: process.platform, libuvVersion: process.versions.uv });
 const MEMORY_PATH = "/hooks/claude/memory";
 const MEMORY_TIMEOUT_MS = 2_500;
+const SIDE_REPORT_SCRIPTS = ["office-toolbox-report.mjs", "office-library-report.mjs"].map((name) => fileURLToPath(new URL(`./${name}`, import.meta.url)));
+const PROJECT_ROOT_FLAG = "--project-root";
+const IGNORE_FAILURE = () => {};
 
 // Without the secret the collector would take this report for an old hook; there is nothing useful to send.
 const AUTHORIZATION = OFFICE_URL === null ? null : activityAuthorizationOf(homedir());
@@ -46,6 +50,22 @@ function definedTeam(projectRoot) {
     return readdirSync(join(projectRoot, ".claude", "agents")).filter((name) => AGENT_FILE.test(name)).map((name) => name.replace(AGENT_FILE, "")).slice(0, TEAM_LIMIT);
   } catch {
     return [];
+  }
+}
+
+// Listing the agents and skills the session has at hand, or its project's documentation, opens every one of their files, which
+// can take seconds: too long to hold a session's start. Other processes do it and tell the office on their own, after this one is
+// gone. Each gets the arguments the installer wrote, so it talks to the same office, and the options this Node was started with. It runs from
+// this folder, not from the project's, which a process still alive would keep from being renamed or removed on Windows.
+function reportOnTheSide(script, projectRoot) {
+  try {
+    const child = spawn(process.execPath, [...process.execArgv, script, ...process.argv.slice(2), PROJECT_ROOT_FLAG, projectRoot], {
+      cwd: dirname(script), stdio: "ignore", detached: true, windowsHide: true,
+    });
+    child.on("error", IGNORE_FAILURE);
+    child.unref();
+  } catch {
+    // A system with no room for one more process only leaves the list as it was; the session starts all the same.
   }
 }
 
@@ -83,9 +103,11 @@ try {
   const payload = JSON.parse(await readStdin());
   const cwd = typeof payload.cwd === "string" && payload.cwd ? payload.cwd : process.cwd();
   const repoRoot = repositoryRoot(cwd);
-  const reported = { ...payload, cwd, office: { repoRoot, team: definedTeam(repoRoot || cwd) } };
+  const projectRoot = repoRoot || cwd;
+  const reported = { ...payload, cwd, office: { repoRoot, team: definedTeam(projectRoot) } };
   const [, memory] = await Promise.all([reportToOffice(reported), projectMemory(reported, officeKey())]);
   if (memory) process.stdout.write(`${JSON.stringify(memory)}\n`);
+  SIDE_REPORT_SCRIPTS.forEach((script) => reportOnTheSide(script, projectRoot));
 } catch {
   process.exitCode = 0;
 }

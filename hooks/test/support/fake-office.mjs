@@ -26,5 +26,19 @@ export async function startFakeOffice(t, { answer = EMPTY_ANSWER } = {}) {
   });
   await new Promise((resolve) => server.listen(ANY_FREE_PORT, LOOPBACK, resolve));
   t.after(() => new Promise((resolve) => { server.closeAllConnections(); server.close(resolve); }));
-  return { url: `http://${LOOPBACK}:${server.address().port}`, requests };
+  return { url: `http://${LOOPBACK}:${server.address().port}`, requests, requestTo: (url) => requestTo(requests, url) };
+}
+
+const POLL_MS = 50;
+const WAIT_LIMIT_MS = 15_000;
+
+// A report sent by a process the hook left running arrives after the hook is gone.
+async function requestTo(requests, url) {
+  const deadline = Date.now() + WAIT_LIMIT_MS;
+  while (Date.now() < deadline) {
+    const found = requests.find((request) => request.url === url);
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+  throw new Error(`the office got no request to ${url}`);
 }

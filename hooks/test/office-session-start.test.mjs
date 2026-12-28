@@ -15,6 +15,11 @@ import { NONCE_HEADER, SIGNATURE_HEADER, bodyHashOf, responseMessage, signatureH
 const SCRIPT = "office-session-start.mjs";
 const UNREACHABLE_OFFICE = "http://127.0.0.1:1";
 const DEFAULT_REPORT = "http://127.0.0.1:8420/events/claude";
+const SIDE_REPORTS = ["/events/library", "/events/toolbox"];
+const DEFAULT_SIDE_REPORTS = SIDE_REPORTS.map((path) => `http://127.0.0.1:8420${path}`);
+// The session's own report, then the ones the processes left running send, in either order.
+const EVERY_REPORT = 1 + SIDE_REPORTS.length;
+const sessionThenSides = ([session, ...sides]) => [session, ...sides.sort()];
 
 const at = (officeUrl) => ["--office-url", officeUrl];
 
@@ -44,9 +49,9 @@ test("reports the session with the repository root and the team's role names, pr
 
   assert.equal(result.code, 0);
   assert.equal(result.stdout, "");
-  assert.equal(office.requests.length, 1);
   const [request] = office.requests;
   assert.equal(request.url, "/events/claude");
+  assert.deepEqual(office.requests.map(({ url }) => url).filter((url) => !SIDE_REPORTS.includes(url)), ["/events/claude"]);
   assert.equal(request.contentType, "application/json");
   assert.equal(request.authorization, "Bearer dI1HY_vzPeHro_qQK3S9fh-cVNpGcLIH77tBN1IPe7I");
   const sent = JSON.parse(request.body);
@@ -54,6 +59,45 @@ test("reports the session with the repository root and the team's role names, pr
   assert.equal(resolve(sent.office.repoRoot), root);
   assert.deepEqual([...sent.office.team].sort(), ["planner", "reviewer"]);
   assert.ok(!request.body.includes("secret instructions"));
+});
+
+test("reports what the session has at hand: the name and description of each agent and skill, never the instructions", async (t) => {
+  const office = await startFakeOffice(t);
+  const root = projectWithTeam(t, { isGitRepository: false });
+  const { home, env } = fakeHome(t);
+  mkdirSync(join(home, ".orquestra-office"));
+  writeFileSync(join(home, ".orquestra-office", "secret"), `${THROWAWAY_SECRET}\n`);
+  mkdirSync(join(home, ".claude", "skills", "deploy"), { recursive: true });
+  writeFileSync(join(home, ".claude", "skills", "deploy", "SKILL.md"), "---\nname: deploy\ndescription: Ships the build.\n---\n\nsecret instructions\n");
+  writeFileSync(join(root, ".claude", "agents", "tester.md"), "---\nname: tester\ndescription: Proves the story in the app.\n---\n\nsecret instructions\n");
+
+  const result = await runHookScript(SCRIPT, { env, args: at(office.url), input: JSON.stringify({ session_id: "s3", cwd: root }), cwd: root });
+
+  assert.equal(result.stdout, "");
+  assert.ok(!Object.hasOwn(JSON.parse(office.requests[0].body).office, "toolbox"), "the session's own report does not wait for the list");
+  const request = await office.requestTo("/events/toolbox");
+  assert.equal(request.authorization, "Bearer dI1HY_vzPeHro_qQK3S9fh-cVNpGcLIH77tBN1IPe7I");
+  const { projectRoot, toolbox } = JSON.parse(request.body);
+  assert.equal(resolve(projectRoot), root);
+  assert.deepEqual(toolbox.project.find((item) => item.name === "tester"), { kind: "agent", name: "tester", description: "Proves the story in the app.", origin: "project", from: ".claude/agents" });
+  assert.deepEqual(toolbox.shared, [{ kind: "skill", name: "deploy", description: "Ships the build.", origin: "user", from: ".claude/skills" }]);
+  assert.ok(!request.body.includes("secret instructions"));
+});
+
+test("reports the project's documentation, from the root and the docs folder", async (t) => {
+  const office = await startFakeOffice(t);
+  const root = projectWithTeam(t, { isGitRepository: false });
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "docs", "guia.md"), "# Guia\n");
+  writeFileSync(join(root, "src", "notas.md"), "not documentation");
+
+  await runHookScript(SCRIPT, { args: at(office.url), input: JSON.stringify({ session_id: "s1", cwd: root }) });
+
+  const request = await office.requestTo("/events/library");
+  assert.equal(request.authorization, "Bearer dI1HY_vzPeHro_qQK3S9fh-cVNpGcLIH77tBN1IPe7I");
+  const { projectRoot, docs } = JSON.parse(request.body);
+  assert.equal(resolve(projectRoot), root);
+  assert.deepEqual(docs, [{ path: "docs/guia.md", text: "# Guia\n", isTruncated: false }]);
 });
 
 test("outside a git repository reads the team from cwd and sends an empty repoRoot", async (t) => {
@@ -136,15 +180,15 @@ test("with libuv 1.47 on Windows the hook never looks git up", { skip: process.p
 const REFUSED_OFFICE_URLS = ["", "   ", "http://evil.example", "http://user:pw@127.0.0.1:8420", "http://127.0.0.1:8420/x", "not a url", "https://a$(id).example"];
 
 test("without --office-url reports to the default office", async (t) => {
-  const urls = await requestedUrls(t, SCRIPT, { input: JSON.stringify({ session_id: "x", cwd: tmpdir() }) });
+  const urls = await requestedUrls(t, SCRIPT, { input: JSON.stringify({ session_id: "x", cwd: tmpdir() }), urlCount: EVERY_REPORT });
 
-  assert.deepEqual(urls, [DEFAULT_REPORT]);
+  assert.deepEqual(sessionThenSides(urls), [DEFAULT_REPORT, ...DEFAULT_SIDE_REPORTS]);
 });
 
 test("OFFICE_URL in the environment, which a project's settings can set, is never followed", async (t) => {
-  const urls = await requestedUrls(t, SCRIPT, { env: { OFFICE_URL: "http://localhost:1234" }, input: JSON.stringify({ session_id: "x", cwd: tmpdir() }) });
+  const urls = await requestedUrls(t, SCRIPT, { env: { OFFICE_URL: "http://localhost:1234" }, input: JSON.stringify({ session_id: "x", cwd: tmpdir() }), urlCount: EVERY_REPORT });
 
-  assert.deepEqual(urls, [DEFAULT_REPORT]);
+  assert.deepEqual(sessionThenSides(urls), [DEFAULT_REPORT, ...DEFAULT_SIDE_REPORTS]);
 });
 
 for (const officeUrl of REFUSED_OFFICE_URLS) {
@@ -159,9 +203,9 @@ for (const officeUrl of REFUSED_OFFICE_URLS) {
 }
 
 test("reports to the --office-url the installer wrote, normalized to its origin and with localhost as 127.0.0.1", async (t) => {
-  const urls = await requestedUrls(t, SCRIPT, { args: at("http://localhost:1234/"), input: JSON.stringify({ session_id: "x", cwd: tmpdir() }) });
+  const urls = await requestedUrls(t, SCRIPT, { args: at("http://localhost:1234/"), input: JSON.stringify({ session_id: "x", cwd: tmpdir() }), urlCount: EVERY_REPORT });
 
-  assert.deepEqual(urls, ["http://127.0.0.1:1234/events/claude"]);
+  assert.deepEqual(sessionThenSides(urls), ["/events/claude", ...SIDE_REPORTS].map((path) => `http://127.0.0.1:1234${path}`));
 });
 
 test("without the office secret it reports nothing and prints nothing", async (t) => {
