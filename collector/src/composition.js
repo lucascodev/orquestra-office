@@ -59,6 +59,11 @@ import { createRecordToolbox } from "./toolbox/application/record-toolbox.js";
 import { createToolboxBook } from "./toolbox/domain/toolbox-book.js";
 import { createToolboxFile } from "./toolbox/infra/toolbox-file.js";
 import { createToolboxRoutes } from "./http/toolbox-routes.js";
+import { createReadLibrary } from "./library/application/read-library.js";
+import { createRecordDocs } from "./library/application/record-docs.js";
+import { createLibraryBook } from "./library/domain/library-book.js";
+import { createLibraryFile } from "./library/infra/library-file.js";
+import { createLibraryRoutes } from "./http/library-routes.js";
 import { parseTestOutput } from "./work/domain/test-output.js";
 
 const SWEEP_INTERVAL_MS = 30_000;
@@ -91,6 +96,14 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     readToolbox: createReadToolbox({ book: toolboxBook, projectNameOf: store.projectNameOf }),
   });
 
+  const libraryFile = dataDir ? createLibraryFile(dataDir) : null;
+  const libraryBook = createLibraryBook({ saved: libraryFile?.load() });
+  if (libraryFile) libraryBook.onChange(() => libraryFile.scheduleSave(libraryBook.snapshot()));
+  const libraryRoutes = createLibraryRoutes({
+    recordDocs: createRecordDocs({ book: libraryBook, isOpenRoom }),
+    readLibrary: createReadLibrary({ book: libraryBook, projectNameOf: store.projectNameOf }),
+  });
+
   const decisions = createPendingDecisions({ holdMs });
   const outbox = createOutbox();
   const inboxPresence = createInboxPresence();
@@ -99,13 +112,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
-  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: projectMemory });
+  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: projectMemory, library: libraryBook });
   const stream = createEventStream({
     snapshot: () => {
       applyCurrentKey();
       return officeView();
     },
-    sources: [store, decisions, outbox, legacyHooks, inboxPresence, projectMemory],
+    sources: [store, decisions, outbox, legacyHooks, inboxPresence, projectMemory, libraryBook],
   });
 
   const devicesFile = dataDir ? createDeviceSessionsFile(dataDir) : null;
@@ -143,7 +156,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
     releaseDecidedElsewhere: createReleaseDecidedElsewhere({ decisions }),
-    moreActivity: toolboxRoutes.activity,
+    moreActivity: { ...toolboxRoutes.activity, ...libraryRoutes.activity },
     moreSigned: memoryRoutes.signed,
     modRoutes: memoryRoutes.mod,
     hookAuth,
@@ -165,6 +178,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     signRunnerTicket: (nonce) => officeKey.sign(runnerTicketMessage(nonce)),
     memory: memoryRoutes.panel,
     toolbox: toolboxRoutes.panel,
+    library: libraryRoutes.panel,
     historyOf: createAgentHistory({ history, findAgent: store.findAgent, readTranscript: createTranscriptFile({ rootDir: transcriptsDir }), entriesFromTranscript: claudeTranscriptHistory }),
   });
   const pairingRoutes = createPairingRoutes({
@@ -205,6 +219,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     stateFile?.saveNow(store.snapshot());
     memoryFile?.saveNow(memoryBook.snapshot());
     toolboxFile?.saveNow(toolboxBook.snapshot());
+    libraryFile?.saveNow(libraryBook.snapshot());
   }
 
   return { server, store, decisions, officeView, isSecretMissing: () => officeKey.isMissing(), startSweep, stop };
