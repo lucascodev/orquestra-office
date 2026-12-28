@@ -352,6 +352,21 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .dialog-body { display: flex; flex-direction: column; gap: var(--space-5); padding: 0 var(--space-6); }
 .dialog-foot { display: flex; justify-content: flex-end; gap: var(--space-4); padding: 14px var(--space-6) var(--space-6); }
 
+.recent-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.recent-field legend { margin-bottom: var(--space-2); padding: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+.recent-sessions { display: grid; gap: 1px; max-height: min(34dvh, 260px); overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.recent-session { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); font-size: 13px; }
+.recent-session > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.recent-session input { flex: none; margin: 0; accent-color: var(--accent); }
+.recent-session b { display: block; font-weight: 500; }
+.recent-session small { display: block; color: var(--muted); font-size: 12px; }
+.recent-session.is-open b { color: var(--muted); }
+.recent-session .btn { flex: none; }
+label.recent-session { cursor: pointer; }
+label.recent-session:hover { background: var(--bg-raised); }
+label.recent-session:has(input:checked) { background: var(--bg-selected); }
+label.recent-session:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+
 .notices:empty { display: none; }
 .notice { margin: 0; padding: var(--space-4) var(--space-6); background: var(--bg-surface); border-bottom: 1px solid var(--warning); color: var(--text); font-size: 12px; }
 .notice code, .pairing-needed code { padding: 0 4px; border-radius: var(--radius-sm); background: var(--bg-hover); }

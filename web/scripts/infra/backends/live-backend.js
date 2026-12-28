@@ -70,8 +70,8 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     await officeApi.setTemplate(projectKey, template);
   }
 
-  async function openSession(cwd, prompt) {
-    const outcome = await runnerClient.openSession(cwd, prompt);
+  async function openSession(cwd, prompt, resume) {
+    const outcome = await runnerClient.openSession(cwd, prompt, resume);
     await refreshRunner();
     return outcome;
   }
@@ -88,6 +88,7 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     loadChanges: (agent) => officeApi.loadChanges(agent.key),
     closeProject: (projectKey) => officeApi.closeProject(projectKey),
     openSession,
+    loadRecentSessions: (cwd) => runnerClient.listRecentSessions(cwd),
     watchTerminal: (agent, session, handlers) => runnerClient.watch(session.id, handlers),
     interruptSession: (session) => runnerClient.interrupt(session.id),
     stopSession: (session) => runnerClient.stop(session.id),

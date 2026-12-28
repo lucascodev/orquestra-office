@@ -109,7 +109,8 @@
     <div class="dialog-body">
       <div class="field"><label for="session-folder">Pasta do projeto</label>
         <input class="input mono" id="session-folder" name="cwd" required autocomplete="off" spellcheck="false" placeholder="C:\projects\meu-projeto"></div>
-      <div class="field"><label for="session-prompt">Primeira mensagem</label>
+      <fieldset class="recent-field" data-recent-sessions hidden></fieldset>
+      <div class="field"><label for="session-prompt" data-prompt-label>Primeira mensagem</label>
         <textarea class="textarea" id="session-prompt" name="prompt" rows="4" required maxlength="8000" placeholder="O que o agente deve fazer"></textarea></div>
       <p class="pending-error" role="alert" hidden></p>
     </div>
