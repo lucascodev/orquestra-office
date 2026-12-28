@@ -229,8 +229,16 @@ O `node orquestra.mjs` da instalação já o liga, em segundo plano, e o `node o
 
 - É o Claude Code em modo não interativo, não a tela do terminal: não há comandos de barra nem a interface do Claude Code, só a conversa.
 - O executor escuta em `127.0.0.1:8421` e só atende quem traz um token dele. A página pareada consegue o token sozinha: pede um desafio ao executor, o coletor assina o desafio com o segredo e o executor troca a assinatura por um token de 12 horas. Um processo qualquer da máquina, sem o segredo, não abre sessão nem manda mensagem.
-- Variáveis: `OFFICE_RUNNER_PORT`, `OFFICE_ORIGINS`, `CLAUDE_BIN`, `OFFICE_RUNNER_MODEL` e `OFFICE_SECRET_FILE` (padrão `~/.orquestra-office/secret`).
-- As sessões abertas por ele são encerradas quando o executor para.
+- Variáveis: `OFFICE_RUNNER_PORT`, `OFFICE_ORIGINS`, `CLAUDE_BIN`, `OFFICE_RUNNER_MODEL`, `OFFICE_SECRET_FILE` (padrão `~/.orquestra-office/secret`) e `CLAUDE_CONFIG_DIR`, a mesma do Claude Code, se a sua pasta não for `~/.claude`.
+- As sessões abertas por ele são encerradas quando o executor para. Dá para continuar cada uma depois, como descrito abaixo.
+
+### Continuar uma conversa encerrada
+
+Com a pasta preenchida, a tela **Nova sessão** lista as conversas recentes dela, até 20, com o título, quando foi e o ramo do git. Escolha uma, escreva a próxima mensagem e clique em **Continuar conversa**: o Claude Code retoma a mesma sessão, com tudo o que ela já sabia.
+
+- Entram as conversas abertas no terminal, no VS Code e pelo escritório. As do Codex, não.
+- Uma conversa **aberta agora** aparece na lista, mas não pode ser escolhida, para dois processos não escreverem no mesmo registro. Se ela está no escritório, **Ver ficha** leva até o agente.
+- A lista só mostra conversas que começaram na pasta informada. Uma que começou numa subpasta aparece quando você informa a subpasta.
 
 ## Uso, tokens e custo
 
