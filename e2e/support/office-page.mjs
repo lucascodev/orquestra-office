@@ -3,8 +3,8 @@ export const PHONE = Object.freeze({ width: 390, height: 844, isPhone: true });
 const DEMO_PATH = "/?modo=demo";
 
 /** The office in demo mode, once the agents are listed. */
-export async function openDemoOffice({ browser, office, viewport }) {
-  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport });
+export async function openDemoOffice({ browser, office, viewport, beforeLoad }) {
+  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport, beforeLoad });
   await page.waitFor("the demo agents", () => document.querySelector('[data-slot="agents"] [data-agent]') !== null);
   return page;
 }

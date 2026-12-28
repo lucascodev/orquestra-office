@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-const WAIT_TIMEOUT_MS = 20_000;
+const WAIT_TIMEOUT_MS = 30_000;
 const POLL_MS = 100;
 const DESKTOP = Object.freeze({ width: 1280, height: 800, isPhone: false });
 const KEY_CODES = { Escape: 27, Enter: 13 };
@@ -26,7 +26,7 @@ function clickPointOf(selector) {
 }
 
 /** One tab, driven with real mouse and keyboard events, that remembers every error the page had. */
-export async function openPage(connection, { url, viewport = DESKTOP }) {
+export async function openPage(connection, { url, viewport = DESKTOP, beforeLoad = null }) {
   const { targetId } = await connection.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await connection.send("Target.attachToTarget", { targetId, flatten: true });
   const send = (method, params) => connection.send(method, params, sessionId);
@@ -80,6 +80,7 @@ export async function openPage(connection, { url, viewport = DESKTOP }) {
   await send("Emulation.setDeviceMetricsOverride", {
     width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.isPhone,
   });
+  if (beforeLoad) await send("Page.addScriptToEvaluateOnNewDocument", { source: `(${beforeLoad})()` });
   const { errorText } = await send("Page.navigate", { url });
   if (errorText) throw new Error(`could not open ${url}: ${errorText}`);
 

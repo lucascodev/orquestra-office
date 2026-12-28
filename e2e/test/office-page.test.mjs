@@ -11,18 +11,35 @@ const DIALOGS = [
   { name: "memory", dialog: "#memory", opener: "[data-open-memory]", closer: "[data-memory-close]" },
   { name: "documentation", dialog: "#library", opener: "[data-open-library]", closer: "[data-library-close]" },
   { name: "agents and skills", dialog: "#toolbox", opener: "[data-open-toolbox]", closer: "[data-toolbox-close]" },
+  { name: "notices", dialog: "#notices", opener: "[data-open-notices]", closer: "[data-notices-close]" },
   { name: "shortcuts", dialog: "#shortcuts", opener: '[data-camera="shortcuts"]', closer: "[data-shortcuts-close]" },
 ];
 const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
-const PHONE_DIALOGS = DIALOGS.filter(({ name }) => name === "documentation" || name === "agents and skills");
+const PHONE_DIALOGS = DIALOGS.filter(({ name }) => ["documentation", "agents and skills", "notices"].includes(name));
 const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
 const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
+const ALERT = '[data-slot="alert"]';
 const DRAWER = '[data-slot="drawer"]';
 const FOLLOWING = '[data-slot="following"]';
 
 const chromePath = findChrome();
 const isOptional = !process.env.CI;
 const skip = !chromePath && isOptional ? "Chrome not found: set CHROME_PATH to run the browser tests" : false;
+
+// Runs before the page: the person is somewhere else, and notifications are kept in a list instead of shown.
+function standInAnotherTab() {
+  document.hasFocus = () => false;
+  window.shownNotices = [];
+  window.Notification = class extends EventTarget {
+    static permission = "granted";
+    constructor(title, options) {
+      super();
+      Object.assign(this, { title, ...options });
+      window.shownNotices.push(this);
+    }
+    close() {}
+  };
+}
 
 describe("the office page in a real browser", { skip }, () => {
   let office;
@@ -36,8 +53,8 @@ describe("the office page in a real browser", { skip }, () => {
 
   after(() => Promise.all([browser?.close(), office?.stop()]));
 
-  async function withPage(viewport, check) {
-    const page = await openDemoOffice({ browser, office, viewport });
+  async function withPage(viewport, check, { beforeLoad } = {}) {
+    const page = await openDemoOffice({ browser, office, viewport, beforeLoad });
     try {
       await check(page);
       assert.deepEqual(page.problems(), [], "the page had errors");
@@ -101,6 +118,21 @@ describe("the office page in a real browser", { skip }, () => {
       await waitUntilClosed(page, dialog);
     }
   }));
+
+  test("a new request calls whoever is in another tab, and a click on the notice opens the agent", () => withPage(undefined, async (page) => {
+    await page.waitFor("the count in the title", () => /^\(\d+\) /.test(document.title));
+    await page.waitFor("a request", (selector) => !document.querySelector(selector).hidden, ALERT);
+    assert.deepEqual(await page.evaluate(() => window.shownNotices.length), 0);
+    await page.click(`${ALERT} [data-decide="deny"]`);
+    const { title, body } = await page.waitFor("the notice", () => {
+      const notice = window.shownNotices.find(({ tag }) => tag.startsWith("needs-you:"));
+      return notice && { title: notice.title, body: notice.body };
+    });
+    assert.match(title, /precisa de você$/);
+    assert.ok(body.length > 0);
+    await page.evaluate(() => window.shownNotices.find(({ tag }) => tag.startsWith("needs-you:")).dispatchEvent(new Event("click")));
+    assert.ok(title.startsWith(await waitForSheet(page)));
+  }, { beforeLoad: standInAnotherTab }));
 
   test("fits a phone without going over the sides", () => withPage(PHONE, async (page) => {
     assert.deepEqual(await findOverflow(page), [], "the map screen");
