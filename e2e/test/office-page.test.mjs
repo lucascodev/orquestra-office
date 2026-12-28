@@ -20,6 +20,7 @@ const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
 const SHARED_FILE_AGENT = '[data-slot="agents"] [data-agent="claude:d2"]';
 const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
 const ALERT = '[data-slot="alert"]';
+const AWAY = '[data-slot="away"]';
 const DRAWER = '[data-slot="drawer"]';
 const FOLLOWING = '[data-slot="following"]';
 
@@ -40,6 +41,11 @@ function standInAnotherTab() {
     }
     close() {}
   };
+}
+
+function lookAnHourAgo() {
+  localStorage.setItem("office.lastSeen.demo", String(Date.now() - 60 * 60_000));
+  document.hasFocus = () => true;
 }
 
 describe("the office page in a real browser", { skip }, () => {
@@ -134,6 +140,26 @@ describe("the office page in a real browser", { skip }, () => {
     await page.evaluate(() => window.shownNotices.find(({ tag }) => tag.startsWith("needs-you:")).dispatchEvent(new Event("click")));
     assert.ok(title.startsWith(await waitForSheet(page)));
   }, { beforeLoad: standInAnotherTab }));
+
+  test("coming back after an hour shows who waits and who failed, and the card leaves with a click", () => withPage(undefined, async (page) => {
+    const groups = await page.waitFor("the summary", () => {
+      const shown = [...document.querySelectorAll("[data-away]")].map(({ dataset }) => dataset.away);
+      return shown.length > 0 && shown;
+    });
+    assert.deepEqual(groups, ["waiting", "failed", "finished"]);
+    const name = await page.evaluate(() => document.querySelector('[data-away="failed"] [data-agent] b').textContent);
+    await page.click('[data-away="failed"] [data-agent]');
+    assert.equal(await waitForSheet(page), name);
+    await page.press("Escape");
+    await waitUntilHidden(page, DRAWER);
+    await page.click("[data-away-close]");
+    await waitUntilHidden(page, AWAY);
+  }, { beforeLoad: lookAnHourAgo }));
+
+  test("the summary fits a phone", () => withPage(PHONE, async (page) => {
+    await page.waitFor("the summary", (selector) => !document.querySelector(selector).hidden, AWAY);
+    assert.deepEqual(await findOverflow(page), []);
+  }, { beforeLoad: lookAnHourAgo }));
 
   test("the Mudanças tab opens a file on its diff, and warns about who is in the same file", () => withPage(undefined, async (page) => {
     await page.click(SHARED_FILE_AGENT);
