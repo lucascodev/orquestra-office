@@ -64,6 +64,16 @@ export const officeApi = {
     return response.json();
   },
   loadToolbox: () => loadNewerList("/api/toolbox"),
+  loadLibrary: () => loadNewerList("/api/library"),
+  async loadDoc(projectKey, path) {
+    const response = await fetch(`/api/library/doc?project=${encodeURIComponent(projectKey)}&path=${encodeURIComponent(path)}`, { cache: "no-store" });
+    return response.ok ? response.json() : null;
+  },
+  // Null, from a collector older than this search too, leaves the page with what it finds in the titles.
+  async searchDocs(projectKey, query) {
+    const response = await fetch(`/api/library/search?project=${encodeURIComponent(projectKey)}&q=${encodeURIComponent(query)}`, { cache: "no-store" });
+    return response.ok ? (await response.json()).hits : null;
+  },
   // The answer says why a note was refused: no title or text, a full memory, or a note that is gone.
   async saveNote(projectKey, note) {
     const response = await post(`/api/projects/${encodeURIComponent(projectKey)}/memory`, note);

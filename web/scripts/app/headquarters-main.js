@@ -7,6 +7,7 @@ import { createHeadquartersRenderer } from "../three/scene/headquarters-renderer
 import { describeStatus } from "../view/office/status-display.js";
 import { createDataSource } from "./data-source.js";
 import { createDevicesDialog } from "./devices-dialog.js";
+import { createLibraryDialog } from "./library-dialog.js";
 import { createMemoryScreen } from "./memory-screen.js";
 import { createPluginsDialog } from "./plugins-dialog.js";
 import { createFrameMeter } from "./frame-meter.js";
@@ -56,7 +57,8 @@ const toolboxDialog = createToolboxDialog({ dialog: document.getElementById("too
 const pluginsDialog = createPluginsDialog({
   dialog: document.getElementById("plugins"), control: source, announce, onSeeContents: (pluginName) => toolboxDialog.show(null, { pluginName }),
 });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+const libraryDialog = createLibraryDialog({ dialog: document.getElementById("library"), control: source });
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });

@@ -1,6 +1,7 @@
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { demoDay } from "../demo/demo-day.js";
 import { demoDevices, demoPairingCode } from "../demo/demo-devices.js";
+import { demoDoc, demoDocCounts, demoLibrary, searchDemoDocs } from "../demo/demo-library.js";
 import { createDemoMemory } from "../demo/demo-memory.js";
 import { demoPluginChange, demoPlugins } from "../demo/demo-plugins.js";
 import { demoPlanDocument } from "../demo/demo-plans.js";
@@ -22,7 +23,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
   let devices = demoDevices(Date.now());
   const memory = createDemoMemory();
 
-  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view() }, runner: world.runner });
+  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view(), library: { counts: demoDocCounts(world.projects) } }, runner: world.runner });
 
   async function start(onChange) {
     notify = onChange;
@@ -110,6 +111,9 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
       return isForgotten;
     },
     loadToolbox: async () => demoToolbox(world.projects, Date.now()),
+    loadLibrary: async () => demoLibrary(world.projects, Date.now()),
+    loadDoc: async (projectKey, path) => demoDoc(path),
+    searchDocs: async (projectKey, query) => searchDemoDocs(query),
     listPlugins: async (query) => demoPlugins(query),
     installPlugin: demoPluginChange,
     setPluginEnabled: demoPluginChange,

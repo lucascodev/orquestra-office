@@ -27,7 +27,8 @@ import { esc } from "../shared/escape-html.js";
 import { clockTime } from "../shared/format.js";
 import { splitHighlightedLines } from "./highlighted-lines.js";
 import { clampedBlock, clampedLines } from "./line-clamp.js";
-import { codeBlock, highlight, renderMarkdown } from "./terminal-markdown.js";
+import { highlight } from "../shared/highlight-code.js";
+import { codeBlock, renderMarkdown } from "./terminal-markdown.js";
 
 const DIFF_SIGNS = { add: "+", del: "−", same: " " };
 const SHELL_KIND = "shell";

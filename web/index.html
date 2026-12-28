@@ -53,6 +53,7 @@
     </section>
     <section class="hq-accounts hq-panel" aria-label="Contas e uso do plano">
       <div data-slot="accounts"></div>
+      <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-library>Documentação</button>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-toolbox>Agentes e skills</button>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-plugins hidden>Plugins</button>
       <button class="btn btn-sm btn-primary" type="button" data-new-session hidden>Nova sessão</button>
@@ -171,6 +172,20 @@
     <div class="browse-panes" data-side="list" data-toolbox-panes>
       <nav class="browse-list" aria-label="Agentes e skills do projeto" data-toolbox-list></nav>
       <article class="browse-page" aria-label="Item escolhido" tabindex="0" data-toolbox-page></article>
+    </div>
+  </div>
+</dialog>
+<dialog class="dialog browse-dialog" id="library" aria-labelledby="library-title">
+  <div class="browse-layout">
+    <header class="browse-head"><h2 class="dialog-title" id="library-title">Documentação</h2><p class="browse-status" role="status" data-library-status></p><button class="btn btn-sm btn-secondary" type="button" data-library-close>Fechar</button></header>
+    <div class="browse-tools">
+      <div class="field"><label for="library-project">Projeto</label><select class="input" id="library-project" data-library-project></select></div>
+      <div class="field"><label for="library-search">Buscar nos títulos e nos textos</label><input class="input" id="library-search" type="search" autocomplete="off" placeholder="Ex.: deploy, arquitetura, banco de dados" data-library-search></div>
+    </div>
+    <div class="browse-panes has-outline" data-side="list" data-library-panes>
+      <nav class="browse-list" aria-label="Documentos do projeto" data-library-list></nav>
+      <article class="browse-page" aria-label="Documento aberto" tabindex="0" data-library-page></article>
+      <nav class="browse-outline" aria-label="Seções do documento" data-library-outline></nav>
     </div>
   </div>
 </dialog>

@@ -1,6 +1,7 @@
 import { liveAgentsOf, liveOptionsOf, liveSessionOf } from "../domain/office/live-sessions.js";
 
 const NO_MEMORY = Object.freeze({ counts: {}, version: 0 });
+const NO_LIBRARY = Object.freeze({ counts: {} });
 
 export function createDataSource(onState) {
   let backend = null;
@@ -14,6 +15,7 @@ export function createDataSource(onState) {
       mode, projects: { ...office.projects }, pending: office.pending ?? [], outbox: office.outbox ?? {}, inbox: office.inbox ?? [], usage: office.usage ?? null,
       accounts: office.accounts ?? null, timeline: office.timeline ?? null, generatedAt: office.generatedAt ?? null, security: office.security ?? null,
       memory: office.memory ?? NO_MEMORY,
+      library: office.library ?? NO_LIBRARY,
       runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions), liveOptions: liveOptionsOf(runner.sessions) },
     });
   }
@@ -60,6 +62,9 @@ export function createDataSource(onState) {
     saveNote: async (projectKey, note) => backend.saveNote(projectKey, note),
     forgetNote: async (projectKey, id) => backend.forgetNote(projectKey, id),
     loadToolbox: async () => backend.loadToolbox(),
+    loadLibrary: async () => backend.loadLibrary(),
+    loadDoc: async (projectKey, path) => backend.loadDoc(projectKey, path),
+    searchDocs: async (projectKey, query) => backend.searchDocs(projectKey, query),
     listPlugins: async (query) => backend.listPlugins(query),
     installPlugin: async (pluginId) => backend.installPlugin(pluginId),
     setPluginEnabled: async (pluginId, isEnabled) => backend.setPluginEnabled(pluginId, isEnabled),
