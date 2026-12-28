@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { launchBrowser } from "../support/browser.mjs";
 import { findChrome } from "../support/chrome-path.mjs";
-import { countMapColors, ENGLISH, findOverflow, openDemoOffice, PHONE, PORTUGUESE, readTexts, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
+import { areApart, countMapColors, ENGLISH, findOverflow, openDemoOffice, PHONE, PORTUGUESE, readTexts, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
 import { startOffice } from "../support/office-server.mjs";
 import { FIRST_NAMES } from "../../web/scripts/data/first-names.js";
 
@@ -31,6 +31,7 @@ const ALERT = '[data-slot="alert"]';
 const AWAY = '[data-slot="away"]';
 const DRAWER = '[data-slot="drawer"]';
 const FOLLOWING = '[data-slot="following"]';
+const NEIGHBOUR_PANELS = [[".hq-capsule", ".hq-accounts"], [".hq-agents", ".hq-legend"]];
 
 const chromePath = findChrome();
 const isOptional = !process.env.CI;
@@ -54,6 +55,15 @@ function standInAnotherTab() {
 function lookAnHourAgo() {
   localStorage.setItem("office.lastSeen.demo", String(Date.now() - 60 * 60_000));
   document.hasFocus = () => true;
+}
+
+// Fonts change from one system to another, and some are this much wider than the one the page was drawn with.
+function useWiderLetters() {
+  addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "* { letter-spacing: 0.08em !important; }";
+    document.head.append(style);
+  });
 }
 
 describe("the office page in a real browser", { skip }, () => {
@@ -235,6 +245,14 @@ describe("the office page in a real browser", { skip }, () => {
     await page.click(".hq-camera [data-switch-language]");
     await page.waitFor("the page in Portuguese", () => document.documentElement.lang === "pt-BR" && document.querySelector("[data-open-search]"));
   }, { language: ENGLISH }));
+
+  for (const language of [PORTUGUESE, ENGLISH]) test(`with wider letters no panel covers another, in ${language}`, () => withPage(undefined, async (page) => {
+    for (const [first, second] of NEIGHBOUR_PANELS) {
+      await page.waitFor(`${first} and ${second} to stand apart`, areApart, first, second);
+    }
+    await page.click("[data-open-memory]");
+    await waitUntilOpen(page, "#memory");
+  }, { beforeLoad: useWiderLetters, language }));
 
   for (const language of [PORTUGUESE, ENGLISH]) test(`fits a phone without going over the sides, in ${language}`, () => withPage(PHONE, async (page) => {
     assert.deepEqual(await findOverflow(page), [], "the map screen");
