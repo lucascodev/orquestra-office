@@ -1,4 +1,4 @@
-import { LOCALE } from "../../data/text/pt-br/locale.js";
+import { LOCALE } from "../../data/text/locale.js";
 import { compareNames } from "../text/list-order.js";
 
 export const HIGH_USAGE_PERCENT = 80;

@@ -1,4 +1,4 @@
-import { CAMERA_TEXT as TEXT } from "../../data/text/pt-br/camera.js";
+import { CAMERA_TEXT as TEXT } from "../../data/text/camera.js";
 import { MINIMAP_SIZE } from "../../domain/headquarters/minimap-shapes.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
@@ -13,6 +13,7 @@ export function renderCameraControls() {
       ${button("out", TEXT.farther, "-", "−")}
       ${button("whole", TEXT.whole, "0", "⤢")}
       ${button("shortcuts", TEXT.shortcuts, "?", "?", ' aria-haspopup="dialog"')}
+      <button class="hq-camera-button hq-language" type="button" lang="${TEXT.switchLanguageTag}" data-switch-language aria-label="${esc(TEXT.switchLanguage)}" title="${esc(TEXT.switchLanguage)}">${TEXT.switchLanguageMark}</button>
     </div>
     <div class="hq-following" data-slot="following" hidden></div>`;
 }

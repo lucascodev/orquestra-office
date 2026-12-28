@@ -1,5 +1,5 @@
 import { MCP_SERVER_NAMES, MCP_SERVER_PREFIXES } from "../../data/mcp-servers.js";
-import { MCP_ACTIONS } from "../../data/text/pt-br/mcp-actions.js";
+import { MCP_ACTIONS } from "../../data/text/mcp-actions.js";
 import { ownValueOf } from "../shared/own-value.js";
 
 const MCP_PREFIX = "mcp__";

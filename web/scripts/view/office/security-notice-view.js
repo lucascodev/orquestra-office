@@ -1,4 +1,4 @@
-import { SECURITY_TEXT } from "../../data/text/pt-br/devices.js";
+import { SECURITY_TEXT } from "../../data/text/devices.js";
 import { fillHtml } from "../shared/fill-html.js";
 
 const INSTALL_COMMAND = "node hooks/install-claude-hooks.mjs";

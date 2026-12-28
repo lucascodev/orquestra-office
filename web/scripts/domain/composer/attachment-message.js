@@ -1,4 +1,4 @@
-import { COMPOSER_TEXT } from "../../data/text/pt-br/composer.js";
+import { COMPOSER_TEXT } from "../../data/text/composer.js";
 
 const LINE_PREFIX = "- ";
 const NAME_SEPARATOR = ": ";

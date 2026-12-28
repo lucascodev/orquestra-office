@@ -1,4 +1,4 @@
-import { SHORTCUT_TEXT } from "../../data/text/pt-br/shortcuts.js";
+import { SHORTCUT_TEXT } from "../../data/text/shortcuts.js";
 import { esc } from "../shared/escape-html.js";
 
 const keyRow = ([keys, meaning]) => `<div><dt>${keys.map((key) => `<kbd>${esc(key)}</kbd>`).join(" ")}</dt><dd>${esc(meaning)}</dd></div>`;

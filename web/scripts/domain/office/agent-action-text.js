@@ -1,4 +1,4 @@
-import { AGENT_ACTIONS } from "../../data/text/pt-br/agent-actions.js";
+import { AGENT_ACTIONS } from "../../data/text/agent-actions.js";
 import { countOf } from "../shared/field-values.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { countPhrase } from "../text/count-phrase.js";

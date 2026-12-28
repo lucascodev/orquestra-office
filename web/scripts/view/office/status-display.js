@@ -1,4 +1,4 @@
-import { STATUS_TEXT } from "../../data/text/pt-br/statuses.js";
+import { STATUS_TEXT } from "../../data/text/statuses.js";
 
 const LOOKS = {
   working: { glyph: "⋯", color: "var(--accent)" },

@@ -1,4 +1,4 @@
-import { MAP_TEXT } from "../data/text/pt-br/places.js";
+import { MAP_TEXT } from "../data/text/places.js";
 import { frameStats } from "../domain/shared/frame-stats.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
 

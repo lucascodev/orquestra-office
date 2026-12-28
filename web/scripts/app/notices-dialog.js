@@ -1,4 +1,4 @@
-import { NOTICES_TEXT } from "../data/text/pt-br/notices.js";
+import { NOTICES_TEXT } from "../data/text/notices.js";
 import { NOTICE_KINDS } from "../domain/notices/office-notices.js";
 import { playChime } from "../infra/chime.js";
 import { readPreference, writePreference } from "../infra/local-preferences.js";

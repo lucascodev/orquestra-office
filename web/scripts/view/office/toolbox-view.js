@@ -1,4 +1,4 @@
-import { TOOLBOX_TEXT } from "../../data/text/pt-br/toolbox.js";
+import { TOOLBOX_TEXT } from "../../data/text/toolbox.js";
 import { callOf, isOfCodex, purposeOf } from "../../domain/toolbox/toolbox-guide.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";

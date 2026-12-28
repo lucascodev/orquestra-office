@@ -1,4 +1,4 @@
-import { DEVICES_TEXT } from "../../data/text/pt-br/devices.js";
+import { DEVICES_TEXT } from "../../data/text/devices.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 
 // Order matters: Edge and Chrome on Android also say Safari, and every iPhone browser says Mac OS X.

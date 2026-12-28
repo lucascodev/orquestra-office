@@ -1,4 +1,4 @@
-import { MAP_TEXT } from "../../data/text/pt-br/places.js";
+import { MAP_TEXT } from "../../data/text/places.js";
 import { ISLAND_SEATS } from "../../domain/headquarters/island-grid.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";

@@ -1,4 +1,4 @@
-import { CHANGES_TEXT } from "../../data/text/pt-br/changes.js";
+import { CHANGES_TEXT } from "../../data/text/changes.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 
 // Seen as "+12 −3", heard in words.

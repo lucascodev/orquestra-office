@@ -1,5 +1,5 @@
-import { AGENT_SHEET_TEXT } from "../data/text/pt-br/agent-sheet.js";
-import { ISLAND_SHEET_TEXT } from "../data/text/pt-br/island-sheet.js";
+import { AGENT_SHEET_TEXT } from "../data/text/agent-sheet.js";
+import { ISLAND_SHEET_TEXT } from "../data/text/island-sheet.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { changesOverview } from "../domain/work-sheet/changes-overview.js";
 import { checklistProgress } from "../domain/work-sheet/checklist-progress.js";

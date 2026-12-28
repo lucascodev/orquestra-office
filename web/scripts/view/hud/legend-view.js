@@ -1,6 +1,6 @@
-import { STATUS_TEXT } from "../../data/text/pt-br/statuses.js";
+import { STATUS_TEXT } from "../../data/text/statuses.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
-import { WORK_SIGNALS } from "../../data/text/pt-br/work-signals.js";
+import { WORK_SIGNALS } from "../../data/text/work-signals.js";
 import { esc } from "../shared/escape-html.js";
 import { STATUS } from "../office/status-display.js";
 

@@ -1,6 +1,6 @@
 import DOMPurify from "../../../vendor/purify.es.js";
 import { Marked } from "../../../vendor/marked.esm.js";
-import { AGENT_SHEET_TEXT } from "../../data/text/pt-br/agent-sheet.js";
+import { AGENT_SHEET_TEXT } from "../../data/text/agent-sheet.js";
 import { esc } from "../shared/escape-html.js";
 import { highlight } from "../shared/highlight-code.js";
 

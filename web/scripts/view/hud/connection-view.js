@@ -1,4 +1,4 @@
-import { CONNECTION_TEXT } from "../../data/text/pt-br/connection.js";
+import { CONNECTION_TEXT } from "../../data/text/connection.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { esc } from "../shared/escape-html.js";
 

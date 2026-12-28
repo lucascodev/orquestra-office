@@ -1,4 +1,4 @@
-import { MAP_TEXT } from "./text/pt-br/places.js";
+import { MAP_TEXT } from "./text/places.js";
 
 export const HEADQUARTERS_PALETTE = {
   floors: {

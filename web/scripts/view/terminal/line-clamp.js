@@ -1,4 +1,4 @@
-import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { HISTORY_TEXT } from "../../data/text/terminal-history.js";
 import { linePreviewOf } from "../../domain/terminal/line-preview.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { esc } from "../shared/escape-html.js";

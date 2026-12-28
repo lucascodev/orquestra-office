@@ -1,4 +1,4 @@
-import { AGENT_SHEET_TEXT } from "../../data/text/pt-br/agent-sheet.js";
+import { AGENT_SHEET_TEXT } from "../../data/text/agent-sheet.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 import { ownValueOf } from "../shared/own-value.js";
 

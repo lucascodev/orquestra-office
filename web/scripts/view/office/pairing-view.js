@@ -1,4 +1,4 @@
-import { DEVICES_TEXT } from "../../data/text/pt-br/devices.js";
+import { DEVICES_TEXT } from "../../data/text/devices.js";
 import { phoneLinkOf } from "../../domain/office/phone-link.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";

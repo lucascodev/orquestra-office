@@ -176,6 +176,20 @@ describe("live backend", () => {
   });
 });
 
+describe("why the runner refused a session", () => {
+  const refusedWith = async (context, body) => {
+    const answer = runnerAndOffice([], { tokenStatus: () => 400 });
+    context.mock.method(globalThis, "fetch", async (url, init) => (url.endsWith("/sessions") ? { ok: false, status: 400, json: async () => body } : answer(url, init)));
+    return (await createLiveBackend().openSession("c:/demo", "oi")).error;
+  };
+
+  it("is written by the page from the id, and shown as it came when the page does not know it", async (context) => {
+    assert.equal(await refusedWith(context, { error: "too-many-sessions", limit: 8 }), "Já existem 8 sessões abertas pelo escritório. Encerre uma antes.");
+    assert.equal(await refusedWith(context, { error: "Essa pasta não existe nesta máquina." }), "Essa pasta não existe nesta máquina.");
+    assert.equal(await refusedWith(context, {}), "O executor não respondeu. Confira se ele está rodando.");
+  });
+});
+
 
 const PAIRING_CODE = "AAECAwQFBgcICQoLDA0ODw";
 const jsonResponse = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });

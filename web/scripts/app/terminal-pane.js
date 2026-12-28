@@ -1,4 +1,4 @@
-import { AGENT_SHEET_TEXT as TEXT } from "../data/text/pt-br/agent-sheet.js";
+import { AGENT_SHEET_TEXT as TEXT } from "../data/text/agent-sheet.js";
 import { icon } from "../view/shared/icons.js";
 import { renderMarkdown } from "../view/terminal/terminal-markdown.js";
 

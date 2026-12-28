@@ -1,4 +1,4 @@
-import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
+import { SHORTCUT_TEXT } from "../data/text/shortcuts.js";
 import { WHOLE_ROOM } from "../domain/camera/whole-room.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
 import { withAgentChanges } from "../domain/office/agent-changes.js";
@@ -17,6 +17,7 @@ import { createDockTabs } from "./dock-tabs.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
 import { createPageDrawer } from "./page-drawer.js";
+import { switchLanguage } from "./page-language.js";
 import { createPageNotices } from "./page-notices.js";
 import { createPagePanels } from "./page-panels.js";
 import { createPageSearch } from "./page-search.js";
@@ -187,6 +188,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     palette.refresh();
   }
 
+  for (const button of hud.querySelectorAll("[data-switch-language]")) button.addEventListener("click", () => switchLanguage());
   hud.querySelector("[data-new-session]").addEventListener("click", openings["new-session"]);
   for (const name of ["memory", "plugins", "toolbox", "library", "notices"]) hud.querySelector(`[data-open-${name}]`).addEventListener("click", openings[name]);
   hud.querySelector("[data-open-devices]").addEventListener("click", () => devicesDialog.show());

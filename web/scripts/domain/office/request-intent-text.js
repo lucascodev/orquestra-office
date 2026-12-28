@@ -1,6 +1,6 @@
-import { PLAN_INTENT } from "../../data/text/pt-br/plan-approval.js";
-import { MCP_TEXT } from "../../data/text/pt-br/mcp-actions.js";
-import { QUESTION_INTENT, REQUEST_INTENTS, TOOL_INTENT } from "../../data/text/pt-br/request-intents.js";
+import { PLAN_INTENT } from "../../data/text/plan-approval.js";
+import { MCP_TEXT } from "../../data/text/mcp-actions.js";
+import { QUESTION_INTENT, REQUEST_INTENTS, TOOL_INTENT } from "../../data/text/request-intents.js";
 import { mcpToolOf } from "../terminal/mcp-tool.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { fillPhrase } from "../text/fill-phrase.js";

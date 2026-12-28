@@ -1,4 +1,4 @@
-import { AGENT_SHEET_TEXT } from "../data/text/pt-br/agent-sheet.js";
+import { AGENT_SHEET_TEXT } from "../data/text/agent-sheet.js";
 import { logEntryText } from "../domain/office/agent-action-text.js";
 import { isWorking } from "../domain/office/agent-status.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
@@ -6,8 +6,8 @@ import { ago } from "../view/shared/format.js";
 import { renderPendingCard } from "../view/sheet/pending-request-view.js";
 import { renderEntries, renderHistory } from "../view/terminal/terminal-entries.js";
 import { decisionOf, submitDecision, toggleOption } from "./decision-form.js";
-import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
-import { SESSION_OPTION_TEXT } from "../data/text/pt-br/session-options.js";
+import { COMPOSER_TEXT } from "../data/text/composer.js";
+import { SESSION_OPTION_TEXT } from "../data/text/session-options.js";
 import { messageWithAttachments } from "../domain/composer/attachment-message.js";
 import { countPhrase } from "../domain/text/count-phrase.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";

@@ -1,0 +1,37 @@
+const plural = (count, one, many) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+const brought = ({ agent, skill }) => [agent ? plural(agent, "agent", "agents") : "", skill ? plural(skill, "skill", "skills") : ""].filter(Boolean).join(" and ");
+
+export const PLUGINS_TEXT = {
+  officeMark: "from the office",
+  officeMissing: "The Orquestra Office plugin is not installed, so only sessions opened here get it. For it to work in the terminal too, run node hooks/install-claude-mod.mjs.",
+  officeSummary: "What it does",
+  officeItems: [
+    ["Project memory", "the memoria_buscar, memoria_salvar and memoria_esquecer tools"],
+    ["/orquestra-office:memoria", "when to remember, save and forget"],
+    ["/orquestra-office:passar-o-bastao", "leaves a handoff for the next session"],
+    ["memorialista agent", "reviews the session and looks after the memory"],
+    ["Office messages", "arrive in the middle of the turn"],
+  ],
+  noneInstalled: "No plugin installed. Look for one beside.",
+  switchLabel: (name) => `${name} on`,
+  off: "Off: the next sessions do not load it.",
+  brings: (counts) => `Brings ${brought(counts)}`,
+  seeBrought: "See",
+  seeBroughtBy: (name) => `See the agents and skills of ${name}`,
+  version: (version) => `version ${version}`,
+  install: "Install",
+  installNamed: (name) => `Install ${name}`,
+  installing: "Installing…",
+  installedMark: "Installed",
+  installs: (count) => plural(count, "install", "installs"),
+  mostInstalled: "The most installed in your marketplaces.",
+  found: (count) => plural(count, "plugin found", "plugins found"),
+  noResults: "No plugin with these words in your marketplaces.",
+  runnerOff: "Start the runner (node orquestra.mjs runner) to see and install plugins from here.",
+  loading: "Reading Claude Code's plugins…",
+  searching: "Searching…",
+  installedNow: (name) => `${name} installed. It works from the next session on.`,
+  turnedOn: (name) => `${name} on. It works from the next session on.`,
+  turnedOff: (name) => `${name} off from the next session on.`,
+  marketplaceAdded: "Marketplace added. Its plugins already show up in the search.",
+};

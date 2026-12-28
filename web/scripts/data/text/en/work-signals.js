@@ -1,0 +1,36 @@
+export const WORK_SIGNALS = {
+  tag: {
+    testing: "testing {clock}",
+    failed: { one: "1 failed", other: "{count} failed", unknown: "tests failed" },
+    passed: { one: "1 passed", other: "{count} passed", unknown: "tests passed" },
+    writing: "writing a test",
+    conflict: "same file",
+    checklist: "{done}/{total}",
+  },
+  legend: {
+    title: "What each color means",
+    checklistSample: "4/7",
+    checklist: "agent's checklist",
+    testing: "running tests",
+    writing: "writing",
+    results: "test results",
+    conflict: "same file, another session",
+  },
+  island: {
+    checklist: "{done}/{total}",
+    checklistSpoken: "{done} of {total} tasks done",
+    failedSpoken: { one: "in the last run, 1 test failed", other: "in the last run, {count} tests failed", unknown: "the last test run failed" },
+    passedSpoken: { one: "in the last run, 1 test passed", other: "in the last run, {count} tests passed", unknown: "the last test run passed" },
+    missing: "—",
+  },
+  event: {
+    testsRun: "ran the tests: {result}",
+    failed: { one: "1 failed", other: "{count} failed", unknown: "some failed" },
+    passed: { one: "1 passed", other: "{count} passed", unknown: "all passed" },
+    resultSeparator: ", ",
+    planApproved: "got the plan approved",
+    where: "in {project}",
+    open: "See activity",
+    openSpoken: "See {name}'s activity",
+  },
+};

@@ -1,4 +1,4 @@
-import { SEARCH_TEXT } from "../../data/text/pt-br/search.js";
+import { SEARCH_TEXT } from "../../data/text/search.js";
 import { agentActionText } from "./agent-action-text.js";
 import { statusOf } from "./agent-status.js";
 

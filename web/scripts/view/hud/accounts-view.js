@@ -1,4 +1,4 @@
-import { ACCOUNTS_TEXT } from "../../data/text/pt-br/accounts.js";
+import { ACCOUNTS_TEXT } from "../../data/text/accounts.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";

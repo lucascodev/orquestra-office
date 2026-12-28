@@ -1,4 +1,4 @@
-import { DECISION_TEXT } from "../data/text/pt-br/agent-sheet.js";
+import { DECISION_TEXT } from "../data/text/agent-sheet.js";
 import { buildDecision } from "../domain/office/decision-body.js";
 
 const DECISION_BAR = "data-decision-bar";

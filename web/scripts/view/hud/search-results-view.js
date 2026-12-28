@@ -1,4 +1,4 @@
-import { SEARCH_TEXT } from "../../data/text/pt-br/search.js";
+import { SEARCH_TEXT } from "../../data/text/search.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { STATUS } from "../office/status-display.js";
 import { esc } from "../shared/escape-html.js";

@@ -1,4 +1,4 @@
-import { MEMORY_TEXT } from "../../data/text/pt-br/memory.js";
+import { MEMORY_TEXT } from "../../data/text/memory.js";
 import { isKeptByClaude } from "../../domain/memory/memory-notes.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";

@@ -1,4 +1,4 @@
-import { PLUGINS_TEXT } from "../data/text/pt-br/plugins.js";
+import { PLUGINS_TEXT } from "../data/text/plugins.js";
 import { installedShelf } from "../domain/plugins/plugin-shelves.js";
 import { renderAvailablePlugins, renderInstalledPlugins } from "../view/office/plugins-view.js";
 

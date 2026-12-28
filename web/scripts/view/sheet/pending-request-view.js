@@ -1,6 +1,6 @@
-import { DECISION_TEXT } from "../../data/text/pt-br/agent-sheet.js";
-import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
-import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
+import { DECISION_TEXT } from "../../data/text/agent-sheet.js";
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/permission-approval.js";
+import { PLAN_APPROVAL_TEXT } from "../../data/text/plan-approval.js";
 import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { toolLabelOf } from "../../domain/terminal/terminal-format.js";

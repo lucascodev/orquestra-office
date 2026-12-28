@@ -1,4 +1,4 @@
-import { CHECKLIST_STATUS, CHECKLIST_TEXT } from "../../data/text/pt-br/work-sheet.js";
+import { CHECKLIST_STATUS, CHECKLIST_TEXT } from "../../data/text/work-sheet.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";

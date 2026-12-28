@@ -1,4 +1,4 @@
-import { TOOLBOX_TEXT } from "../data/text/pt-br/toolbox.js";
+import { TOOLBOX_TEXT } from "../data/text/toolbox.js";
 import { EVERYTHING, toolboxShelves } from "../domain/toolbox/toolbox-shelves.js";
 import { renderToolbox, renderToolboxFilters, renderToolboxItem, renderToolboxProjects, toolboxSummary } from "../view/office/toolbox-view.js";
 import { copyTextOf, setUpCopyButtons } from "./copy-text-button.js";

@@ -1,7 +1,7 @@
 import { ATTACHMENT_EXTENSIONS } from "../../data/attachment-types.js";
 import { EFFORT_LEVELS, OPTION_ROUTE, PERMISSION_MODES, SESSION_MODELS, SESSION_OPTION } from "../../data/session-options.js";
-import { COMPOSER_TEXT } from "../../data/text/pt-br/composer.js";
-import { SESSION_OPTION_TEXT } from "../../data/text/pt-br/session-options.js";
+import { COMPOSER_TEXT } from "../../data/text/composer.js";
+import { SESSION_OPTION_TEXT } from "../../data/text/session-options.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { icon } from "../shared/icons.js";
@@ -30,7 +30,7 @@ export function renderComposer({ agentName, hint, sessionOptions = null, hasMod 
   return `<form class="composer">
     <label class="sr-only" for="agent-message">${esc(placeholder)}</label>
     <div class="composer-box" data-drop-zone>
-      <ul class="composer-attachments" data-slot="attachments" aria-label="Anexos" hidden></ul>
+      <ul class="composer-attachments" data-slot="attachments" aria-label="${COMPOSER_TEXT.attachments}" hidden></ul>
       <textarea class="composer-input" id="agent-message" name="message" rows="2" maxlength="4000" placeholder="${esc(placeholder)}…"></textarea>
       <div class="composer-tools">
         <button type="button" class="icon-btn composer-attach" data-attach aria-label="${COMPOSER_TEXT.attach}" title="${COMPOSER_TEXT.attach}">${icon("plus")}</button>

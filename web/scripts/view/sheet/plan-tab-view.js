@@ -1,4 +1,4 @@
-import { PLAN_LOADING, PLAN_STATES, PLAN_TEXT } from "../../data/text/pt-br/work-sheet.js";
+import { PLAN_LOADING, PLAN_STATES, PLAN_TEXT } from "../../data/text/work-sheet.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { clockTime } from "../shared/format.js";

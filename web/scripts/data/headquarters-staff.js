@@ -1,4 +1,4 @@
-import { STAFF_TAGS } from "./text/pt-br/places.js";
+import { STAFF_TAGS } from "./text/places.js";
 
 // The people who work for the building itself. Each one goes round its posts in order, staying "seconds" on each; someone
 // with a single post never leaves it. When they work and rest is in headquarters-routines.js. Coordinates as in headquarters-areas.js.

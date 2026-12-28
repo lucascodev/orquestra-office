@@ -1,4 +1,4 @@
-import { THEME_NAMES } from "./text/pt-br/places.js";
+import { THEME_NAMES } from "./text/places.js";
 
 const BASE = { cabinet: "#eef1f5", leg: "#dfe3e8", chair: "#2a2d36", screen: "#4fb7e8", keyboard: "#e9edf2" };
 

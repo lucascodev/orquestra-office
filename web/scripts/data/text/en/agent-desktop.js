@@ -1,0 +1,15 @@
+export const DESKTOP_TEXT = {
+  terminal: "Terminal",
+  browser: "Browser",
+  searchTab: "Search",
+  searchHint: "searching the web",
+  editor: "Editor",
+  reader: "Reader",
+  checklist: "Tasks",
+  untitled: "untitled",
+  working: "working",
+  failed: "Failed",
+  waiting: "Waiting for you",
+  allow: "Allow",
+  deny: "Deny",
+};

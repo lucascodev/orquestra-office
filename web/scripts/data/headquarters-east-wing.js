@@ -1,4 +1,4 @@
-import { AREA_NAMES } from "./text/pt-br/places.js";
+import { AREA_NAMES } from "./text/places.js";
 
 // The east wing: the server room behind the corridor, your room and the library in front of it. Coordinates as in
 // headquarters-areas.js: a "z" is measured from the back wall, "fromFront" back from the facade.

@@ -177,6 +177,7 @@
 .hq-camera-button { all: unset; box-sizing: border-box; display: grid; flex: 1; place-items: center; height: 28px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-raised); color: var(--text); cursor: pointer; }
 .hq-camera-button:hover { background: var(--bg-hover); }
 .hq-camera-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hq-camera-button.hq-language { font-size: 11px; font-weight: 600; }
 
 /* The card beside the agent under the mouse. The mouse goes through it, so it never hides who is behind. */
 .hq-hud > .hq-peek { position: absolute; z-index: 4; left: 0; top: 0; display: grid; gap: var(--space-1); width: 440px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating-strong); box-shadow: var(--shadow-popover); font-size: 12px; pointer-events: none; }
@@ -303,8 +304,8 @@
 /* The two ways to approve a plan wrap together, so the main one never lands alone on a line. */
 .plan-approvals { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-left: auto; }
 
-/* Phone-only pieces: the request count in the top bar and the bottom sheet with the panels. */
-.hq-requests-button, .hq-sheet-toggle, .hq-sheet-panel { display: none; }
+/* Phone-only pieces: the request count in the top bar, the bottom sheet with the panels and the language, which the computer has next to the camera. */
+.hq-requests-button, .hq-sheet-toggle, .hq-sheet-panel, .hq-accounts .hq-language-button { display: none; }
 
 /* On a phone the map takes the screen: a compact top bar, the request card at the bottom when there is one, and the agents,
    the room list, the day, the accounts and the legend in a bottom sheet with tabs. Pinch and drag replace the camera buttons and the minimap. */
@@ -368,6 +369,7 @@
   .hq-sheet-body > .hq-accounts { flex-direction: column; align-items: stretch; padding: var(--space-4); }
   .hq-sheet-body .hq-account-list { flex-direction: column; align-items: stretch; gap: var(--space-5); }
   .hq-sheet-body .hq-account + .hq-account { padding-left: 0; padding-top: var(--space-5); border-left: 0; border-top: 1px solid var(--border-strong); }
+  .hq-sheet-body .hq-accounts .hq-language-button { display: inline-flex; }
   .hq-sheet-body .hq-accounts .btn { height: 40px; }
 }
 
@@ -412,7 +414,7 @@
 }
 
 /* ficha: abas */
-/* The agent's sheet with the tabs Agora, Tarefas, Plano, Testes and Mudanças, and the plan waiting for approval in the alert and the card. */
+/* The agent's sheet with the tabs Now, Tasks, Plan, Tests and Changes, and the plan waiting for approval in the alert and the card. */
 .work-tabs { display: flex; flex: none; gap: var(--space-1); padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: 8px; background: var(--bg-canvas); }
 .work-tab { all: unset; position: relative; box-sizing: border-box; display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .work-tab:hover { color: var(--text); }

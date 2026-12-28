@@ -1,4 +1,4 @@
-import { NOTICES_TEXT } from "../../data/text/pt-br/notices.js";
+import { NOTICES_TEXT } from "../../data/text/notices.js";
 import { esc } from "../shared/escape-html.js";
 
 const checked = (isOn) => (isOn ? " checked" : "");

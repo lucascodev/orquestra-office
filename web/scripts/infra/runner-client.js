@@ -1,12 +1,20 @@
+import { RUNNER_TEXT } from "../data/text/runner.js";
+import { ownValueOf } from "../domain/shared/own-value.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { officeApi } from "./office-api.js";
 
 const RUNNER_URL = "http://127.0.0.1:8421";
 const JSON_HEADERS = { "Content-Type": "application/json" };
-const NO_ANSWER = "O executor não respondeu. Confira se ele está rodando.";
 const UNAUTHORIZED_STATUS = 401;
 const RENEW_BEFORE_MS = 60_000;
 
 let session = null;
+
+// The runner says why with an id. One it does not name comes from Claude Code, and is shown as it came.
+function refusalText({ error, ...details }) {
+  const phrase = ownValueOf(RUNNER_TEXT.errors, error);
+  return phrase ? fillPhrase(phrase, details) : error ?? RUNNER_TEXT.noAnswer;
+}
 
 const postToRunner = (path, body, headers = {}) => fetch(`${RUNNER_URL}${path}`, { method: "POST", headers: { ...JSON_HEADERS, ...headers }, body: JSON.stringify(body) });
 
@@ -65,9 +73,9 @@ export const runnerClient = {
     try {
       const response = await post("/sessions", { cwd, prompt, resume });
       const body = await response.json();
-      return response.ok ? { session: body.session } : { error: body.error ?? NO_ANSWER };
+      return response.ok ? { session: body.session } : { error: refusalText(body) };
     } catch {
-      return { error: NO_ANSWER };
+      return { error: RUNNER_TEXT.noAnswer };
     }
   },
   async listPlugins(query) {
@@ -86,7 +94,7 @@ export const runnerClient = {
       const answer = await response.json().catch(() => ({}));
       return { isDone: false, error: answer.error ?? String(response.status) };
     } catch {
-      return { isDone: false, error: NO_ANSWER };
+      return { isDone: false, error: RUNNER_TEXT.noAnswer };
     }
   },
   send: (sessionId, text) => act(`/sessions/${sessionId}/messages`, { text }),

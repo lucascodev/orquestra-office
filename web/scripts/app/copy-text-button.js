@@ -1,4 +1,4 @@
-import { AGENT_SHEET_TEXT } from "../data/text/pt-br/agent-sheet.js";
+import { AGENT_SHEET_TEXT } from "../data/text/agent-sheet.js";
 
 const LABELS = AGENT_SHEET_TEXT.copy;
 const LABEL_MS = 1_600;

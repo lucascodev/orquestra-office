@@ -1,4 +1,4 @@
-import { LOCALE } from "../../data/text/pt-br/locale.js";
+import { LOCALE } from "../../data/text/locale.js";
 
 const DIACRITICS = /\p{Diacritic}/gu;
 const SPACES = /\s+/;

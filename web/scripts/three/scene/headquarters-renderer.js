@@ -1,4 +1,4 @@
-import { MAP_TEXT } from "../../data/text/pt-br/places.js";
+import { MAP_TEXT } from "../../data/text/places.js";
 import { LIBRARIAN } from "../../data/headquarters-library.js";
 import { daylightAt } from "../../domain/ambient/daylight.js";
 import { workedSecondsAt } from "../../domain/behavior/staff-day.js";

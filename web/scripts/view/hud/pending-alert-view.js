@@ -1,6 +1,6 @@
-import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
-import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
-import { PENDING_ALERT_TEXT } from "../../data/text/pt-br/pending-alert.js";
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/permission-approval.js";
+import { PLAN_APPROVAL_TEXT } from "../../data/text/plan-approval.js";
+import { PENDING_ALERT_TEXT } from "../../data/text/pending-alert.js";
 import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";

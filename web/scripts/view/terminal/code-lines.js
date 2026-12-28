@@ -1,4 +1,4 @@
-import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { HISTORY_TEXT } from "../../data/text/terminal-history.js";
 import { highlight } from "../shared/highlight-code.js";
 import { splitHighlightedLines } from "./highlighted-lines.js";
 import { clampedLines } from "./line-clamp.js";

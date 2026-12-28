@@ -1,4 +1,4 @@
-import { AREA_NAMES } from "./text/pt-br/places.js";
+import { AREA_NAMES } from "./text/places.js";
 
 // Coordinates of the approved plan (Sede.dc.html). A "z" is measured from the back wall; "fromFront" is measured back from the
 // facade and "untilFront" stretches the piece up to it, because the facade moves forward with every new row of islands.

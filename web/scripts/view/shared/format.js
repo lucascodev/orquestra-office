@@ -1,5 +1,5 @@
-import { LOCALE } from "../../data/text/pt-br/locale.js";
-import { UNITS_TEXT } from "../../data/text/pt-br/units.js";
+import { LOCALE } from "../../data/text/locale.js";
+import { UNITS_TEXT } from "../../data/text/units.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 
 const THOUSAND = 1_000;

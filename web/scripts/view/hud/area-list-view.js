@@ -1,5 +1,5 @@
-import { ROOMS_TEXT } from "../../data/text/pt-br/rooms.js";
-import { STATUS_TEXT } from "../../data/text/pt-br/statuses.js";
+import { ROOMS_TEXT } from "../../data/text/rooms.js";
+import { STATUS_TEXT } from "../../data/text/statuses.js";
 import { themeById } from "../../data/themes.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { esc } from "../shared/escape-html.js";

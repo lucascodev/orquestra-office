@@ -1,5 +1,5 @@
-import { AGENT_SHEET_TEXT as TEXT } from "../../data/text/pt-br/agent-sheet.js";
-import { CHECKLIST_TEXT, WORK_TABS_LABEL } from "../../data/text/pt-br/work-sheet.js";
+import { AGENT_SHEET_TEXT as TEXT } from "../../data/text/agent-sheet.js";
+import { CHECKLIST_TEXT, WORK_TABS_LABEL } from "../../data/text/work-sheet.js";
 import { agentActionText } from "../../domain/office/agent-action-text.js";
 import { statusOf } from "../../domain/office/agent-status.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";

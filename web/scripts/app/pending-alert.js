@@ -1,4 +1,4 @@
-import { PENDING_ALERT_TEXT } from "../data/text/pt-br/pending-alert.js";
+import { PENDING_ALERT_TEXT } from "../data/text/pending-alert.js";
 import { crossesWarning, newArrivals, pendingInFocus, requesterOf } from "../domain/office/pending-queue.js";
 import { requestIntentText } from "../domain/office/request-intent-text.js";
 import { isPlanRequest } from "../domain/work-sheet/plan-request.js";

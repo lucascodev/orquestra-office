@@ -1,4 +1,4 @@
-import { ISLAND_SHEET_TEXT } from "../data/text/pt-br/island-sheet.js";
+import { ISLAND_SHEET_TEXT } from "../data/text/island-sheet.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { renderIslandChanges, renderIslandDay, renderIslandIdentity, renderIslandMemory, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
 

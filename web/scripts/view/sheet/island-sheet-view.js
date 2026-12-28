@@ -1,7 +1,7 @@
-import { AGENT_SHEET_TEXT } from "../../data/text/pt-br/agent-sheet.js";
-import { CHANGES_TEXT } from "../../data/text/pt-br/changes.js";
-import { ISLAND_SHEET_TEXT as TEXT } from "../../data/text/pt-br/island-sheet.js";
-import { MEMORY_TEXT } from "../../data/text/pt-br/memory.js";
+import { AGENT_SHEET_TEXT } from "../../data/text/agent-sheet.js";
+import { CHANGES_TEXT } from "../../data/text/changes.js";
+import { ISLAND_SHEET_TEXT as TEXT } from "../../data/text/island-sheet.js";
+import { MEMORY_TEXT } from "../../data/text/memory.js";
 import { THEMES, themeById } from "../../data/themes.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
 import { queuedText } from "../../domain/office/queued-messages.js";

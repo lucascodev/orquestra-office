@@ -1,4 +1,4 @@
-import { MAP_TEXT } from "../data/text/pt-br/places.js";
+import { MAP_TEXT } from "../data/text/places.js";
 import { deviceLabelOf } from "../domain/office/device-label.js";
 import { agentKeyOfSession } from "../domain/office/live-sessions.js";
 import { isLoopbackHost } from "../domain/office/loopback-host.js";

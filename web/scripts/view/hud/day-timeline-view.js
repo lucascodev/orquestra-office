@@ -1,5 +1,5 @@
-import { DAY_TEXT } from "../../data/text/pt-br/day.js";
-import { WORK_SIGNALS } from "../../data/text/pt-br/work-signals.js";
+import { DAY_TEXT } from "../../data/text/day.js";
+import { WORK_SIGNALS } from "../../data/text/work-signals.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
