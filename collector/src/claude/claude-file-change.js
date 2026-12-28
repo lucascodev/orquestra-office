@@ -11,6 +11,7 @@ const CHANGE_LINE_LIMIT = 400;
 const LINE_LENGTH_LIMIT = 400;
 const TOOL_USE_ID_LIMIT = 100;
 const CREATED = "create";
+const CREATED_SENTENCE = /^File created successfully/;
 const ADDED = "+";
 const REMOVED = "-";
 const NO_LINE_NUMBERS = Object.freeze({ oldStart: null, newStart: null });
@@ -31,11 +32,12 @@ function hunksOfPatch(patch) {
   }));
 }
 
-// Without the patch only the text that went out and the text that came in are known, not where they are in the file.
+// Without the patch only the text that went out and the text that came in are known, not where they are in the file. A file
+// written whole over another one does not even say what left, so it brings no lines.
 function hunksOfInput(input) {
   const edits = Array.isArray(input.edits) ? input.edits.filter(isObject) : [input];
   return edits.map((edit) => ({
-    ...NO_LINE_NUMBERS, lines: [...markedLines(REMOVED, edit.old_string), ...markedLines(ADDED, edit.new_string ?? edit.new_source ?? edit.content)],
+    ...NO_LINE_NUMBERS, lines: [...markedLines(REMOVED, edit.old_string), ...markedLines(ADDED, edit.new_string ?? edit.new_source)],
   }));
 }
 
@@ -71,15 +73,23 @@ export function claudeFileChangeOf(payload, { now = Date.now(), root = null } = 
   const isNew = response.type === CREATED;
   const hunks = hunksOf(input, response, isNew);
   const lineCount = hunks.reduce((total, { lines }) => total + lines.length, 0);
-  if (lineCount === 0 && !isNew) return null;
+  const isPatchMissing = !Array.isArray(response.structuredPatch);
+  if (lineCount === 0 && !isNew && !isPatchMissing) return null;
   return {
     agentKey: claudeTranscriptAgentKeyOf(payload),
     change: {
       id: typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null,
       at: now, fileKey: projectKeyOf(filePath), path: projectPathOf(filePath, root ?? payload.cwd), isNew,
-      added: countOf(hunks, ADDED), removed: countOf(hunks, REMOVED), isClipped: lineCount > CHANGE_LINE_LIMIT, hunks: shownHunks(hunks),
+      added: countOf(hunks, ADDED), removed: countOf(hunks, REMOVED), isClipped: lineCount > CHANGE_LINE_LIMIT || (lineCount === 0 && !isNew), hunks: shownHunks(hunks),
     },
   };
+}
+
+// Some lines of a transcript keep only the sentence the agent got back, which still tells a new file from a rewritten one.
+function resultOf(record, block) {
+  if (isObject(record.toolUseResult)) return record.toolUseResult;
+  const text = typeof block.content === "string" ? block.content : "";
+  return CREATED_SENTENCE.test(text) ? { type: CREATED } : null;
 }
 
 /** The same changes read again from an agent's transcript, for when the office lost them, such as after a restart. */
@@ -93,7 +103,7 @@ export function claudeTranscriptChanges(lines, { now = Date.now(), root = null }
       const call = calls.get(block.tool_use_id);
       const made = claudeFileChangeOf({
         session_id: record.sessionId, cwd: record.cwd, hook_event_name: "PostToolUse", tool_name: call.name, tool_input: call.input,
-        tool_use_id: block.tool_use_id, tool_response: record.toolUseResult,
+        tool_use_id: block.tool_use_id, tool_response: resultOf(record, block),
       }, { now: transcriptTimeOf(record, now), root });
       if (made) changes.push(made.change);
     }

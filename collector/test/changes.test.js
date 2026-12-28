@@ -150,6 +150,15 @@ test("what was changed before a restart is read back from the transcript, once a
   assert.deepEqual(office.read.filesOf(VERA).map(({ path, changes }) => [path, changes.length]), [["b.js", 1], ["a.js", 1]]);
 });
 
+test("a transcript line without the tool's result tells a new file from one written over, whose lines nobody knows", () => {
+  const written = (id, path, sentence) => [
+    JSON.stringify({ sessionId: "s1", cwd: "/repo", message: { content: [{ type: "tool_use", id, name: "Write", input: { file_path: path, content: "one\ntwo\n" } }] } }),
+    JSON.stringify({ sessionId: "s1", cwd: "/repo", message: { content: [{ type: "tool_result", tool_use_id: id, content: sentence }] } }),
+  ];
+  const changes = claudeTranscriptChanges([...written("t1", "/repo/a.js", "File created successfully at: /repo/a.js"), ...written("t2", "/repo/b.js", "The file /repo/b.js has been updated successfully.")], { now: NOW });
+  assert.deepEqual(changes.map(({ path, isNew, added, isClipped, hunks }) => [path, isNew, added, isClipped, hunks.length]), [["a.js", true, 2, false, 1], ["b.js", false, 0, true, 0]]);
+});
+
 test("a folder the agent moved into does not shorten the path: it reads from the project's root", () => {
   const { change } = claudeFileChangeOf(editOf({ cwd: "C:\\Work\\shop\\src" }), { now: NOW, root: "c:/work/shop" });
   assert.equal(change.path, "src/cart.js");
