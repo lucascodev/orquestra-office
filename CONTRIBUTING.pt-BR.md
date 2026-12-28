@@ -102,7 +102,7 @@ As imagens do README ficam em `docs/images/`. Tire sempre com `?modo=demo`, que 
 
 ## Testes
 
-São seis pacotes, cada um com a própria suíte. Rode a do pacote que você mexeu e, antes do pull request, todas:
+São oito pacotes, cada um com a própria suíte. Rode a do pacote que você mexeu e, antes do pull request, todas:
 
 ```powershell
 node --test site/test/*.test.mjs
@@ -114,14 +114,18 @@ npm test
 cd ..
 node --test hooks/test/*.test.mjs
 node --test cli/test/*.test.mjs
+node --test mod/orquestra-office/test/*.test.mjs
+node --test e2e/test/*.test.mjs
 ```
 
-Os comandos são os mesmos no PowerShell e no bash. O workflow de CI (`.github/workflows/ci.yml`) roda as seis suítes com Node 22 em todo pull request e em todo push na `main`.
+Os comandos são os mesmos no PowerShell e no bash. O workflow de CI (`.github/workflows/ci.yml`) roda as oito suítes com Node 22 em todo pull request e em todo push na `main`.
 
 - `web/test` cobre as regras de comportamento dos bonecos, a Sede, a formatação do terminal e o contrato entre o backend ao vivo e o de demonstração, sem navegador.
 - `hooks/test` roda os instaladores com `CLAUDE_CONFIG_DIR` e `CODEX_HOME` numa pasta temporária e os hooks contra um escritório falso em `127.0.0.1`. Não mexe na sua configuração.
 - `cli/test` cobre o `node orquestra.mjs` sem rodar Docker nem instalador: os programas são trocados por outros de mentira, em pastas temporárias.
 - `collector/test` e `runner/test` sobem servidores em portas livres de `127.0.0.1`.
+- `mod/orquestra-office/test` cobre o plugin do escritório, contra um escritório falso.
+- `e2e/test` abre o escritório de demonstração num Chrome de verdade, sem janela, servido pelo coletor: o mapa 3D, a ficha do agente, cada diálogo, a largura de celular e nenhum erro no console. Precisa do Google Chrome instalado, ou de `CHROME_PATH` com o caminho dele. Sem ele, a suíte é pulada na sua máquina e falha na CI.
 
 ## Regras do código
 

@@ -253,7 +253,7 @@ Pareie o celular pelo QR (**Aparelhos**, **Parear aparelho**, num navegador já 
 
 ## Desenvolvimento
 
-O projeto não tem dependências npm e a página não tem etapa de build. São seis suítes de teste, e o CI roda todas com Node 22 em todo pull request e em todo push na `main`:
+O projeto não tem dependências npm e a página não tem etapa de build. São oito suítes de teste, e o CI roda todas com Node 22 em todo pull request e em todo push na `main`:
 
 ```bash
 node --test site/test/*.test.mjs
@@ -265,6 +265,8 @@ npm test
 cd ..
 node --test hooks/test/*.test.mjs
 node --test cli/test/*.test.mjs
+node --test mod/orquestra-office/test/*.test.mjs
+node --test e2e/test/*.test.mjs
 ```
 
 O [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) explica como rodar o escritório localmente com dados de exemplo, a arquitetura em camadas, as regras do código e o formato dos commits.
