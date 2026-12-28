@@ -33,7 +33,7 @@ export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoute
 
   async function openSession(req, res) {
     const body = await readJsonBody(req);
-    const { session, error } = registry.open({ cwd: body?.cwd, prompt: body?.prompt });
+    const { session, error } = registry.open({ cwd: body?.cwd, prompt: body?.prompt, resume: body?.resume ?? null });
     if (error) return sendJson(req, res, 400, { error });
     await session.sessionIdWithin(SESSION_ID_WAIT_MS);
     return sendJson(req, res, 201, { session: session.summary() });
@@ -80,6 +80,7 @@ export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoute
     }
     if (req.method === "GET") {
       if (url.pathname === "/sessions") return sendJson(req, res, 200, { sessions: registry.list() });
+      if (url.pathname === "/sessions/recent") return sendJson(req, res, 200, { sessions: registry.recent(url.searchParams.get("cwd")) });
       const session = sessionRoute?.[2] === "stream" ? registry.get(sessionRoute[1]) : null;
       return session ? streamSession(req, res, session) : sendJson(req, res, 404, {});
     }

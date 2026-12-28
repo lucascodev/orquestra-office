@@ -5,10 +5,11 @@ const CLEAN_EXIT = Object.freeze({ code: 0, error: "" });
 // Like Claude Code, it prints stream-json on stdout; given a sessionId, it announces it in a system init event for every message it is sent.
 export function fakeClaudeLauncher({ sessionId = null } = {}) {
   const processes = [];
-  const startProcess = ({ cwd, onChange, onExit }) => {
+  const startProcess = ({ cwd, resume, onChange, onExit }) => {
     const stdout = stdoutChanges(onChange);
     const fake = {
       cwd,
+      resume,
       sent: [],
       interrupts: 0,
       printEvent: (event) => stdout(`${JSON.stringify(event)}\n`),
