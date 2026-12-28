@@ -14,6 +14,12 @@ export const waitUntilOpen = (page, dialog) =>
 export const waitUntilClosed = (page, dialog) =>
   page.waitFor(`${dialog} to close`, (selector) => !document.querySelector(selector).open, dialog);
 
+export const waitUntilHidden = (page, selector) =>
+  page.waitFor(`${selector} to leave`, (hidden) => document.querySelector(hidden).hidden, selector);
+/** The title of the open sheet, of an agent or of an island. */
+export const waitForSheet = (page) =>
+  page.waitFor("the sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
+
 /** How many different colours the map has, without the panels over it. A map that was not drawn has one or two. */
 export async function countMapColors(page) {
   await page.evaluate(() => { document.querySelector(".hq-hud").style.visibility = "hidden"; });
