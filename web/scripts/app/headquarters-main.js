@@ -14,6 +14,7 @@ import { createFrameMeter } from "./frame-meter.js";
 import { createHeadquartersPage } from "./headquarters-page.js";
 import { createNewSessionDialog } from "./new-session-dialog.js";
 import { reloadOnPairingLink, takePairingCode } from "./pairing-code.js";
+import { createShortcutsDialog } from "./shortcuts-dialog.js";
 import { createToolboxDialog } from "./toolbox-dialog.js";
 
 const MODE_PARAM = "modo";
@@ -39,6 +40,7 @@ const headquarters = createHeadquartersRenderer({
   onPickServer: (projectKey) => page.openServerFromMap(projectKey),
   onPickBookcase: (projectKey) => page.openBookcaseFromMap(projectKey),
   onFollowChange: (key) => page.showFollowing(key),
+  onHover: (key) => page.pointAtAgent(key),
   onManualMove: () => page.cameraMovedByHand(),
   onView: (view) => page.showView(view),
 });
@@ -60,7 +62,8 @@ const pluginsDialog = createPluginsDialog({
   dialog: document.getElementById("plugins"), control: source, announce, onSeeContents: (pluginName) => toolboxDialog.show(null, { pluginName }),
 });
 const libraryDialog = createLibraryDialog({ dialog: document.getElementById("library"), control: source });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+const shortcutsDialog = createShortcutsDialog({ dialog: document.getElementById("shortcuts") });
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });

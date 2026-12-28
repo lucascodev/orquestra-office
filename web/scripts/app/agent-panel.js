@@ -79,9 +79,18 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     });
   }
 
+  const FOCUS_TARGETS = {
+    request: () => sheet.querySelector(FIRST_ANSWER),
+    // An agent that takes no messages still has its terminal to read.
+    message: () => {
+      workTabs.showNow();
+      return sheet.querySelector(".composer textarea") ?? slot("history");
+    },
+  };
+
   function placeFocus(target) {
-    const answer = target === "request" ? sheet.querySelector(FIRST_ANSWER) : null;
-    (answer ?? sheet.querySelector("[data-close]")).focus();
+    const wanted = ownValueOf(FOCUS_TARGETS, target)?.() ?? null;
+    (wanted ?? sheet.querySelector("[data-close]")).focus();
   }
 
   function open(agent, context, { focus = "close" } = {}) {
@@ -198,5 +207,5 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     if (event.target.matches(".composer")) sendMessage(event.target);
   });
 
-  return { open, update, close, openAgentKey: () => agentKey };
+  return { open, update, close, placeFocus, openAgentKey: () => agentKey };
 }

@@ -10,6 +10,7 @@ const ACTIONS = [
   { id: "plugins", label: "Plugins do Claude Code", isOffered: ({ isRunnerAvailable }) => isRunnerAvailable },
   { id: "frame-whole", label: "Enquadrar a Sede inteira", isOffered: () => true },
   { id: "stop-following", label: "Parar de seguir com a câmera", isOffered: ({ isFollowing }) => isFollowing },
+  { id: "shortcuts", label: "Teclas de atalho", isOffered: () => true },
 ];
 
 const agentEntry = (agent, room) => ({

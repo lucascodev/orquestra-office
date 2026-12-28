@@ -127,7 +127,7 @@ export function createAgentDrawer({ drawer, control, map, onResize, island, cloc
   });
 
   return {
-    open, update, close, openAgentKey: agentPanel.openAgentKey, showFollowing,
+    open, update, close, openAgentKey: agentPanel.openAgentKey, focusOn: agentPanel.placeFocus, showFollowing,
     openIsland, updateIsland: islandPanel.update, openProjectKey: islandPanel.openProjectKey,
   };
 }

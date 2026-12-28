@@ -1,3 +1,4 @@
+import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
 import { KEY_ZOOM_FACTOR } from "../domain/camera/camera-commands.js";
 import { alertPlacement, insetsAroundPanels } from "../domain/camera/frame-insets.js";
 import { areaBounds, projectBounds } from "../domain/camera/frame-target.js";
@@ -10,9 +11,12 @@ import { canReceiveMessages } from "../domain/office/can-receive-messages.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
 import { dayTimeline } from "../domain/office/day-timeline.js";
 import { islandFacts } from "../domain/office/island-facts.js";
+import { shortcutTarget } from "../domain/office/page-shortcuts.js";
+import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
 import { localDayStart } from "../domain/shared/local-day-start.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
+import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
 import { latestWorkEvent } from "../domain/work-signals/latest-work-event.js";
 import { renderAccounts } from "../view/hud/accounts-view.js";
 import { renderAgentsCard } from "../view/hud/agents-card-view.js";
@@ -25,8 +29,10 @@ import { renderLegend } from "../view/hud/legend-view.js";
 import { renderUnpaired } from "../view/office/pairing-view.js";
 import { renderSecurityNotice } from "../view/office/security-notice-view.js";
 import { createAgentDrawer } from "./agent-drawer.js";
+import { createAgentPeek } from "./agent-peek.js";
 import { createCommandPalette } from "./command-palette.js";
 import { createDockTabs } from "./dock-tabs.js";
+import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
 import { createMinimap } from "./minimap.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPendingAlert } from "./pending-alert.js";
@@ -81,7 +87,7 @@ function roomOfButton(button) {
 }
 
 // The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
-export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, isOnThisMachine }) {
+export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const rooms = slot("rooms");
   const agentsCard = slot("agents");
@@ -280,6 +286,19 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     },
   });
 
+  function peekFactsOf(agentKey) {
+    const found = findAgent(agentKey);
+    return found && {
+      agent: found.agent, projectName: found.project.name,
+      signal: agentWorkSignalOf(found.agent, clockNow()), queued: queuedCountOf(state.outbox, agentKey),
+    };
+  }
+
+  const peek = createAgentPeek({
+    element: slot("peek"), factsOf: peekFactsOf, openAgentKey: drawer.openAgentKey,
+    tagOf: (agentKey) => headquarters?.tagOf(agentKey) ?? null,
+  });
+
   // Opening, closing or switching the drawer resizes it, which is when the alert learns whose request the drawer shows.
   function drawerChanged() {
     fitMapBetweenPanels();
@@ -314,11 +333,18 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     rooms.querySelector(roomSelectorOf(room))?.focus();
   }
 
+  function goToRequest() {
+    const alertElement = slot("alert");
+    if (alertElement.hidden) {
+      announce(SHORTCUT_TEXT.noRequest);
+      return;
+    }
+    mobileSheet.close();
+    alertElement.focus();
+  }
+
   const SEARCH_ACTIONS = {
-    "go-to-request": () => {
-      const alertElement = slot("alert");
-      if (!alertElement.hidden) alertElement.focus();
-    },
+    "go-to-request": goToRequest,
     "new-session": () => newSessionDialog.show(suggestedFolder()),
     memory: () => memoryScreen.open(),
     plugins: () => pluginsDialog.show(),
@@ -329,6 +355,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       headquarters?.element.focus();
     },
     "stop-following": () => headquarters?.stopFollowing(),
+    shortcuts: () => shortcutsDialog.show(),
   };
 
   // An agent opens in the drawer with the camera following it; a room is framed as from the list; an action does its thing.
@@ -359,7 +386,35 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     out: () => headquarters?.zoomAtCenter(1 / KEY_ZOOM_FACTOR),
     whole: () => goToRoom(WHOLE_ROOM),
     unfollow: () => headquarters?.stopFollowing(),
+    shortcuts: () => shortcutsDialog.show(),
   };
+
+  // With nobody pointed at, opened or followed, the search is where an agent is chosen.
+  const withTargetAgent = (act) => () => {
+    const agentKey = shortcutTarget({ peekedKey: peek.pointedKey(), openKey: drawer.openAgentKey(), followedKey: headquarters?.followedKey() });
+    if (agentKey) act(agentKey);
+    else palette.open();
+  };
+
+  function toggleFollowing(agentKey) {
+    if (headquarters?.followedKey() === agentKey) headquarters.stopFollowing();
+    else headquarters?.follow(agentKey);
+  }
+
+  // Opening again the sheet that is already open would throw away what was being written in it.
+  function writeTo(agentKey) {
+    peek.hide();
+    if (drawer.openAgentKey() === agentKey) drawer.focusOn("message");
+    else openAgent(agentKey, { opener: headquarters?.tagOf(agentKey), focus: "message" });
+  }
+
+  const PAGE_SHORTCUT_ACTIONS = {
+    request: goToRequest,
+    follow: withTargetAgent(toggleFollowing),
+    write: withTargetAgent(writeTo),
+    help: () => shortcutsDialog.show(),
+  };
+  listenForPageShortcuts((shortcut) => PAGE_SHORTCUT_ACTIONS[shortcut](), { areOn: shortcutsDialog.areOn });
 
   const cameraPanel = slot("camera");
   cameraPanel.innerHTML = renderCameraControls();
@@ -470,12 +525,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
   const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => fitMapBetweenPanels() });
   createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => fitMapBetweenPanels() });
-  requestsButton.addEventListener("click", () => {
-    const alertElement = slot("alert");
-    if (alertElement.hidden) return;
-    mobileSheet.close();
-    alertElement.focus();
-  });
+  requestsButton.addEventListener("click", goToRequest);
   if (isApplePlatform()) hud.querySelector("[data-search-keys]").textContent = APPLE_SEARCH_KEYS;
 
   setHtml(slot("legend"), renderLegend());
@@ -486,7 +536,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   render();
 
   return {
-    receive, awaitAgent, openAgentFromMap, showFollowing, showView: minimap.draw,
+    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, showFollowing, showView: minimap.draw,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
     openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),

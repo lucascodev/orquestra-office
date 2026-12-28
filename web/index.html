@@ -95,6 +95,7 @@
       <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-accounts" aria-labelledby="hq-tab-accounts" tabindex="0" data-tabpanel="accounts" hidden></div>
       <div class="hq-sheet-body" role="tabpanel" id="hq-tabpanel-legend" aria-labelledby="hq-tab-legend" tabindex="0" data-tabpanel="legend" hidden></div>
     </section>
+    <div class="hq-peek" aria-hidden="true" data-slot="peek" hidden></div>
     <p class="sr-only" aria-live="polite" data-slot="announcer"></p>
   </div>
   <section class="office" id="office"></section>
@@ -199,6 +200,18 @@
     <div class="dialog-foot">
       <button class="btn btn-secondary" type="button" data-close>Fechar</button>
       <button class="btn btn-primary" type="button" data-pair>Parear aparelho</button>
+    </div>
+  </div>
+</dialog>
+<dialog class="dialog shortcuts-dialog" id="shortcuts" aria-labelledby="shortcuts-title">
+  <div class="dialog-form">
+    <h2 class="dialog-title" id="shortcuts-title">Teclas de atalho</h2>
+    <div class="dialog-body">
+      <div class="shortcut-groups" data-shortcuts-list></div>
+      <label class="shortcuts-switch"><input type="checkbox" data-shortcuts-on> Usar as teclas P, F, T e ? nesta página</label>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-secondary" type="button" data-shortcuts-close>Fechar</button>
     </div>
   </div>
 </dialog>
