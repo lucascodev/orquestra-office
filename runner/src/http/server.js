@@ -68,7 +68,7 @@ export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoute
     if (!url) return sendJson(req, res, 400, { error: "invalid url" });
     const sessionRoute = url.pathname.match(/^\/sessions\/([\w-]+)\/(stream|messages|interrupt|stop|model|mode)$/);
 
-    if (req.method === "GET" && url.pathname === "/health") return sendJson(req, res, 200, { ok: true });
+    if (req.method === "GET" && url.pathname === "/health") return sendJson(req, res, 200, { ok: true, pid: process.pid });
     if (req.method === "POST" && url.pathname === AUTH_CHALLENGE_PATH) return sendJson(req, res, 200, runnerAuth.issueChallenge());
     if (req.method === "POST" && url.pathname === AUTH_SESSION_PATH) return isJson(req) ? openAuthSession(req, res) : sendJson(req, res, 415, {});
     const isStream = req.method === "GET" && sessionRoute?.[2] === "stream";

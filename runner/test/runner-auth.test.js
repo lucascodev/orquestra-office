@@ -53,7 +53,10 @@ for (const [method, path] of [["GET", "/sessions"], ["POST", "/sessions"], ["GET
 }
 
 test("the health check stays open, so the page can tell the runner is there", (t) => withRunner(t, async (base) => {
-  assert.equal((await fetch(`${base}/health`)).status, 200);
+  const answer = await fetch(`${base}/health`);
+
+  assert.equal(answer.status, 200);
+  assert.deepEqual(await answer.json(), { ok: true, pid: process.pid });
 }));
 
 test("a ticket signed by the office for the runner's nonce opens a session token that works on every route", (t) => withRunner(t, async (base, { claude }) => {

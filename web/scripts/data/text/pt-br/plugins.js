@@ -27,7 +27,7 @@ export const PLUGINS_TEXT = {
   mostInstalled: "Os mais instalados dos seus marketplaces.",
   found: (count) => plural(count, "plugin encontrado", "plugins encontrados"),
   noResults: "Nenhum plugin com essas palavras nos seus marketplaces.",
-  runnerOff: "Ligue o executor (node runner/src/main.js) para ver e instalar plugins por aqui.",
+  runnerOff: "Ligue o executor (node orquestra.mjs runner) para ver e instalar plugins por aqui.",
   loading: "Lendo os plugins do Claude Code…",
   searching: "Buscando…",
   installedNow: (name) => `${name} instalado. Vale a partir da próxima sessão.`,

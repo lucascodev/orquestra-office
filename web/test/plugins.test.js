@@ -72,7 +72,7 @@ describe("plugins dialog", () => {
   it("says how to turn the runner on when it does not answer", async () => {
     const { screen, parts } = openPlugins({ listPlugins: async () => null });
     await screen.show();
-    assert.match(parts.status.textContent, /node runner\/src\/main\.js/);
+    assert.match(parts.status.textContent, /node orquestra\.mjs runner/);
   });
 
   it("shows only the answer to the last search, whichever arrives first", async (t) => {
