@@ -18,7 +18,9 @@ const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
 const PHONE_DIALOGS = DIALOGS.filter(({ name }) => ["documentation", "agents and skills", "notices"].includes(name));
 const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
 const SHARED_FILE_AGENT = '[data-slot="agents"] [data-agent="claude:d2"]';
+const NEW_SESSION = "#new-session";
 const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
+const ISLAND_WITH_SESSIONS = '[data-slot="rooms"] [data-project="c:/projetos/orquestra"]';
 const ALERT = '[data-slot="alert"]';
 const AWAY = '[data-slot="away"]';
 const DRAWER = '[data-slot="drawer"]';
@@ -124,6 +126,23 @@ describe("the office page in a real browser", { skip }, () => {
       else await page.press("Escape");
       await waitUntilClosed(page, dialog);
     }
+  }));
+
+  test("a new session can go on with a closed conversation of the folder, and an open one leads to its agent", () => withPage(undefined, async (page) => {
+    const recent = `${NEW_SESSION} [data-recent-sessions]`;
+    const submitText = () => page.evaluate((selector) => document.querySelector(`${selector} [type="submit"]`).textContent, NEW_SESSION);
+    await page.click('[data-dock-tab="rooms"]');
+    await page.click(ISLAND_WITH_SESSIONS);
+    await waitForSheet(page);
+    await page.click(`${DRAWER} [data-new-session-here]`);
+    await waitUntilOpen(page, NEW_SESSION);
+    await page.waitFor("the recent conversations", (selector) => document.querySelectorAll(`${selector} input`).length > 1, recent);
+    assert.equal(await submitText(), "Abrir sessão");
+    await page.click(`${recent} .recent-session:last-child input`);
+    assert.equal(await submitText(), "Continuar conversa");
+    await page.click(`${recent} [data-see-agent]`);
+    await waitUntilClosed(page, NEW_SESSION);
+    await page.waitFor("the agent's sheet", (selector) => document.querySelector(`${selector} [role="tablist"]`), DRAWER);
   }));
 
   test("a new request calls whoever is in another tab, and a click on the notice opens the agent", () => withPage(undefined, async (page) => {
