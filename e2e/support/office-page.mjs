@@ -1,10 +1,14 @@
 export const PHONE = Object.freeze({ width: 390, height: 844, isPhone: true });
 
-const DEMO_PATH = "/?modo=demo";
+export const PORTUGUESE = "pt-br";
+export const ENGLISH = "en";
+
+// The language goes in the address, since the browser of each machine has its own.
+const demoPath = (language) => `/?modo=demo&idioma=${language}`;
 
 /** The office in demo mode, once the agents are listed. */
-export async function openDemoOffice({ browser, office, viewport, beforeLoad }) {
-  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport, beforeLoad });
+export async function openDemoOffice({ browser, office, viewport, beforeLoad, language = PORTUGUESE }) {
+  const page = await browser.open({ url: `${office.url}${demoPath(language)}`, viewport, beforeLoad });
   await page.waitFor("the demo agents", () => document.querySelector('[data-slot="agents"] [data-agent]') !== null);
   return page;
 }
@@ -19,6 +23,23 @@ export const waitUntilHidden = (page, selector) =>
 /** The title of the open sheet, of an agent or of an island. */
 export const waitForSheet = (page) =>
   page.waitFor("the sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
+
+/** Everything the page says in its own language, on screen or to a screen reader, open or closed. */
+export function readTexts(page) {
+  return page.evaluate(() => {
+    const SPOKEN = ["aria-label", "title", "placeholder", "alt", "aria-description"];
+    const texts = [document.title];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+      if (element.closest("body [lang]")) continue;
+      if (element !== node) texts.push(node.data);
+      else texts.push(...SPOKEN.map((name) => node.getAttribute(name) ?? ""));
+    }
+    return [...new Set(texts.map((text) => text.trim()).filter(Boolean))];
+  });
+}
 
 /** How many different colours the map has, without the panels over it. A map that was not drawn has one or two. */
 export async function countMapColors(page) {

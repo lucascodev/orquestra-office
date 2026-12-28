@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { launchBrowser } from "../support/browser.mjs";
 import { findChrome } from "../support/chrome-path.mjs";
-import { countMapColors, findOverflow, openDemoOffice, PHONE, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
+import { countMapColors, ENGLISH, findOverflow, openDemoOffice, PHONE, PORTUGUESE, readTexts, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
 import { startOffice } from "../support/office-server.mjs";
+import { FIRST_NAMES } from "../../web/scripts/data/first-names.js";
 
 const MIN_MAP_COLORS = 500;
 const DIALOGS = [
@@ -16,6 +17,11 @@ const DIALOGS = [
 ];
 const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
 const PHONE_DIALOGS = DIALOGS.filter(({ name }) => ["documentation", "agents and skills", "notices"].includes(name));
+const WORK_TABS = ["todos", "plan", "tests", "changes", "now"];
+// Common words that English does not have, and the letters that only the Portuguese texts use.
+const PORTUGUESE_WORDS = /[ãõçáàâéêíóôú]|\b(?:de|da|dos|das|em|na|para|sem|um|uma|que|agente|projeto|arquivo|pedido|nota|tarefa|ficha|fechar|abrir|voltar|agora|hoje)\b/i;
+const SAME_IN_BOTH = [...FIRST_NAMES, "Café"];
+const SHARED_WORDS = new RegExp(`(?<!\\p{L})(?:${SAME_IN_BOTH.join("|")})(?!\\p{L})`, "gu");
 const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
 const SHARED_FILE_AGENT = '[data-slot="agents"] [data-agent="claude:d2"]';
 const NEW_SESSION = "#new-session";
@@ -62,8 +68,8 @@ describe("the office page in a real browser", { skip }, () => {
 
   after(() => Promise.all([browser?.close(), office?.stop()]));
 
-  async function withPage(viewport, check, { beforeLoad } = {}) {
-    const page = await openDemoOffice({ browser, office, viewport, beforeLoad });
+  async function withPage(viewport, check, { beforeLoad, language } = {}) {
+    const page = await openDemoOffice({ browser, office, viewport, beforeLoad, language });
     try {
       await check(page);
       assert.deepEqual(page.problems(), [], "the page had errors");
@@ -194,7 +200,43 @@ describe("the office page in a real browser", { skip }, () => {
     assert.equal(file.added, "53");
   }));
 
-  test("fits a phone without going over the sides", () => withPage(PHONE, async (page) => {
+  async function assertInEnglish(page, where) {
+    const texts = await readTexts(page);
+    const left = texts.filter((text) => PORTUGUESE_WORDS.test(text.replace(SHARED_WORDS, "")));
+    assert.deepEqual(left, [], where);
+  }
+
+  test("speaks English on every screen, and goes back to Portuguese with a click", () => withPage(undefined, async (page) => {
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
+    await assertInEnglish(page, "the map screen");
+    for (const { name, dialog, opener, closer } of DIALOGS) {
+      await page.click(opener);
+      await waitUntilOpen(page, dialog);
+      await assertInEnglish(page, `the ${name} dialog`);
+      if (closer) await page.click(closer);
+      else await page.press("Escape");
+      await waitUntilClosed(page, dialog);
+    }
+    for (const agent of [FIRST_AGENT, SHARED_FILE_AGENT]) {
+      await page.click(agent);
+      await waitForSheet(page);
+      for (const tab of WORK_TABS) {
+        await page.click(`[data-work-tab="${tab}"]`);
+        await assertInEnglish(page, `the ${tab} tab of ${agent}`);
+      }
+      await page.press("Escape");
+      await waitUntilHidden(page, DRAWER);
+    }
+    await page.click('[data-dock-tab="rooms"]');
+    await page.click(FIRST_ISLAND);
+    await waitForSheet(page);
+    await assertInEnglish(page, "an island's sheet");
+    await page.press("Escape");
+    await page.click(".hq-camera [data-switch-language]");
+    await page.waitFor("the page in Portuguese", () => document.documentElement.lang === "pt-BR" && document.querySelector("[data-open-search]"));
+  }, { language: ENGLISH }));
+
+  for (const language of [PORTUGUESE, ENGLISH]) test(`fits a phone without going over the sides, in ${language}`, () => withPage(PHONE, async (page) => {
     assert.deepEqual(await findOverflow(page), [], "the map screen");
     await page.click("[data-sheet-toggle]");
     for (const tab of PHONE_TABS) {
@@ -221,5 +263,5 @@ describe("the office page in a real browser", { skip }, () => {
     await page.waitFor("the files", () => document.querySelector("[data-change-file]") !== null);
     await page.click("[data-change-file] > summary");
     assert.deepEqual(await findOverflow(page), [], "the changes of an agent");
-  }));
+  }, { language }));
 });
