@@ -17,6 +17,7 @@ const DIALOGS = [
 const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
 const PHONE_DIALOGS = DIALOGS.filter(({ name }) => ["documentation", "agents and skills", "notices"].includes(name));
 const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
+const SHARED_FILE_AGENT = '[data-slot="agents"] [data-agent="claude:d2"]';
 const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
 const ALERT = '[data-slot="alert"]';
 const DRAWER = '[data-slot="drawer"]';
@@ -134,6 +135,20 @@ describe("the office page in a real browser", { skip }, () => {
     assert.ok(title.startsWith(await waitForSheet(page)));
   }, { beforeLoad: standInAnotherTab }));
 
+  test("the Mudanças tab opens a file on its diff, and warns about who is in the same file", () => withPage(undefined, async (page) => {
+    await page.click(SHARED_FILE_AGENT);
+    await waitForSheet(page);
+    await page.click('[data-work-tab="changes"]');
+    await page.waitFor("the files", () => document.querySelectorAll("[data-change-file]").length === 2);
+    await page.click("[data-change-file] > summary");
+    const file = await page.waitFor("the lines", () => {
+      const opened = document.querySelector("[data-change-file][open]");
+      return opened && { warning: opened.querySelector(".change-conflict")?.textContent ?? "", added: opened.querySelector(".diff-line.add .diff-number")?.textContent ?? "" };
+    });
+    assert.match(file.warning, /também mudou este arquivo/);
+    assert.equal(file.added, "53");
+  }));
+
   test("fits a phone without going over the sides", () => withPage(PHONE, async (page) => {
     assert.deepEqual(await findOverflow(page), [], "the map screen");
     await page.click("[data-sheet-toggle]");
@@ -153,5 +168,13 @@ describe("the office page in a real browser", { skip }, () => {
     await page.click(FIRST_AGENT);
     await waitForSheet(page);
     assert.deepEqual(await findOverflow(page), [], "the agent's sheet");
+    await page.click(`${DRAWER} [data-close]`);
+    await page.click("[data-sheet-toggle]");
+    await page.click(SHARED_FILE_AGENT);
+    await waitForSheet(page);
+    await page.click('[data-work-tab="changes"]');
+    await page.waitFor("the files", () => document.querySelector("[data-change-file]") !== null);
+    await page.click("[data-change-file] > summary");
+    assert.deepEqual(await findOverflow(page), [], "the changes of an agent");
   }));
 });
