@@ -41,7 +41,7 @@ Teclas que funcionam em qualquer lugar da página, menos enquanto você digita o
 
 Para alargar a gaveta, passe o mouse na borda esquerda dela e arraste. A largura fica guardada no navegador; duplo clique na borda volta ao padrão, e com o foco na borda as setas também mudam a largura.
 
-A ficha tem quatro abas: **Agora**, **Tarefas**, **Plano** e **Testes**. A aba Agora tem o status, o terminal e a caixa de mensagem, descritos a seguir. As outras três estão em [Checklist, plano e testes](#checklist-plano-e-testes).
+A ficha tem cinco abas: **Agora**, **Tarefas**, **Plano**, **Testes** e **Mudanças**. A aba Agora tem o status, o terminal e a caixa de mensagem, descritos a seguir. As outras estão em [Checklist, plano e testes](#checklist-plano-e-testes) e em [O que mudou](#o-que-mudou).
 
 O terminal da ficha:
 
@@ -76,7 +76,7 @@ Quando o Claude Code vai pedir uma permissão ou fazer uma pergunta, o hook segu
 
 Quando a aba do escritório está escondida ou sem foco, ele chama você. O botão **Avisos**, no alto, escolhe quando e como; a busca (Ctrl K) também abre a tela.
 
-- **Quando:** um agente precisa de você, um turno de mais de um minuto termina, uma sessão para com erro ou uma rodada de testes falha. Cada um pode ser desligado. Subagente só avisa quando precisa de você ou quando os testes dele falham.
+- **Quando:** um agente precisa de você, um turno de mais de um minuto termina, uma sessão para com erro, uma rodada de testes falha ou duas sessões mudam o mesmo arquivo. Cada um pode ser desligado. Subagente só avisa quando precisa de você ou quando os testes dele falham.
 - **Como:** o título da página conta quem espera você, sempre. A notificação do sistema começa a valer quando você marca a opção e o navegador permite. O som curto vem desligado.
 - Um clique na notificação traz a aba e abre a ficha do agente. A decisão continua dentro do escritório: a notificação não tem botão de permitir.
 - A notificação mostra só o agente, o projeto e o motivo, nunca o comando, porque pode aparecer com a tela bloqueada.
@@ -94,6 +94,7 @@ A etiqueta em cima do boneco mostra um sinal por vez, o primeiro que valer:
 | Sinal | Quando |
 |---|---|
 | ⚗ testando 0:12 | os testes estão rodando; o relógio conta o tempo |
+| ⇄ mesmo arquivo | outra sessão mudou o mesmo arquivo há menos de 30 minutos (veja [O que mudou](#o-que-mudou)) |
 | ✕ 2 falharam | a última rodada falhou, até a próxima rodada |
 | ✓ 250 passaram | a última rodada passou, por 1 minuto depois de terminar |
 | ✎ escrevendo teste | o último arquivo que o agente criou ou editou é de teste, por até 1 minuto |
@@ -145,6 +146,15 @@ Quando a última rodada falhou e a aba não está aberta, a aba ganha um ponto v
 <p><img src="images/tests-tab.png" width="640" alt="Ficha do agente na aba Testes, com testes rodando, a última rodada com 2 falhas pelo nome e os arquivos de teste da sessão"><br><sub>Aba <b>Testes</b>: a rodada em andamento, a última rodada com cada falha e os arquivos de teste.</sub></p>
 
 O escritório nunca guarda a saída inteira dos testes: só os números e até 10 falhas. Segredos no comando, nas falhas, no plano e na checklist aparecem mascarados, e a checklist, as falhas e o texto do plano nunca vão para o disco. O item [O que fica guardado](../README.pt-BR.md#o-que-fica-guardado) do README tem os detalhes.
+
+## O que mudou
+
+A aba **Mudanças** lista os arquivos que o agente alterou na sessão, o último primeiro, com as linhas somadas e retiradas. Um clique no arquivo abre o diff, com o número de cada linha. As mudanças dos subagentes entram na conta do agente principal e aparecem também na ficha de cada um.
+
+- **Duas sessões no mesmo arquivo.** Quando duas sessões abertas mudam o mesmo arquivo com até 30 minutos de diferença, as duas ganham o sinal ⇄ no mapa e um ponto na aba, e o arquivo diz quem mais mexeu nele. O escritório também pode [avisar fora da aba](#avisos-fora-da-aba). O mesmo arquivo em duas worktrees não conta, porque são duas cópias.
+- **Na ficha da ilha.** A seção **Mudanças das sessões** soma o que as sessões do projeto alteraram e lista os arquivos em que elas se cruzaram.
+- **O que não aparece.** O diff vem das ferramentas de edição do Claude Code; o escritório não abre as pastas dos projetos. Um arquivo mudado por um comando do terminal, como `sed -i` ou um script, fica de fora. O Codex não informa o que muda.
+- **Mudanças grandes.** De cada edição ficam até 400 linhas, e de cada sessão até 8.000; as mais antigas perdem as linhas primeiro. As somas contam tudo.
 
 ## Mandar mensagens
 
