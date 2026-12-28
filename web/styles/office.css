@@ -216,21 +216,35 @@ details[open] > summary .tool-row::after { content: "▾"; }
 .pane-body :is(pre, code, .tool-title.is-code, .tool-sub, .stamp) { font-variant-ligatures: none; }
 
 /* What a tool ran or changed, open under its line: the command, then what came out, as one card. */
-.tool-card { margin: var(--space-2) 0 0 22px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-canvas); }
+.tool-card { margin: var(--space-2) 0 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-canvas); }
 .entry.tool[data-state="failed"] .tool-card, .entry.error .tool-card { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .card-part { position: relative; min-width: 0; }
 .card-part + .card-part, .tool-card > .doc-source { border-top: 1px solid var(--border); }
-.lines { margin: 0; padding: var(--space-3) var(--space-4); white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--font-mono); color: var(--text); }
-.lines .line, .lines .out-line, .lines .diff-line { display: block; min-height: 1.5em; white-space: pre-wrap; }
+.lines { margin: 0; padding: var(--space-3) var(--space-4); white-space: pre-wrap; overflow-wrap: anywhere; font: 350 12px/1.55 var(--font-mono); color: var(--text); }
+/* A line too long for the panel goes on a little to the right, so the next one still reads as another line. */
+.lines .line, .lines .out-line { display: block; min-height: 1.5em; padding-left: 2ch; text-indent: -2ch; }
+/* Code keeps its lines whole, as in an editor, and scrolls sideways. */
+.lines.is-code { overflow-x: auto; white-space: pre; overflow-wrap: normal; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.lines.is-code:is(:hover, :focus-visible) { scrollbar-color: var(--border-control) transparent; }
+.lines.is-code :is(.line, .out-line, .diff-line) { width: max-content; min-width: 100%; min-height: 1.5em; padding-left: 0; text-indent: 0; }
+.lines.is-code .diff-line { padding: 0 var(--space-4); box-sizing: border-box; }
+.sh-program { color: var(--accent); font-weight: 600; }
+.sh-keyword { color: var(--accent); }
+.sh-string { color: var(--success); }
+.sh-variable { color: var(--warning); }
+.sh-flag { color: var(--info); white-space: nowrap; }
+.sh-operator { color: var(--subtle); }
+.script-head { display: flex; align-items: baseline; gap: var(--space-4); padding: var(--space-3) var(--space-4) 0; color: var(--subtle); font-size: 11px; }
+.script-name { color: var(--info); font-family: var(--font-mono); }
 .lines.muted, .card-part.output .lines { color: var(--muted); }
 .prompt-dir { color: var(--subtle); user-select: none; }
-.line.numbered { display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--space-4); }
+.line.numbered { display: grid; grid-template-columns: 3ch 1fr; column-gap: var(--space-4); }
 .line.numbered::before { content: attr(data-n); text-align: right; color: var(--subtle); user-select: none; }
 .lines.diff { padding: var(--space-2) 0; }
 .clamp-hidden { display: none; }
 [data-expanded] > .clamp-hidden { display: contents; }
-.clamp-toggle { all: unset; display: block; width: fit-content; margin: var(--space-1) 0; padding: 0 var(--space-2); border-radius: var(--radius-sm); cursor: pointer; font: 11px/1.6 var(--font-sans); color: var(--muted); }
-.lines.diff > .clamp-toggle { margin-left: var(--space-4); }
+.clamp-toggle { all: unset; position: sticky; left: 0; display: block; width: fit-content; margin: var(--space-2) 0; padding: 1px var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-full); cursor: pointer; font: 11px/1.6 var(--font-sans); color: var(--muted); }
+.lines.diff > .clamp-toggle { left: var(--space-4); margin-left: var(--space-4); }
 .clamp-toggle:hover { background: var(--bg-hover); color: var(--text); }
 .clamp-toggle:focus-visible { outline: 2px solid var(--focus); }
 .clamp-toggle .when-closed::after { content: " ▾"; }

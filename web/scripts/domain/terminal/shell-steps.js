@@ -112,11 +112,11 @@ export function shellCommandOf(command) {
 const LINE_BREAK_AFTER = { "&&": " &&", "||": " ||", ";": ";", "\n": "", "|": "" };
 
 // One step per line, pipes indented under the step they read from, so a long chain reads top to bottom.
+// A script a step carries is not in the text: it reads on its own, in its language.
 export function formatShellSteps(steps) {
   return steps.map((step, index) => {
     const isPiped = index > 0 && steps[index - 1].joiner === "|";
-    const scriptBody = step.script ? `\n${step.script.body}` : "";
     const trailing = step.joiner === "|" || index === steps.length - 1 ? "" : LINE_BREAK_AFTER[step.joiner] ?? "";
-    return `${isPiped ? "  | " : ""}${step.text}${trailing}${scriptBody}`;
+    return `${isPiped ? "  | " : ""}${step.text}${trailing}`;
   }).join("\n");
 }

@@ -5,13 +5,11 @@ import { splitAttachments } from "../../domain/composer/attachment-message.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { BLOCK, TOOL_STATE } from "../../domain/terminal/history-block-kinds.js";
 import { splitFrontMatter } from "../../domain/terminal/front-matter.js";
-import { formatShellSteps } from "../../domain/terminal/shell-steps.js";
 import { shellSummaryOf } from "../../domain/terminal/shell-summary.js";
 import { COMMAND_INTENTS } from "../../data/text/pt-br/command-intents.js";
 import { GROUP_KIND, historyBlocks, readCountsOf } from "../../domain/terminal/history-blocks.js";
 import { gitCommitsOf } from "../../domain/terminal/git-command.js";
 import { mcpToolOf } from "../../domain/terminal/mcp-tool.js";
-import { isDiffOutput, outputLinesOf } from "../../domain/terminal/output-lines.js";
 import { MCP_TEXT } from "../../data/text/pt-br/mcp-actions.js";
 import { terminalEntryText } from "../../domain/terminal/terminal-entry-text.js";
 import { changeCountsOf } from "../../domain/terminal/change-counts.js";
@@ -25,9 +23,9 @@ import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { clockTime } from "../shared/format.js";
-import { splitHighlightedLines } from "./highlighted-lines.js";
+import { copyButton, renderNumberedLines } from "./code-lines.js";
+import { renderCommand, renderOutput } from "./command-view.js";
 import { clampedBlock, clampedLines } from "./line-clamp.js";
-import { highlight } from "../shared/highlight-code.js";
 import { codeBlock, renderMarkdown } from "./terminal-markdown.js";
 
 const DIFF_SIGNS = { add: "+", del: "−", same: " " };
@@ -40,37 +38,13 @@ const NO_COLLEAGUES = () => null;
 
 const stamp = (at) => (at ? `<time class="stamp" datetime="${new Date(at).toISOString()}">${clockTime(at)}</time>` : "");
 const entryKeyOf = (entry) => entry.toolUseId ?? `${entry.kind}-${entry.at ?? ""}`;
-const copyButton = () => `<button type="button" class="copy-btn" data-copy>${HISTORY_TEXT.copy}</button>`;
 
 function renderDiff(detail, key) {
   const rows = diffLines(detail).map((line) => `<span class="diff-line ${line.kind}"><span class="diff-sign" aria-hidden="true">${DIFF_SIGNS[line.kind]}</span>${esc(line.text)}</span>`);
-  return clampedLines(rows, LINE_PREVIEWS.diff, { key: `${key}:diff`, className: "diff" });
+  return clampedLines(rows, LINE_PREVIEWS.diff, { key: `${key}:diff`, className: "is-code diff" });
 }
-
-// The command one step per line after a prompt that names the folder it ran in; copying still gives what the agent typed.
-function renderCommand(command, key) {
-  const { folder, steps } = shellSummaryOf(command);
-  const shown = steps.length ? formatShellSteps(steps) : String(command);
-  const prompt = `<span class="prompt-dir">${folder ? `${esc(folder)} ` : ""}$</span> `;
-  const lines = splitHighlightedLines(highlight(shown, "bash")).map((html, index) => `<span class="line">${index === 0 ? prompt : ""}${html}</span>`);
-  return `<div class="card-part shell-command" data-raw="${esc(command)}">${copyButton()}${clampedLines(lines, LINE_PREVIEWS.command, { key: `${key}:command`, className: "hljs" })}</div>`;
-}
-
-const renderOutputLine = (line) => {
-  if (line.gap) return `<span class="out-line out-gap">${esc(countPhrase(HISTORY_TEXT.skippedLines, line.gap))}</span>`;
-  return line.tone ? `<span class="out-line" data-tone="${line.tone}">${esc(line.text)}</span>` : `<span class="out-line">${esc(line.text)}</span>`;
-};
 
 const exitBadgeOf = (entry) => (Number.isInteger(entry.exitCode) && entry.exitCode !== 0 ? `<span class="code-exit">${esc(fillPhrase(HISTORY_TEXT.exitCode, { code: entry.exitCode }))}</span>` : "");
-
-// A command left running in the background has no output yet: it says so instead of looking like one that printed nothing.
-function renderOutput(entry, key) {
-  const lines = outputLinesOf(entry).map(renderOutputLine);
-  const preview = isDiffOutput(entry.detail) ? LINE_PREVIEWS.diffOutput : LINE_PREVIEWS.output;
-  const empty = entry.isBackground ? HISTORY_TEXT.background : HISTORY_TEXT.noOutput;
-  const shown = lines.length ? clampedLines(lines, preview, { key: `${key}:output` }) : `<pre class="lines muted">${empty}</pre>`;
-  return `<div class="card-part output">${shown}</div>`;
-}
 
 // A commit reads by its message and the hash it made, with the files it took listed on a click.
 function renderGitCommits({ commits, files }) {
@@ -81,11 +55,7 @@ function renderGitCommits({ commits, files }) {
 
 const renderRunning = () => `<div class="card-part output is-running"><span class="running-line">${HISTORY_TEXT.running}</span></div>`;
 
-// Code the agent wrote, numbered as an editor shows it.
-function renderNumberedCode(detail, language, key) {
-  const lines = splitHighlightedLines(highlight(detail, language)).map((html, index) => `<span class="line numbered" data-n="${index + 1}"><span>${html}</span></span>`);
-  return `<div class="card-part code" data-raw="${esc(detail)}">${copyButton()}${clampedLines(lines, LINE_PREVIEWS.code, { key: `${key}:code`, className: "hljs" })}</div>`;
-}
+const renderNumberedCode = (detail, language, key) => `<div class="card-part code" data-raw="${esc(detail)}">${copyButton()}${renderNumberedLines(detail, language, LINE_PREVIEWS.code, `${key}:code`)}</div>`;
 
 function renderFields(fields) {
   if (fields.length === 0) return "";

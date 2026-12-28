@@ -1,9 +1,11 @@
+import { fileOutputOf } from "./file-output.js";
 import { GIT_KIND, gitKindOf } from "./git-command.js";
 import { linesOf } from "./line-preview.js";
 import { outputToneOf } from "./output-tone.js";
 
 export const LINE_TONE = Object.freeze({ ADD: "add", DEL: "del", HUNK: "hunk", META: "meta", CHANGED: "changed" });
 
+const FAILED = "failed";
 const DIFF_META = /^(diff --git |index |--- |\+\+\+ |new file mode|deleted file mode|similarity index|rename (from|to) )/;
 // " M a.js", "?? b.js", "A  c.js", as git status --short prints them.
 const STATUS_LINE = /^\s?([MADRCU?!]{1,2})\s+\S/;
@@ -21,13 +23,19 @@ function statusToneOf(line) {
   return mark ? STATUS_TONES[mark.replace(/\s/g, "")[0]] ?? null : null;
 }
 
+function toneReaderOf(detail, result) {
+  const kind = gitKindOf(detail);
+  if (kind === GIT_KIND.DIFF) return (text) => diffToneOf(text) ?? outputToneOf(text);
+  if (kind === GIT_KIND.STATUS) return (text) => statusToneOf(text) ?? outputToneOf(text);
+  return result !== FAILED && fileOutputOf(detail) ? () => null : outputToneOf;
+}
+
 /**
  * The lines of a command's output as the history shows them: each with its tone, read as git reads its own output when
- * the command is a diff or a status, and a gap where the collector left lines out, with how many.
+ * the command is a diff or a status, and a gap where the collector left lines out, with how many. What is inside a file has no tone: code that handles an error is not one.
  */
-export function outputLinesOf({ output, outputGap = null, detail = "" }) {
-  const kind = gitKindOf(detail);
-  const toneOf = (text) => (kind === GIT_KIND.DIFF ? diffToneOf(text) : kind === GIT_KIND.STATUS ? statusToneOf(text) : null) ?? outputToneOf(text);
+export function outputLinesOf({ output, outputGap = null, detail = "", result = null }) {
+  const toneOf = toneReaderOf(detail, result);
   const lines = linesOf(output).map((text) => ({ text, tone: toneOf(text) }));
   if (!outputGap || !Number.isInteger(outputGap.afterLine) || !(outputGap.skippedLines > 0)) return lines;
   return lines.toSpliced(outputGap.afterLine, 0, { gap: outputGap.skippedLines });

@@ -15,6 +15,7 @@ export const HISTORY_TEXT = {
   exitCode: "código {code}",
   inFolder: "em {folder}",
   script: { one: "script de {count} linha", other: "script de {count} linhas" },
+  scriptLines: { one: "{count} linha", other: "{count} linhas" },
   moreSteps: { one: "+{count} passo", other: "+{count} passos" },
   copy: "copiar",
   moreLines: { one: "mais {count} linha", other: "mais {count} linhas" },

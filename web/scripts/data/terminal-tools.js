@@ -17,3 +17,8 @@ export const CODE_LANGUAGES = {
   md: "markdown", yml: "yaml", yaml: "yaml", toml: "ini", ini: "ini", sh: "bash", sql: "sql", lua: "lua",
   c: "c", h: "c", cpp: "cpp", graphql: "graphql", dockerfile: "dockerfile",
 };
+
+// The language of a script handed to its interpreter inside the command.
+export const INTERPRETER_LANGUAGES = {
+  python: "python", python3: "python", py: "python", node: "javascript", deno: "typescript", bun: "typescript", ruby: "ruby", bash: "bash", sh: "bash",
+};

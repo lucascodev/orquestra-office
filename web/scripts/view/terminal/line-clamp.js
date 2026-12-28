@@ -3,9 +3,9 @@ import { linePreviewOf } from "../../domain/terminal/line-preview.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { esc } from "../shared/escape-html.js";
 
+// In one line: inside a pre, a break here would show as an empty line.
 function toggleOf(hiddenCount) {
-  return `<button type="button" class="clamp-toggle" data-clamp-toggle aria-expanded="false">
-    <span class="when-closed">${esc(countPhrase(HISTORY_TEXT.moreLines, hiddenCount))}</span><span class="when-open">${HISTORY_TEXT.showLess}</span></button>`;
+  return `<button type="button" class="clamp-toggle" data-clamp-toggle aria-expanded="false"><span class="when-closed">${esc(countPhrase(HISTORY_TEXT.moreLines, hiddenCount))}</span><span class="when-open">${HISTORY_TEXT.showLess}</span></button>`;
 }
 
 // Lines already drawn, shown closed by their start and end; the middle opens in place, and stays open across redraws by its key.
