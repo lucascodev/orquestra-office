@@ -3,6 +3,7 @@ import { DEFAULT_SUBAGENT_TYPE, DELEGATION_PHASE } from "../domain/delegation-co
 import { createDelegations } from "../domain/delegations.js";
 
 const BRIEF_KIND = "brief";
+const NAMES_THE_AGENT = new Set([DELEGATION_PHASE.LAUNCHED, DELEGATION_PHASE.DELIVERED]);
 
 // Links each Agent call of a coordinator to the subagent it started: the subagent gets its role and task, and its history
 // opens with what it was asked to do.
@@ -32,7 +33,7 @@ export function createBriefSubagents({ store, history }) {
     if (!event?.sessionId) return;
     const { delegation } = event;
     if (delegation?.phase === DELEGATION_PHASE.REQUESTED) delegations.request(event.sessionId, delegation);
-    else if (delegation?.phase === DELEGATION_PHASE.LAUNCHED) launched(event, delegation);
+    else if (NAMES_THE_AGENT.has(delegation?.phase)) launched(event, delegation);
     else if (event.kind === "subagent-start") started(event);
   }
 

@@ -1,5 +1,7 @@
 import { agentKeyOf } from "../domain/agent-key.js";
+import { DELEGATION_PHASE } from "../domain/delegation-constants.js";
 import { officeActionEvent } from "../domain/office-action-event.js";
+import { subagentStopEvent } from "../domain/subagent-stop-event.js";
 import { createBriefSubagents } from "./brief-subagents.js";
 import { withTestOutcome } from "./with-test-outcome.js";
 import { withTestResult } from "../../work/application/with-test-result.js";
@@ -50,6 +52,14 @@ export function createRecordActivity({ store, history, images = null, parseTestO
     }
   }
 
+  // Some subagents, such as the one that reads web pages for the coordinator, send no end of their own: the call that
+  // waited for one coming back is then the only word that it delivered.
+  function endDelivered(event) {
+    const delegation = event?.delegation;
+    if (delegation?.phase !== DELEGATION_PHASE.DELIVERED) return;
+    store.apply(subagentStopEvent({ source: event.source, sessionId: event.sessionId, agentId: delegation.agentId, cwd: event.cwd, projectRoot: event.projectRoot }, event.at));
+  }
+
   function record(event, historyItem, narration = null) {
     store.apply(withTestOutcome(withTestResult(event, parseTestOutput)));
     if (narration) addNarration(narration, historyItem);
@@ -59,6 +69,7 @@ export function createRecordActivity({ store, history, images = null, parseTestO
       attachToolImages(narration);
     }
     briefs.see(event);
+    endDelivered(event);
   }
 
   function note(actor, described, noted) {

@@ -1,4 +1,5 @@
 import { AGENT_ACTION } from "../office/domain/agent-actions.js";
+import { subagentStopEvent } from "../office/domain/subagent-stop-event.js";
 import { TOOL_PHASE } from "../office/domain/tool-order.js";
 import { PLAN_TOOL } from "../shared/claude/tool-names.js";
 import { PATH_LIMIT } from "../shared/text/field-limits.js";
@@ -108,7 +109,7 @@ export function normalizeClaudeEvent(payload, now = Date.now()) {
     case "SubagentStart":
       return { ...base(payload, now), kind: "subagent-start", status: "working", ...named(AGENT_ACTION.TASK_STARTED) };
     case "SubagentStop":
-      return { ...base(payload, now), kind: "subagent-stop", status: "break", ...named(AGENT_ACTION.TASK_DELIVERED), endsTurn: true };
+      return subagentStopEvent(base(payload, now), now);
     case "SessionEnd":
       return { ...base(payload, now), kind: "session-end", status: "idle", ...named(AGENT_ACTION.SESSION_CLOSED) };
     default:

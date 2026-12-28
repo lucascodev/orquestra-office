@@ -6,6 +6,7 @@ const AGENT_TYPE_LIMIT = 40;
 const DESCRIPTION_LIMIT = 160;
 const PROMPT_LIMIT = 4_000;
 const TOOL_USE_ID_LIMIT = 100;
+const DELIVERED_STATUS = "completed";
 const AGENT_ID = /^[\w-]{1,64}$/;
 // The tool result of a background launch says "agentId: a87a33c0fcdae7c66" in its text when the structured field is missing.
 const AGENT_ID_IN_TEXT = /\bagentId:\s*([\w-]{1,64})/;
@@ -34,11 +35,15 @@ function briefOf(payload) {
   };
 }
 
-// What the coordinator asked of a subagent: requested when the Agent call starts, launched once its result names the agent.
+// A call that waited for its subagent comes back with the report; one sent to the background comes back at once.
+const phaseOfResult = (response) => (response?.status === DELIVERED_STATUS ? DELEGATION_PHASE.DELIVERED : DELEGATION_PHASE.LAUNCHED);
+
+// What the coordinator asked of a subagent: requested when the Agent call starts, then launched or delivered once its
+// result names the agent.
 export function claudeDelegationOf(payload) {
   if (!DELEGATE_TOOLS.has(payload?.tool_name)) return null;
   if (payload.hook_event_name === "PreToolUse") return { phase: DELEGATION_PHASE.REQUESTED, ...briefOf(payload) };
   if (payload.hook_event_name !== "PostToolUse") return null;
   const agentId = launchedAgentIdOf(payload.tool_response);
-  return agentId ? { phase: DELEGATION_PHASE.LAUNCHED, agentId, ...briefOf(payload) } : null;
+  return agentId ? { phase: phaseOfResult(payload.tool_response), agentId, ...briefOf(payload) } : null;
 }
