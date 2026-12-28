@@ -7,15 +7,14 @@ import { areaCensus } from "../domain/office/area-census.js";
 import { canReceiveMessages } from "../domain/office/can-receive-messages.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
 import { islandFacts } from "../domain/office/island-facts.js";
-import { shortcutTarget } from "../domain/office/page-shortcuts.js";
 import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
 import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
+import { listenForAgentShortcuts } from "./agent-shortcuts.js";
 import { createDockTabs } from "./dock-tabs.js";
-import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
 import { createPagePanels } from "./page-panels.js";
@@ -240,32 +239,10 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   const palette = createPageSearch({ hud, entriesNow: searchEntriesNow, onAgent: followFromSearch, onRoom: goToRoomFromSearch, actions: SEARCH_ACTIONS });
 
-  // With nobody pointed at, opened or followed, the search is where an agent is chosen.
-  const withTargetAgent = (act) => () => {
-    const agentKey = shortcutTarget({ peekedKey: peek.pointedKey(), openKey: drawer.openAgentKey(), followedKey: headquarters?.followedKey() });
-    if (agentKey) act(agentKey);
-    else palette.open();
-  };
-
-  function toggleFollowing(agentKey) {
-    if (headquarters?.followedKey() === agentKey) headquarters.stopFollowing();
-    else headquarters?.follow(agentKey);
-  }
-
-  // Opening again the sheet that is already open would throw away what was being written in it.
-  function writeTo(agentKey) {
-    peek.hide();
-    if (drawer.openAgentKey() === agentKey) drawer.focusOn("message");
-    else openAgent(agentKey, { opener: headquarters?.tagOf(agentKey), focus: "message" });
-  }
-
-  const PAGE_SHORTCUT_ACTIONS = {
-    request: goToRequest,
-    follow: withTargetAgent(toggleFollowing),
-    write: withTargetAgent(writeTo),
-    help: () => shortcutsDialog.show(),
-  };
-  listenForPageShortcuts((shortcut) => PAGE_SHORTCUT_ACTIONS[shortcut](), { areOn: shortcutsDialog.areOn });
+  listenForAgentShortcuts({
+    headquarters, peek, drawer, shortcutsDialog, onRequest: goToRequest, onSearch: palette.open,
+    onWrite: (agentKey) => openAgent(agentKey, { opener: headquarters?.tagOf(agentKey), focus: "message" }),
+  });
 
   hud.querySelector("[data-new-session]").addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
   hud.querySelector("[data-open-plugins]").addEventListener("click", () => pluginsDialog.show());
