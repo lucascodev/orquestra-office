@@ -30,7 +30,7 @@
 .hq-labels[data-detail="compact"] .area-label { padding: 0 4px; font-size: 9px; opacity: 0.85; }
 
 /* Floating panels. The layer lets the map take every press that does not land on a panel. */
-.hq-hud { --hq-gap: var(--space-6); --hq-left-width: 220px; --hq-capsule-height: 40px; --hq-capsule-width: 268px; --hq-search-height: 34px; position: absolute; inset: 0; z-index: 2; pointer-events: none; font-size: 13px; }
+.hq-hud { --hq-gap: var(--space-6); --hq-left-width: 220px; --hq-capsule-height: 40px; --hq-capsule-width: 268px; --hq-search-height: 34px; --hq-legend-height: 250px; position: absolute; inset: 0; z-index: 2; pointer-events: none; font-size: 13px; }
 .hq-hud > * { pointer-events: auto; }
 .hq-panel { border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating); box-shadow: var(--shadow-popover); }
 .hq-heading { margin: var(--space-3) var(--space-4) var(--space-1); color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -50,6 +50,11 @@
 .hq-site-link:hover { color: var(--accent); }
 .hq-connection { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hq-devices-icon { display: none; }
+/* Without room beside the accounts, the buttons keep only their icons and the connection is cut short. */
+.hq-capsule.is-tight { min-width: 0; max-width: var(--hq-capsule-room); }
+.hq-capsule.is-tight .btn { flex: none; }
+.hq-capsule.is-tight .hq-devices-icon { display: block; }
+.hq-capsule.is-tight :is(.hq-devices-label, .hq-memory-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hq-dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--muted); }
 .hq-dot[data-tone="live"] { background: var(--success); }
 .hq-dot[data-tone="demo"] { background: var(--info); }
@@ -91,7 +96,7 @@
 .hq-search-help { margin: 0; padding: var(--space-4) 14px; border-top: 1px solid var(--border); color: var(--subtle); font-size: 11px; }
 
 /* The agents card holds the left column, from under the search to above the legend. */
-.hq-agents { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-capsule-height) - var(--hq-search-height) - 330px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-4) var(--space-5); font-size: 12px; }
+.hq-agents { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-gap) * 4 - var(--hq-capsule-height) - var(--space-4) - var(--hq-search-height) - var(--hq-legend-height)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-4) var(--space-5); font-size: 12px; }
 .hq-agents > .hq-heading { margin: 0 var(--space-2); }
 .hq-agents-project { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0 0 var(--space-4); border-left: 2px solid var(--project); }
 .hq-agents-head { display: flex; align-items: center; gap: var(--space-3); }

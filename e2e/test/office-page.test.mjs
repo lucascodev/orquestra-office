@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { launchBrowser } from "../support/browser.mjs";
 import { findChrome } from "../support/chrome-path.mjs";
-import { countMapColors, findOverflow, openDemoOffice, PHONE, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
+import { areApart, countMapColors, findOverflow, openDemoOffice, PHONE, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
 import { startOffice } from "../support/office-server.mjs";
 
 const MIN_MAP_COLORS = 500;
@@ -21,6 +21,7 @@ const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
 const ALERT = '[data-slot="alert"]';
 const DRAWER = '[data-slot="drawer"]';
 const FOLLOWING = '[data-slot="following"]';
+const NEIGHBOUR_PANELS = [[".hq-capsule", ".hq-accounts"], [".hq-agents", ".hq-legend"]];
 
 const chromePath = findChrome();
 const isOptional = !process.env.CI;
@@ -39,6 +40,15 @@ function standInAnotherTab() {
     }
     close() {}
   };
+}
+
+// Fonts change from one system to another, and some are this much wider than the one the page was drawn with.
+function useWiderLetters() {
+  addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "* { letter-spacing: 0.08em !important; }";
+    document.head.append(style);
+  });
 }
 
 describe("the office page in a real browser", { skip }, () => {
@@ -133,6 +143,14 @@ describe("the office page in a real browser", { skip }, () => {
     await page.evaluate(() => window.shownNotices.find(({ tag }) => tag.startsWith("needs-you:")).dispatchEvent(new Event("click")));
     assert.ok(title.startsWith(await waitForSheet(page)));
   }, { beforeLoad: standInAnotherTab }));
+
+  test("with wider letters no panel covers another", () => withPage(undefined, async (page) => {
+    for (const [first, second] of NEIGHBOUR_PANELS) {
+      await page.waitFor(`${first} and ${second} to stand apart`, areApart, first, second);
+    }
+    await page.click("[data-open-memory]");
+    await waitUntilOpen(page, "#memory");
+  }, { beforeLoad: useWiderLetters }));
 
   test("fits a phone without going over the sides", () => withPage(PHONE, async (page) => {
     assert.deepEqual(await findOverflow(page), [], "the map screen");
