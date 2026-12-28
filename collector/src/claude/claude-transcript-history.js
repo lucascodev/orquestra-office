@@ -1,6 +1,7 @@
 import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { clip } from "../shared/text/clip.js";
 import { claudeHistoryEntry } from "./claude-history-entry.js";
+import { transcriptBlocksOf, transcriptRecordOf, transcriptTimeOf } from "./transcript-record.js";
 
 const TEXT_LIMIT = 4_000;
 const ENTRY_LIMIT = 200;
@@ -9,21 +10,6 @@ const SYSTEM_TEXT = /^\s*<|^\s*Caveat:|^\s*\[Request interrupted/;
 const NARRATION = "narration";
 const REPLY = "reply";
 
-const parsedOrNull = (line) => {
-  try {
-    return JSON.parse(line);
-  } catch {
-    // A line cut where the read began, or one still being written, says nothing the history needs.
-    return null;
-  }
-};
-
-const timeOf = (record, fallback) => {
-  const at = Date.parse(record?.timestamp);
-  return Number.isFinite(at) ? at : fallback;
-};
-
-const blocksOf = (record) => (Array.isArray(record.message?.content) ? record.message.content : []);
 const textOfContent = (content) => (typeof content === "string" ? content : Array.isArray(content) ? content.filter((block) => block?.type === "text").map((block) => block.text).join("\n") : "");
 
 function typedPromptOf(record) {
@@ -50,11 +36,11 @@ export function claudeTranscriptHistory(lines, now = Date.now()) {
   };
   const payloadOf = (record, fields) => ({ session_id: String(record.sessionId ?? "transcript"), cwd: record.cwd, ...fields });
 
-  for (const record of lines.map(parsedOrNull)) {
+  for (const record of lines.map(transcriptRecordOf)) {
     if (!record || (record.type !== "user" && record.type !== "assistant")) continue;
-    const at = timeOf(record, now);
+    const at = transcriptTimeOf(record, now);
     if (record.type === "assistant") {
-      for (const block of blocksOf(record)) {
+      for (const block of transcriptBlocksOf(record)) {
         if (block?.type === "text" && typeof block.text === "string" && block.text.trim()) {
           entries.push({ at, kind: NARRATION, text: clip(redactSecrets(block.text.trim()), TEXT_LIMIT), detail: "" });
         }
@@ -74,7 +60,7 @@ export function claudeTranscriptHistory(lines, now = Date.now()) {
       if (made?.entry) entries.push(made.entry);
       continue;
     }
-    for (const block of blocksOf(record)) {
+    for (const block of transcriptBlocksOf(record)) {
       if (block?.type !== "tool_result" || !toolIndex.has(block.tool_use_id)) continue;
       const call = calls.get(block.tool_use_id);
       const failed = block.is_error === true;

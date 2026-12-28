@@ -2,6 +2,7 @@ import { agentKeyOf } from "../office/domain/agent-key.js";
 import { redactSecrets } from "../work/domain/values/redact-secrets.js";
 import { clip } from "../shared/text/clip.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
+import { transcriptRecordOf, transcriptTimeOf } from "./transcript-record.js";
 
 // Where Claude Code keeps its sessions, under the user's home: the collector reads only below it.
 const PROJECTS_MARKER = "/.claude/projects/";
@@ -40,21 +41,12 @@ export function claudeTranscriptAgentKeyOf(payload) {
   return agentKeyOf({ source: "claude", sessionId: claudeSessionIdOf(payload), agentId: payload?.agent_id ? String(payload.agent_id) : null });
 }
 
-function parsedOrNull(line) {
-  try {
-    return JSON.parse(line);
-  } catch {
-    // A line cut by a write still in progress, or not JSON at all, says nothing the history needs.
-    return null;
-  }
-}
-
 function narrationOf(record, now) {
   if (record?.type !== "assistant" || !Array.isArray(record.message?.content)) return [];
-  const at = Date.parse(record.timestamp);
+  const at = transcriptTimeOf(record, now);
   return record.message.content
     .filter((block) => block?.type === "text" && typeof block.text === "string" && block.text.trim())
-    .map((block) => ({ at: Number.isFinite(at) ? at : now, kind: NARRATION, text: clip(redactSecrets(block.text.trim()), TEXT_LIMIT), detail: "" }));
+    .map((block) => ({ at, kind: NARRATION, text: clip(redactSecrets(block.text.trim()), TEXT_LIMIT), detail: "" }));
 }
 
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
@@ -99,7 +91,7 @@ function toolImagesOf(record) {
 // What the agent wrote to the user between its tools, with secrets masked, the images you sent with your messages and the
 // images its tools gave back.
 export function claudeTranscriptNewsOf(lines, now = Date.now()) {
-  const records = lines.map(parsedOrNull);
+  const records = lines.map(transcriptRecordOf);
   return {
     narration: records.flatMap((record) => narrationOf(record, now)),
     promptImages: records.flatMap(promptImagesOf),
