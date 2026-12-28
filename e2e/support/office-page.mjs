@@ -20,6 +20,12 @@ export const waitUntilHidden = (page, selector) =>
 export const waitForSheet = (page) =>
   page.waitFor("the sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
 
+/** Runs in the page: whether two panels do not touch each other. */
+export function areApart(first, second) {
+  const [a, b] = [first, second].map((selector) => document.querySelector(selector).getBoundingClientRect());
+  return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+}
+
 /** How many different colours the map has, without the panels over it. A map that was not drawn has one or two. */
 export async function countMapColors(page) {
   await page.evaluate(() => { document.querySelector(".hq-hud").style.visibility = "hidden"; });
