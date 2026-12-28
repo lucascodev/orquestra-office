@@ -1,10 +1,11 @@
 export const WORK_TABS_LABEL = "Seções da ficha";
 
-export const WORK_TAB_NAMES = { now: "Agora", todos: "Tarefas", plan: "Plano", tests: "Testes" };
+export const WORK_TAB_NAMES = { now: "Agora", todos: "Tarefas", plan: "Plano", tests: "Testes", changes: "Mudanças" };
 
 export const WORK_TAB_HINTS = {
   progress: "{done} de {total} feitas",
-  failed: "a última rodada falhou",
+  files: { one: "1 arquivo", other: "{count} arquivos" },
+  alerts: { tests: "a última rodada falhou", changes: "outra sessão mudou o mesmo arquivo" },
 };
 
 export const CHECKLIST_TEXT = {

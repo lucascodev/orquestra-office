@@ -1,10 +1,16 @@
+import { CHANGES_TEXT } from "../../data/text/pt-br/changes.js";
 import { MEMORY_TEXT } from "../../data/text/pt-br/memory.js";
 import { THEMES, themeById } from "../../data/themes.js";
+import { WORK_MARKS } from "../../data/work-marks.js";
 import { queuedText } from "../../domain/office/queued-messages.js";
+import { countPhrase } from "../../domain/text/count-phrase.js";
+import { fillPhrase } from "../../domain/text/fill-phrase.js";
+import { joinNames } from "../../domain/text/join-names.js";
 import { STATUS } from "../office/status-display.js";
 import { esc } from "../shared/escape-html.js";
 import { formatCost, formatTokens } from "../shared/format.js";
 import { icon } from "../shared/icons.js";
+import { renderChangeCounts } from "./change-counts-view.js";
 
 const COST_NOTE = "Estimativa do próprio Claude Code, a preço de tabela.";
 const CLOSE_NOTE = "Fechar tira a ilha do mapa. Ela volta sozinha quando uma sessão desta pasta trabalhar de novo.";
@@ -32,6 +38,10 @@ export function renderIslandShell() {
       <section class="hq-island-part" aria-labelledby="hq-island-day-title">
         <h3 class="hq-heading" id="hq-island-day-title">Hoje nesta ilha</h3>
         <dl class="hq-island-day" data-slot="day"></dl>
+      </section>
+      <section class="hq-island-part" aria-labelledby="hq-island-changes-title">
+        <h3 class="hq-heading" id="hq-island-changes-title">${CHANGES_TEXT.islandTitle}</h3>
+        <div class="hq-island-changes" data-slot="changes"></div>
       </section>
       <section class="hq-island-part" aria-labelledby="hq-island-memory-title">
         <h3 class="hq-heading" id="hq-island-memory-title">${MEMORY_TEXT.islandTitle}</h3>
@@ -102,6 +112,15 @@ function memberItem(member) {
 export function renderIslandTeam(team) {
   if (team.length === 0) return `<li class="hq-empty">${NOBODY_HERE}</li>`;
   return team.map(memberItem).join("");
+}
+
+function conflictLine({ path, names }) {
+  return `<p class="change-conflict"><span class="work-mark" data-signal="conflict" aria-hidden="true">${WORK_MARKS.conflict}</span> ${esc(fillPhrase(CHANGES_TEXT.islandConflict, { names: joinNames(names), path }))}</p>`;
+}
+
+export function renderIslandChanges(changes) {
+  if (!changes) return `<p>${CHANGES_TEXT.islandEmpty}</p>`;
+  return `<p title="${esc(CHANGES_TEXT.islandNote)}">${countPhrase(CHANGES_TEXT.files, changes.files)} ${renderChangeCounts(changes)}</p>${changes.conflicts.map(conflictLine).join("")}`;
 }
 
 export const renderIslandMemory = (count) => esc(MEMORY_TEXT.islandCount(count));

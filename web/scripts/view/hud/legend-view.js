@@ -25,6 +25,7 @@ const WORK_ITEMS = [
   `<li class="hq-legend-work">${workMark("checklist", `${WORK_MARKS.checklist} ${WORK_TEXT.checklistSample}`)} ${esc(WORK_TEXT.checklist)}</li>`,
   `<li>${workMark("testing")} ${esc(WORK_TEXT.testing)}${MARK_SEPARATOR}${workMark("writing-tests")} ${esc(WORK_TEXT.writing)}</li>`,
   `<li>${workMark("tests-passed")}${RESULT_SEPARATOR}${workMark("tests-failed")} ${esc(WORK_TEXT.results)}</li>`,
+  `<li>${workMark("conflict")} ${esc(WORK_TEXT.conflict)}</li>`,
 ];
 
 export function renderLegend() {

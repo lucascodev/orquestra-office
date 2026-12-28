@@ -79,13 +79,13 @@ function renderNow({ agentName, canReceiveMessages, isLive, isFollowed, liveSess
       ${canReceiveMessages ? renderComposer({ agentName, hint: hintOf(isLive, hasMod), hasMod, sessionOptions: isLive ? { model: liveSession?.model ?? null, mode: liveSession?.mode ?? null } : null }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
 }
 
-const WORK_PANELS = ["todos", "plan", "tests"];
+const WORK_PANELS = ["todos", "plan", "tests", "changes"];
 
 function workPanel(id) {
   return `<div class="work-panel" role="tabpanel" id="${workPanelId(id)}" aria-labelledby="${workTabId(id)}" tabindex="0" data-work-panel="${id}" hidden><div data-slot="${id}"></div></div>`;
 }
 
-// With the tabs, what was the whole drawer becomes the Agora tab, and the list, the plan and the tests get one tab each.
+// With the tabs, what was the whole drawer becomes the Agora tab, and the list, the plan, the tests and the changes get one tab each.
 function renderTabbedBody(options) {
   return `<div class="work-tabs" role="tablist" aria-label="${WORK_TABS_LABEL}" data-slot="work-tabs"></div>
       <div class="work-panel work-panel-now" role="tabpanel" id="${workPanelId(FIRST_TAB)}" aria-labelledby="${workTabId(FIRST_TAB)}" data-work-panel="${FIRST_TAB}">
@@ -95,7 +95,7 @@ function renderTabbedBody(options) {
 }
 
 // The drawer of the headquarters, as in the approved mock-up: who, what now, follow and interrupt, the terminal, then the message.
-// A Claude Code session also gets the tabs for its list, its plan and its tests.
+// A Claude Code session also gets the tabs for its list, its plan, its tests and its changes.
 export function renderDrawerShell({ hasWorkTabs = false, ...options }) {
   return `<header class="panel-head sheet-head hq-drawer-head">
       <div class="sheet-identity" data-slot="identity"></div>

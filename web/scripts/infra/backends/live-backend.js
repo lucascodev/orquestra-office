@@ -84,6 +84,7 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     uploadAttachment: (file) => officeApi.uploadAttachment(file),
     loadHistory: (agent) => officeApi.loadHistory(agent.key),
     loadPlan: (agent) => officeApi.loadPlan(agent.key),
+    loadChanges: (agent) => officeApi.loadChanges(agent.key),
     closeProject: (projectKey) => officeApi.closeProject(projectKey),
     openSession,
     watchTerminal: (agent, session, handlers) => runnerClient.watch(session.id, handlers),

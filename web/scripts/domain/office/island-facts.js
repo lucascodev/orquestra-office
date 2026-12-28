@@ -1,6 +1,7 @@
 import { agentWorkSummaryOf } from "../work-signals/agent-work-summary.js";
 import { statusOf } from "./agent-status.js";
 import { STATUS_PRIORITY, statusGroupOf } from "./area-census.js";
+import { islandChanges } from "./island-changes.js";
 import { needsYou } from "./project-order.js";
 import { queuedCountOf } from "./queued-messages.js";
 
@@ -36,6 +37,7 @@ export function islandFacts(project, outbox) {
     name: project.name,
     themeId: project.template,
     day: dayOf(project, agents),
+    changes: islandChanges(agents),
     team: agents.map((agent) => memberOf(agent, outbox)).sort(mostUrgentFirst),
   };
 }

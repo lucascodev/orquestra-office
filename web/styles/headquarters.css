@@ -91,7 +91,7 @@
 .hq-search-help { margin: 0; padding: var(--space-4) 14px; border-top: 1px solid var(--border); color: var(--subtle); font-size: 11px; }
 
 /* The agents card holds the left column, from under the search to above the legend. */
-.hq-agents { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-capsule-height) - var(--hq-search-height) - 330px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-4) var(--space-5); font-size: 12px; }
+.hq-agents { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-capsule-height) - var(--hq-search-height) - 350px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-4) var(--space-5); font-size: 12px; }
 .hq-agents > .hq-heading { margin: 0 var(--space-2); }
 .hq-agents-project { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0 0 var(--space-4); border-left: 2px solid var(--project); }
 .hq-agents-head { display: flex; align-items: center; gap: var(--space-3); }
@@ -374,11 +374,12 @@
 /* sinais no mapa */
 /* The tests and the checklist on the tag over the figure, in the legend, in the island's sheet and in the day's timeline.
    Each signal has its own mark besides its colour, and the marks are kept as text glyphs, never as colour emoji. */
-:root { --signal-writing: #c7a6ff; }
+:root { --signal-writing: #c7a6ff; --signal-conflict: #ffa657; }
 [data-signal="testing"] { --signal-color: var(--info); }
 [data-signal="tests-failed"] { --signal-color: var(--danger); }
 [data-signal="tests-passed"], [data-signal="plan-approved"] { --signal-color: var(--success); }
 [data-signal="writing-tests"] { --signal-color: var(--signal-writing); }
+[data-signal="conflict"] { --signal-color: var(--signal-conflict); }
 [data-signal="checklist"] { --signal-color: var(--accent); }
 .work-mark, .name-tag-signal-mark { color: var(--signal-color, var(--muted)); font-family: var(--font-sans), "Segoe UI Symbol"; font-weight: 700; font-variant-emoji: text; }
 
@@ -411,14 +412,15 @@
 }
 
 /* ficha: abas */
-/* The agent's sheet with the tabs Agora, Tarefas, Plano and Testes, and the plan waiting for approval in the alert and the card. */
-.work-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); padding: 3px; border-radius: 8px; background: var(--bg-canvas); }
-.work-tab { all: unset; position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+/* The agent's sheet with the tabs Agora, Tarefas, Plano, Testes and Mudanças, and the plan waiting for approval in the alert and the card. */
+.work-tabs { display: flex; gap: var(--space-1); padding: 3px; overflow-x: auto; scrollbar-width: none; border-radius: 8px; background: var(--bg-canvas); }
+.work-tab { all: unset; position: relative; box-sizing: border-box; display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .work-tab:hover { color: var(--text); }
 .work-tab[aria-selected="true"] { background: var(--bg-selected); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
 .work-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .work-tab-count { color: var(--muted); font: 11px var(--font-mono); }
 .work-tab-alert { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--danger); }
+.work-tab-alert[data-alert="changes"] { background: var(--signal-conflict); }
 
 .hq-drawer-body.has-work-tabs > .work-panel-now { display: flex; flex: 1 0 auto; flex-direction: column; gap: 10px; min-height: 0; }
 .work-panel { flex: 1 0 auto; min-width: 0; }
@@ -528,3 +530,30 @@ code.work-row-text { font: 12px var(--font-mono); }
   .hq-plan-decision .hq-alert-row .spacer { display: none; }
   .hq-plan-decision .btn-ghost { order: 3; width: 100%; }
 }
+
+/* ficha: mudanças */
+/* The files an agent changed, each opening on its diff with the line numbers, and the sum of them on the island's sheet. */
+.change-counts { flex: none; font: 11px var(--font-mono); font-variant-ligatures: none; white-space: nowrap; }
+.change-counts b { font-weight: 600; }
+.change-counts .add { color: var(--success); }
+.change-counts .del { color: var(--danger); }
+.change-total { display: flex; align-items: baseline; gap: var(--space-4); margin: 0; }
+.change-files { display: flex; flex-direction: column; gap: var(--space-2); }
+.change-file { border: 1px solid var(--border); border-radius: 8px; background: var(--bg-canvas); }
+.change-file > summary { display: flex; align-items: center; gap: var(--space-4); min-height: 36px; padding: 0 var(--space-4); border-radius: 8px; cursor: pointer; }
+.change-file > summary:hover { background: var(--bg-hover); }
+.change-file > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.change-file .badge { height: 18px; padding: 0 6px; font-size: 11px; color: var(--muted); }
+.change-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.change-conflict { margin: 0; color: var(--signal-conflict); font-size: 12px; overflow-wrap: anywhere; }
+.change-file > .change-conflict { padding: var(--space-2) var(--space-4); }
+.change-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.change-list > li + li { border-top: 1px solid var(--border); }
+.change-list .work-muted { margin: 0; padding: 0 var(--space-4) var(--space-3); }
+.change-when { margin: 0; padding: var(--space-3) var(--space-4); color: var(--subtle); font-size: 11px; }
+.change-diff { max-height: 420px; margin: 0; padding: 0 0 var(--space-3); overflow: auto; }
+.change-diff:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.change-diff .diff-number { display: inline-block; width: 4ch; margin-right: var(--space-3); color: var(--subtle); text-align: right; user-select: none; }
+.change-diff .diff-gap { display: block; padding: 0 var(--space-4); color: var(--subtle); }
+.hq-island-changes { display: flex; flex-direction: column; gap: var(--space-2); color: var(--muted); }
+.hq-island-changes p { margin: 0; }

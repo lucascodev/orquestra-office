@@ -1,8 +1,11 @@
+import { conflictsOf } from "../office/agent-changes.js";
 import { newArrivals, requesterOf } from "../office/pending-queue.js";
 import { isWorking, statusOf } from "../office/agent-status.js";
+import { joinNames } from "../text/join-names.js";
 import { lastTestRunOf } from "../work-sheet/test-fields.js";
 
-export const NOTICE_KINDS = Object.freeze(["needs-you", "turn-finished", "error", "tests-failed"]);
+const SAME_FILE = "same-file";
+export const NOTICE_KINDS = Object.freeze(["needs-you", "turn-finished", "error", "tests-failed", SAME_FILE]);
 
 const LONG_TURN_MS = 60_000;
 // The status and the request of one same question reach the page as two states, a moment apart.
@@ -28,11 +31,14 @@ function turnStartOf(agent, before, now) {
   return before.turnStartedAt ?? now;
 }
 
+const conflictIdOf = ({ path, withAgentKeys }) => [path, ...withAgentKeys].join("\n");
+
 const factsOf = (agent, before, now) => ({
   status: statusOf(agent),
   turnStartedAt: turnStartOf(agent, before, now),
   lastRunAt: lastTestRunOf(agent.tests)?.finishedAt ?? null,
   askedAt: before?.askedAt ?? null,
+  conflictIds: new Set(conflictsOf(agent).map(conflictIdOf)),
 });
 
 function asksNow(agent, before, hasNewRequest, now) {
@@ -49,6 +55,11 @@ function hasFinishedLongTurn(agent, before, now) {
 function hasNewFailedRun(agent, before) {
   const run = lastTestRunOf(agent.tests);
   return run !== null && !run.isOk && run.finishedAt !== null && run.finishedAt !== before.lastRunAt;
+}
+
+// Both sides of a conflict know about it; only the first of them, by key, tells, in the name of all.
+function newConflictOf(agent, before) {
+  return conflictsOf(agent).find((conflict) => !before.conflictIds.has(conflictIdOf(conflict)) && conflict.withAgentKeys.every((key) => agent.key < key)) ?? null;
 }
 
 function changesOf(agent, before, now) {
@@ -83,6 +94,8 @@ export function observeOffice(memory, { mode, projects, pending }, now) {
     for (const kind of [...(asks ? ["needs-you"] : []), ...changesOf(agent, before, now)]) {
       notices.push({ kind, agentKey: agent.key, agentName, projectName, tag: `${kind}:${agent.key}` });
     }
+    const conflict = before && newConflictOf(agent, before);
+    if (conflict) notices.push({ kind: SAME_FILE, agentKey: agent.key, agentName: joinNames([agentName, ...conflict.withNames]), projectName, tag: `${SAME_FILE}:${agent.key}` });
   }
 
   return { memory: { office, agents, requestIds: new Set(pending.map(({ id }) => id)) }, notices };

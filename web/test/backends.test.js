@@ -5,7 +5,7 @@ import { createDemoBackend } from "../scripts/infra/backends/demo-backend.js";
 import { createLiveBackend } from "../scripts/infra/backends/live-backend.js";
 
 const BACKEND_METHODS = [
-  "addMarketplace", "closeProject", "decide", "forgetNote", "installPlugin", "interruptSession", "listDevices", "listPlugins", "loadDoc", "loadHistory", "loadLibrary", "loadMemory", "loadPlan", "loadToolbox", "openSession",
+  "addMarketplace", "closeProject", "decide", "forgetNote", "installPlugin", "interruptSession", "listDevices", "listPlugins", "loadChanges", "loadDoc", "loadHistory", "loadLibrary", "loadMemory", "loadPlan", "loadToolbox", "openSession",
   "pairDevice", "revokeDevice", "saveNote", "searchDocs", "sendMessage", "setPluginEnabled", "setSessionOption", "setTemplate", "start", "stopSession", "uploadAttachment", "watchTerminal",
 ];
 const LIVE_SESSION = { id: "run-1", sessionId: "a1", cwd: "c:/demo", status: "working" };
@@ -90,7 +90,7 @@ describe("data source", () => {
     await createDataSource((state) => states.push(state)).start([backend]);
     assert.deepEqual(states, [{
       mode: "fake", projects: {}, pending: [], outbox: {}, usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
-      memory: { counts: {}, version: 0 }, library: { counts: {} }, inbox: [], runner: { isAvailable: true, liveAgents: { [LIVE_AGENT]: "working" }, liveOptions: { [LIVE_AGENT]: { model: null, mode: null } } },
+      memory: { counts: {}, version: 0 }, library: { counts: {} }, changes: {}, inbox: [], runner: { isAvailable: true, liveAgents: { [LIVE_AGENT]: "working" }, liveOptions: { [LIVE_AGENT]: { model: null, mode: null } } },
     }]);
   });
 });

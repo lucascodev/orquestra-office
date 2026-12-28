@@ -1,9 +1,11 @@
+import { changesOverview } from "../domain/work-sheet/changes-overview.js";
 import { checklistProgress } from "../domain/work-sheet/checklist-progress.js";
 import { planStatus } from "../domain/work-sheet/plan-status.js";
 import { testsOverview } from "../domain/work-sheet/tests-overview.js";
 import { hasWorkTabs } from "../domain/work-sheet/work-tabs.js";
 import { agentMark, originOf } from "../view/office/agent-badges.js";
 import { renderDrawerIdentity, renderDrawerShell, renderDrawerStatus } from "../view/sheet/agent-sheet-view.js";
+import { renderChangesTab } from "../view/sheet/changes-tab-view.js";
 import { renderChecklistTab } from "../view/sheet/checklist-tab-view.js";
 import { renderPlanTab } from "../view/sheet/plan-tab-view.js";
 import { renderTestsTab } from "../view/sheet/tests-tab-view.js";
@@ -28,6 +30,7 @@ const DRAWER_SHEET = {
   tabs: (tabs) => renderWorkTabs(tabs),
   todos: (agent) => renderChecklistTab(checklistProgress(agent.checklist), { isClaudeSubagent: agent.kind === "subagent" && agent.source === "claude" }),
   plan: (agent, loaded) => renderPlanTab(planStatus(agent.plan), { text: loaded.text, loading: loaded.loading }),
+  changes: (agent, loaded) => renderChangesTab(loaded.files && changesOverview(agent, loaded.files), loaded.loading),
   tests: (agent, day) => renderTestsTab(testsOverview(agent.tests, day)),
 };
 
