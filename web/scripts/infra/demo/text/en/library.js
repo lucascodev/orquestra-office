@@ -1,0 +1,8 @@
+export const DEMO_DOCS = [
+  ["README.md", "Start here", "What the project does and how to run it on your machine.\n\n## Run\n\n```sh\nnpm install\nnpm run dev\n```\n\n## Commands\n\n| Command | What it does |\n|---|---|\n| `npm test` | Runs the tests |\n| `npm run build` | Builds the production version |\n\n## Read next\n\n- [Architecture](docs/architecture.md): how the code is divided.\n- [How to release](docs/deploy.md#before-releasing): what to check before a version."],
+  ["CHANGELOG.md", "Changes", "## 1.4.0\n\n- Discount coupon at checkout.\n- Search that ignores accents.\n\n## 1.3.0\n\n- E-mails go out through a queue."],
+  ["docs/architecture.md", "Architecture", "The layers depend only inward: **domain**, use cases, adapters and screens.\n\n## Domain\n\nThe rules of an order, with no database or screen.\n\n## Use cases\n\n```js\nexport async function closeOrder({ orders, queue }, id) {\n  const order = await orders.find(id);\n  await queue.send(\"confirmation\", order.close());\n}\n```\n\n## Adapters\n\nThe database and the queue. The choices are in [Database](decisions/0001-database.md) and [E-mail queue](decisions/0002-email-queue.md)."],
+  ["docs/deploy.md", "How to release", "## Before releasing\n\n- [x] Tests passing\n- [ ] Migration reviewed\n\n## Release\n\n1. Create the version tag.\n2. Watch the test environment for ten minutes.\n\n## Roll back\n\nRelease the previous tag again."],
+  ["docs/decisions/0001-database.md", "0001 Database", "**Decision:** Postgres.\n\n**Why:** reports with joins, and transactions in the payment."],
+  ["docs/decisions/0002-email-queue.md", "0002 E-mail queue", "**Decision:** e-mails go out through a queue, so an order does not wait for them."],
+];

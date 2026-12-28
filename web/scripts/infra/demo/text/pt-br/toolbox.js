@@ -1,0 +1,16 @@
+export const DEMO_TOOLS = {
+  reviewer: ["code-reviewer", "Revisa o diff contra a spec e aponta o que quebra. Use antes do merge ou quando pedirem uma segunda leitura."],
+  tester: ["test-engineer", "Escreve e roda os testes da história. Use depois de implementar ou quando um teste falha às vezes."],
+  writer: ["tech-writer", "Atualiza o guia e o changelog. Use quando o comportamento que a pessoa vê mudou."],
+  debugger: ["debugger", "Procura a causa de um defeito antes de corrigir."],
+  reviewPr: ["revisar-pr", "Revisa uma pull request e monta os comentários. Use quando pedirem \"revisa a PR\" ou colarem o link de uma."],
+  writeSpec: ["escrever-spec", "Transforma um pedido em história com critérios que dá para provar. Use antes de começar algo que passe de um dia."],
+  changelog: ["changelog", "Escreve a entrada do changelog a partir dos commits."],
+  memorialist: ["memorialista", "Revisa a sessão e cuida da memória do projeto. Use ao fim de uma tarefa grande."],
+  memory: ["memoria", "Quando lembrar, salvar e esquecer."],
+  handoff: ["passar-o-bastao", "Deixa na memória uma passagem para a próxima sessão. Use antes de parar no meio de uma tarefa."],
+  designToCode: ["design-para-codigo", "Do design ao código e de volta. Use quando houver um link do arquivo de design."],
+  frontend: ["frontend-engineer", "Constrói as telas do projeto com todos os estados. Use para história que é só de tela."],
+  backend: ["backend-engineer", "Cuida da regra de negócio e da API. Use para história sem tela."],
+  deploy: ["deploy", "Publica a versão no ambiente de testes. Use quando a tag da versão estiver criada."],
+};
