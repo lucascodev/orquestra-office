@@ -1,6 +1,5 @@
 import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
 import { KEY_ZOOM_FACTOR } from "../domain/camera/camera-commands.js";
-import { alertPlacement, insetsAroundPanels } from "../domain/camera/frame-insets.js";
 import { areaBounds, projectBounds } from "../domain/camera/frame-target.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
 import { accountUsage, agentAccountLabel } from "../domain/office/account-usage.js";
@@ -36,27 +35,14 @@ import { createDockTabs } from "./dock-tabs.js";
 import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
 import { createMinimap } from "./minimap.js";
 import { createMobileSheet } from "./mobile-sheet.js";
+import { createPanelPlacement } from "./panel-placement.js";
 import { createPendingAlert } from "./pending-alert.js";
 
 const CENSUS_REFRESH_MS = 2_000;
 const ANNOUNCE_DELAY_MS = 100;
-const LOWERED_ALERT_GAP_PX = 8;
-const NOTICE_GAP_PX = 8;
 const DAY_REFRESH_MS = 30_000;
 const FOCUS_KEYS = ["project", "area", "frame", "agent"];
-const DOCKED_PANELS = {
-  left: [".hq-agents", ".hq-legend"],
-  right: [".hq-drawer"],
-  top: [".hq-capsule", ".hq-search-button", ".hq-alert", ".hq-accounts"],
-  bottom: [".hq-dock", ".hq-camera"],
-};
-// On a phone only the top bar and the request card stay over the map; the drawer and the open sheet cover it whole.
-const PHONE_DOCKED_PANELS = {
-  top: [".hq-capsule"],
-  bottom: [".hq-alert", ".hq-sheet-toggle"],
-};
 const PHONE_QUERY = "(max-width: 719px)";
-const FLOATING_PANELS = ".hq-panel, .hq-alert, .hq-sheet-panel";
 const EMPTY_STATE = {
   mode: "connecting", projects: {}, pending: [], outbox: {}, inbox: [], usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
   runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
@@ -112,6 +98,8 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   let currentRoom = WHOLE_ROOM;
   let focusedProjectKey = null;
 
+  const placement = createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired: () => state.mode === UNPAIRED_MODE });
+
   const clockNow = () => collectorClock.now(Date.now());
   const layoutNow = () => headquarters?.layoutShown() ?? layoutHeadquarters(state.projects);
   const censusNow = () => areaCensus({ layout: layoutNow(), projects: state.projects, stops: headquarters?.destinations() ?? new Map() });
@@ -163,7 +151,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     setHtml(notice, html);
     notice.hidden = html === "";
     notice.classList.toggle("is-blocking", state.mode === UNPAIRED_MODE);
-    placeNotice();
+    placement.placeNotice();
   }
 
   function renderRequestsButton() {
@@ -236,7 +224,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (!facts) return;
     focusedProjectKey = projectKey;
     drawer.openIsland(facts, islandContext(projectKey), { opener });
-    fitMapBetweenPanels();
+    placement.fitMap();
   }
 
   function updateDrawer() {
@@ -304,7 +292,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   // Opening, closing or switching the drawer resizes it, which is when the alert learns whose request the drawer shows.
   function drawerChanged() {
-    fitMapBetweenPanels();
+    placement.fitMap();
     pendingAlert.showDrawerAgent(slot("drawer").hidden ? null : drawer.openAgentKey());
   }
 
@@ -366,7 +354,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   const SEARCH_CHOICES = {
     agent: ({ id }, opener) => {
       openAgent(id, { opener });
-      fitMapBetweenPanels();
+      placement.fitMap();
       headquarters?.follow(id);
     },
     room: ({ id, room }) => (room === "project" ? goToRoom({ kind: "project", id }) : goToCommonRoom(id)),
@@ -440,49 +428,6 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (hadFocus) headquarters?.element.focus();
   }
 
-  function visibleRectsOf(selectors) {
-    return selectors.map((selector) => hud.querySelector(selector))
-      .filter((element) => element && !element.hidden && element.offsetParent !== null)
-      .map((element) => element.getBoundingClientRect());
-  }
-
-  // Placed from the brand and the accounts alone, which never move with it, so this never flips back and forth.
-  // On a phone the style sheet keeps it as a card at the bottom.
-  function placeAlert() {
-    const alertElement = slot("alert");
-    if (alertElement.hidden) return;
-    if (phoneQuery.matches) {
-      Object.assign(alertElement.style, { top: "", left: "", width: "", translate: "" });
-      return;
-    }
-    const [capsule = null] = visibleRectsOf([".hq-capsule"]);
-    const [besideAccounts = null] = visibleRectsOf([".hq-accounts"]);
-    const accounts = besideAccounts && capsule && besideAccounts.top < capsule.bottom ? besideAccounts : null;
-    const placement = alertPlacement({ viewportWidth: hud.clientWidth, left: capsule, right: accounts });
-    const rowBottom = Math.max(capsule?.bottom ?? 0, accounts?.bottom ?? 0);
-    Object.assign(alertElement.style, placement.isLowered
-      ? { top: `${rowBottom + LOWERED_ALERT_GAP_PX}px`, left: "", width: "", translate: "" }
-      : { top: "", left: `${placement.left}px`, width: `${placement.width}px`, translate: "none" });
-  }
-
-  // Both live at the top centre; under a request the notice moves below it instead of hiding behind it.
-  function placeNotice() {
-    const alertElement = slot("alert");
-    const isUnderAlert = !notice.hidden && !alertElement.hidden && !phoneQuery.matches && state.mode !== UNPAIRED_MODE;
-    const alertBottom = alertElement.getBoundingClientRect().bottom - hud.getBoundingClientRect().top;
-    notice.style.top = isUnderAlert ? `${alertBottom + NOTICE_GAP_PX}px` : "";
-  }
-
-  function fitMapBetweenPanels() {
-    placeAlert();
-    placeNotice();
-    if (!headquarters) return;
-    const stage = headquarters.element.getBoundingClientRect();
-    const panels = phoneQuery.matches ? PHONE_DOCKED_PANELS : DOCKED_PANELS;
-    const docked = Object.fromEntries(Object.entries(panels).map(([edge, selectors]) => [edge, visibleRectsOf(selectors)]));
-    headquarters.setFrameInsets(insetsAroundPanels({ width: stage.width, height: stage.height }, docked));
-  }
-
   function releasePress() {
     isPressing = false;
     const renders = [...deferredRenders];
@@ -497,7 +442,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (agent) {
       mobileSheet.close();
       openAgent(agent.dataset.agent, { opener: agent });
-      fitMapBetweenPanels();
+      placement.fitMap();
       return;
     }
     const project = event.target.closest("[data-project]");
@@ -514,7 +459,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (!button) return;
     mobileSheet.close();
     openAgent(button.dataset.agent, { opener: button });
-    fitMapBetweenPanels();
+    placement.fitMap();
   });
   cameraPanel.addEventListener("click", (event) => {
     const button = event.target.closest("[data-camera]");
@@ -527,14 +472,12 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
   devicesButton.addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
-  const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => fitMapBetweenPanels() });
-  createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => fitMapBetweenPanels() });
+  const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => placement.fitMap() });
+  createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => placement.fitMap() });
   requestsButton.addEventListener("click", goToRequest);
   if (isApplePlatform()) hud.querySelector("[data-search-keys]").textContent = APPLE_SEARCH_KEYS;
 
   setHtml(slot("legend"), renderLegend());
-  const panelWatcher = new ResizeObserver(fitMapBetweenPanels);
-  for (const element of [hud, ...hud.querySelectorAll(FLOATING_PANELS)]) panelWatcher.observe(element);
   setInterval(renderRooms, CENSUS_REFRESH_MS);
   setInterval(renderDay, DAY_REFRESH_MS);
   render();
@@ -544,7 +487,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
     openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),
-    cameraMovedByHand, refitMap: fitMapBetweenPanels, clockNow, state: () => state,
+    cameraMovedByHand, clockNow, state: () => state,
     announce,
     officeProjects: () => Object.values(state.projects).map(({ key, name }) => ({ key, name })),
   };
