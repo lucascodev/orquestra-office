@@ -21,7 +21,7 @@ test("refuses a ninth open session and starts no process for it", () => {
   const { registry, claude } = registryAt();
   for (let index = 0; index < MAX_OPEN_SESSIONS; index += 1) assert.ok(openIn(registry).session);
 
-  assert.deepEqual(openIn(registry), { error: `Já existem ${MAX_OPEN_SESSIONS} sessões abertas pelo escritório. Encerre uma antes.` });
+  assert.deepEqual(openIn(registry), { error: "too-many-sessions", limit: MAX_OPEN_SESSIONS });
   assert.equal(claude.processes.length, MAX_OPEN_SESSIONS);
 });
 

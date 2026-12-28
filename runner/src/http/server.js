@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from "node:http";
 import { toMessageText } from "../sessions/message-text.js";
+import { SESSION_ERROR } from "../sessions/session-error-ids.js";
 import { isSessionOptionValue, SESSION_OPTION } from "../sessions/session-options.js";
 import { createOriginPolicy, isJson, isLocalHost, readJsonBody, tokenOf } from "./request-guard.js";
 import { requestUrlOf } from "./request-url.js";
@@ -33,8 +34,8 @@ export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoute
 
   async function openSession(req, res) {
     const body = await readJsonBody(req);
-    const { session, error } = registry.open({ cwd: body?.cwd, prompt: body?.prompt, resume: body?.resume ?? null });
-    if (error) return sendJson(req, res, 400, { error });
+    const { session, ...refusal } = registry.open({ cwd: body?.cwd, prompt: body?.prompt, resume: body?.resume ?? null });
+    if (!session) return sendJson(req, res, 400, refusal);
     await session.sessionIdWithin(SESSION_ID_WAIT_MS);
     return sendJson(req, res, 201, { session: session.summary() });
   }
@@ -48,7 +49,7 @@ export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoute
       return sendJson(req, res, session.setOption(action, body.value) ? 200 : 409, {});
     }
     const text = toMessageText(body?.text);
-    if (!text) return sendJson(req, res, 400, { error: "Mensagem vazia." });
+    if (!text) return sendJson(req, res, 400, { error: SESSION_ERROR.EMPTY_MESSAGE });
     return sendJson(req, res, session.send(text) ? 200 : 409, {});
   }
 

@@ -1,5 +1,6 @@
 import { toMessageText } from "./message-text.js";
 import { NO_RECENT_SESSIONS } from "./recent-sessions.js";
+import { SESSION_ERROR } from "./session-error-ids.js";
 import { createSession } from "./session.js";
 
 const MAX_OPEN_SESSIONS = 8;
@@ -27,16 +28,16 @@ export function createSessionRegistry({ startProcess, isDirectory, recentSession
   // Only what the list of this very folder offers can be resumed, so the page never chooses an argument for Claude Code.
   function whyNotResume(folder, resume) {
     const chosen = recentIn(folder).find(({ id }) => id === resume);
-    if (!chosen) return "Essa conversa não está entre as recentes desta pasta.";
-    return chosen.isOpen ? "Essa conversa ainda está aberta. Encerre-a antes de continuar por aqui." : null;
+    if (!chosen) return SESSION_ERROR.UNKNOWN_CONVERSATION;
+    return chosen.isOpen ? SESSION_ERROR.CONVERSATION_OPEN : null;
   }
 
   function open({ cwd, prompt, resume = null }) {
     const folder = folderOf(cwd);
     const firstMessage = toMessageText(prompt);
-    if (!folder) return { error: "Essa pasta não existe nesta máquina." };
-    if (!firstMessage) return { error: "Escreva a primeira mensagem para o agente." };
-    if (openSummaries().length >= MAX_OPEN_SESSIONS) return { error: `Já existem ${MAX_OPEN_SESSIONS} sessões abertas pelo escritório. Encerre uma antes.` };
+    if (!folder) return { error: SESSION_ERROR.UNKNOWN_FOLDER };
+    if (!firstMessage) return { error: SESSION_ERROR.EMPTY_MESSAGE };
+    if (openSummaries().length >= MAX_OPEN_SESSIONS) return { error: SESSION_ERROR.TOO_MANY_SESSIONS, limit: MAX_OPEN_SESSIONS };
     const refusal = resume === null ? null : whyNotResume(folder, resume);
     if (refusal) return { error: refusal };
     const session = createSession({ cwd: folder, resume, startProcess, now });
