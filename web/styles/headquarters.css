@@ -282,7 +282,9 @@
 .hq-alert-foot .btn-ghost { margin-left: auto; }
 .hq-alert-foot .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* With the drawer open, the alert centers in the map left of it instead of sliding under it. */
-.hq-hud:has(.hq-drawer:not([hidden])) .hq-alert { --hq-map-width: calc(100vw - min(var(--panel-width), 100vw) - var(--hq-gap) * 3); left: calc(var(--hq-gap) + var(--hq-map-width) / 2); width: min(560px, var(--hq-map-width)); }
+@media (min-width: 720px) {
+  .hq-hud:has(.hq-drawer:not([hidden])) .hq-alert { --hq-map-width: calc(100vw - min(var(--panel-width), 100vw) - var(--hq-gap) * 3); left: calc(var(--hq-gap) + var(--hq-map-width) / 2); width: min(560px, var(--hq-map-width)); }
+}
 .hq-alert-actions { display: flex; flex: none; gap: var(--space-3); }
 .hq-command { max-height: 7.5em; overflow-y: auto; }
 .hq-alert-remember { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }

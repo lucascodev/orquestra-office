@@ -58,6 +58,8 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Fixed
 
+- **The Today tab ran off the side on a phone.** The hidden table that describes the chart to screen readers widened the page.
+- **The office page has its icon.** The browser asked for one that did not exist.
 - **The message box ran off the agent sheet.** In a session opened from the office, the model and mode pickers pushed the send button out of the drawer.
 - **Agents that finished and stayed at their desks.** Claude Code sends no end for the subagent that reads web pages, nor for a subagent you interrupt, so both kept working on the map for hours. A subagent now leaves when the call that waited for it comes back, or after 30 minutes of silence unless it waits for you. A subagent its coordinator wakes up after it delivered, and a session resumed after it closed, are back in the office instead of being removed while they work. A session killed in the middle of a turn stops counting as working after 30 minutes of silence.
 - **A request decided in the terminal stayed in the office.** Claude Code keeps the hook that holds a request running after you answer in the terminal, so the office kept asking until the request expired. It now leaves the office when the same tool runs, the turn ends, the session closes or the agent asks for another plan.
