@@ -1,6 +1,4 @@
 import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
-import { KEY_ZOOM_FACTOR } from "../domain/camera/camera-commands.js";
-import { areaBounds, projectBounds } from "../domain/camera/frame-target.js";
 import { WHOLE_ROOM } from "../domain/camera/whole-room.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
 import { agentAccountLabel } from "../domain/office/account-usage.js";
@@ -14,15 +12,14 @@ import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
 import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
-import { followingStoppedText, renderCameraControls, renderFollowing } from "../view/hud/camera-controls-view.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
 import { createCommandPalette } from "./command-palette.js";
 import { createDockTabs } from "./dock-tabs.js";
 import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
-import { createMinimap } from "./minimap.js";
 import { createMobileSheet } from "./mobile-sheet.js";
+import { createPageCamera } from "./page-camera.js";
 import { createPagePanels } from "./page-panels.js";
 import { EMPTY_STATE, UNPAIRED_MODE } from "./page-state.js";
 import { createPanelPlacement } from "./panel-placement.js";
@@ -185,11 +182,15 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     pendingAlert.showDrawerAgent(slot("drawer").hidden ? null : drawer.openAgentKey());
   }
 
-  function frameRoom(room) {
-    if (!headquarters) return;
-    if (room.kind === "whole") headquarters.frameWhole();
-    if (room.kind === "project") headquarters.frame(projectBounds(layoutNow(), room.id));
-    if (room.kind === "area") headquarters.frame(areaBounds(layoutNow(), room.id));
+  const camera = createPageCamera({
+    panel: slot("camera"), headquarters, layoutNow, announce,
+    onWhole: () => goToRoom(WHOLE_ROOM), onShortcuts: () => shortcutsDialog.show(),
+  });
+
+  function showFollowing(followedKey) {
+    drawer.showFollowing(followedKey);
+    if (followedKey) cameraMovedByHand();
+    camera.showFollowing(followedKey ? findAgent(followedKey)?.agent.name ?? null : null);
   }
 
   // The island's sheet looks the list button up again when it closes, since the list is redrawn every few seconds.
@@ -198,7 +199,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (room.kind === "whole") focusedProjectKey = null;
     if (room.kind === "project") openIsland(room.id, opener ?? (() => panels.roomButton(room)));
     else mobileSheet.close();
-    frameRoom(room);
+    camera.frameRoom(room);
   }
 
   const searchEntriesNow = () => searchEntries({
@@ -255,14 +256,6 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     onChoose: (choice, opener) => ownValueOf(SEARCH_CHOICES, choice.kind)?.(choice, opener),
   });
 
-  const CAMERA_ACTIONS = {
-    in: () => headquarters?.zoomAtCenter(KEY_ZOOM_FACTOR),
-    out: () => headquarters?.zoomAtCenter(1 / KEY_ZOOM_FACTOR),
-    whole: () => goToRoom(WHOLE_ROOM),
-    unfollow: () => headquarters?.stopFollowing(),
-    shortcuts: () => shortcutsDialog.show(),
-  };
-
   // With nobody pointed at, opened or followed, the search is where an agent is chosen.
   const withTargetAgent = (act) => () => {
     const agentKey = shortcutTarget({ peekedKey: peek.pointedKey(), openKey: drawer.openAgentKey(), followedKey: headquarters?.followedKey() });
@@ -290,30 +283,6 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   };
   listenForPageShortcuts((shortcut) => PAGE_SHORTCUT_ACTIONS[shortcut](), { areOn: shortcutsDialog.areOn });
 
-  const cameraPanel = slot("camera");
-  cameraPanel.innerHTML = renderCameraControls();
-  const following = cameraPanel.querySelector('[data-slot="following"]');
-  const minimap = createMinimap({ canvas: cameraPanel.querySelector("[data-minimap]"), onPick: (point) => headquarters?.centerOn(point) });
-  let followedName = null;
-
-  // Says who the camera follows next to its buttons, and out loud when it stops, since a drag or a room button ends it.
-  function showFollowing(followedKey) {
-    drawer.showFollowing(followedKey);
-    if (followedKey) cameraMovedByHand();
-    const name =followedKey ? findAgent(followedKey)?.agent.name ?? null : null;
-    if (name === followedName) return;
-    if (!name && followedName) announce(followingStoppedText(followedName));
-    followedName = name;
-    const hadFocus = following.contains(document.activeElement);
-    following.innerHTML = name ? renderFollowing(name) : "";
-    following.hidden = !name;
-    if (hadFocus) headquarters?.element.focus();
-  }
-
-  cameraPanel.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-camera]");
-    if (button) CAMERA_ACTIONS[button.dataset.camera]?.();
-  });
   hud.querySelector("[data-new-session]").addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
   hud.querySelector("[data-open-plugins]").addEventListener("click", () => pluginsDialog.show());
   hud.querySelector("[data-open-toolbox]").addEventListener("click", () => toolboxDialog.show(focusedProjectKey));
@@ -329,7 +298,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   panels.render();
 
   return {
-    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showFollowing, showView: minimap.draw,
+    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showFollowing, showView: camera.showView,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
     openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),
