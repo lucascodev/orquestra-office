@@ -4,6 +4,7 @@ import { isLoopbackHost } from "../domain/office/loopback-host.js";
 import { createDemoBackend } from "../infra/backends/demo-backend.js";
 import { createLiveBackend } from "../infra/backends/live-backend.js";
 import { createHeadquartersRenderer } from "../three/scene/headquarters-renderer.js";
+import { DESKTOP_SIZE, paintDesktop } from "../view/office/desktop-painter.js";
 import { describeStatus } from "../view/office/status-display.js";
 import { createDataSource } from "./data-source.js";
 import { createDevicesDialog } from "./devices-dialog.js";
@@ -35,6 +36,7 @@ const showStats = isMeasuring ? createFrameMeter(office) : () => {};
 const headquarters = createHeadquartersRenderer({
   onFrame: showStats, describeStatus, isMeasuring,
   clockNow: () => page.clockNow(),
+  computerScreens: { paintDesktop, desktopSize: DESKTOP_SIZE, desktopOf: (key) => page.desktopOf(key), onLook: (keys) => page.lookAtScreens(keys) },
   onPick: (key) => page.openAgentFromMap(key),
   onPickIsland: (projectKey) => page.openIslandFromMap(projectKey),
   onPickServer: (projectKey) => page.openServerFromMap(projectKey),

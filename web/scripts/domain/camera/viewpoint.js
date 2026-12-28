@@ -1,7 +1,8 @@
 // The approved mock-up is drawn in true isometric: turned 45 degrees and tilted so both floor axes rise at 30 degrees on screen.
 export const ISOMETRIC_VIEW = { yaw: Math.PI / 4, pitch: Math.atan(1 / Math.SQRT2) };
 export const TRANSITION_MS = 350;
-const CLOSEST_ZOOM = 4;
+// Close enough to read the computer of an agent.
+const CLOSEST_ZOOM = 18;
 const NO_INSETS = { left: 0, right: 0, top: 0, bottom: 0 };
 const MIN_FREE_PIXELS = 1;
 

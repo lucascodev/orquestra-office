@@ -24,6 +24,7 @@ import { createAmbientLife } from "./ambient-life.js";
 import { createAreaLabels } from "./area-labels.js";
 import { attachCameraInput } from "./camera-input.js";
 import { createCameraRig } from "./camera-rig.js";
+import { createComputerScreens } from "./computer-screens.js";
 import { createConfetti } from "./confetti.js";
 import { createDaylight } from "./daylight.js";
 import { createHeadquartersPeople } from "./headquarters-people.js";
@@ -76,7 +77,7 @@ const islandPiece = (island) => batchStatic(buildIsland(new THREE.Group(), islan
 // While measuring, each frame waits for the GPU to finish, so the time read is the whole frame and not only the commands sent.
 export function createHeadquartersRenderer({
   onFrame = () => {}, onPick = () => {}, onPickIsland = () => {}, onPickServer = () => {}, onPickBookcase = () => {}, onFollowChange = () => {}, onManualMove = () => {}, onView = () => {},
-  onHover = () => {}, describeStatus = (status) => status, isMeasuring = false, clockNow = () => Date.now(),
+  onHover = () => {}, describeStatus = (status) => status, isMeasuring = false, clockNow = () => Date.now(), computerScreens,
 } = {}) {
   const stage = document.createElement("div");
   stage.className = "hq-stage";
@@ -118,6 +119,7 @@ export function createHeadquartersRenderer({
   const hoveredAt = watchHover({ stage, agentAt });
   const ambient = createAmbientLife(scene);
   const servers = createProjectServers(scene);
+  const computers = createComputerScreens(scene, computerScreens);
   const library = createProjectLibrary(scene);
   const labels = createAreaLabels(labelLayer);
   const raycaster = new THREE.Raycaster();
@@ -193,6 +195,7 @@ export function createHeadquartersRenderer({
     showIslands();
     const serversNow = projectServers(layout, projects, noteCounts);
     servers.show(serversNow);
+    computers.show(layout.islands);
     const shelvesNow = projectShelves(layout, projects, docCounts);
     library.show(shelvesNow);
     const spots = headquartersSpots(layout);
@@ -230,6 +233,7 @@ export function createHeadquartersRenderer({
     if (librarian) library.step(librarian, librarianDay.posts, bookSeconds);
     ambient.step(ambientSeconds, surroundings());
     servers.step(ambientSeconds);
+    computers.step(ambientSeconds, { now: seconds, localNow: localNow(), camera: rig.camera, scale: rig.viewpoint().scale });
     isDirty = true;
   }
 

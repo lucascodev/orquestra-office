@@ -30,6 +30,7 @@ import { renderUnpaired } from "../view/office/pairing-view.js";
 import { renderSecurityNotice } from "../view/office/security-notice-view.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
+import { createAgentScreens } from "./agent-screens.js";
 import { createCommandPalette } from "./command-palette.js";
 import { createDockTabs } from "./dock-tabs.js";
 import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
@@ -294,8 +295,10 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     };
   }
 
+  const screens = createAgentScreens({ agentOf: findAgent, loadHistory: source.loadHistory, onRead: () => headquarters?.invalidate() });
+
   const peek = createAgentPeek({
-    element: slot("peek"), factsOf: peekFactsOf, openAgentKey: drawer.openAgentKey,
+    element: slot("peek"), factsOf: peekFactsOf, openAgentKey: drawer.openAgentKey, screens,
     tagOf: (agentKey) => headquarters?.tagOf(agentKey) ?? null,
   });
 
@@ -537,7 +540,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   render();
 
   return {
-    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, showFollowing, showView: minimap.draw,
+    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showFollowing, showView: minimap.draw,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
     openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),

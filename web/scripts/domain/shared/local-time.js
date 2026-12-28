@@ -8,3 +8,7 @@ export const dayOf = (localSeconds) => Math.floor(localSeconds / DAY_SECONDS);
 export const secondsOfDay = (localSeconds) => localSeconds - dayOf(localSeconds) * DAY_SECONDS;
 /** From 0 to 24, with the minutes as a fraction. */
 export const hourOf = (localSeconds) => secondsOfDay(localSeconds) / HOUR_SECONDS;
+
+const twoDigits = (value) => String(value).padStart(2, "0");
+/** As a clock on a screen shows it: 09:05. */
+export const clockAt = (localSeconds) => `${twoDigits(Math.floor(hourOf(localSeconds)))}:${twoDigits(Math.floor(secondsOfDay(localSeconds) / 60) % 60)}`;

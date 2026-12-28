@@ -179,8 +179,11 @@
 .hq-camera-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* The card beside the agent under the mouse. The mouse goes through it, so it never hides who is behind. */
-.hq-hud > .hq-peek { position: absolute; z-index: 4; left: 0; top: 0; display: grid; gap: var(--space-1); width: max-content; max-width: 320px; box-sizing: border-box; padding: var(--space-4) var(--space-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating-strong); box-shadow: var(--shadow-popover); font-size: 12px; pointer-events: none; }
+.hq-hud > .hq-peek { position: absolute; z-index: 4; left: 0; top: 0; display: grid; gap: var(--space-1); width: 440px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating-strong); box-shadow: var(--shadow-popover); font-size: 12px; pointer-events: none; }
 .hq-hud > .hq-peek[hidden] { display: none; }
+.hq-peek-screen { display: block; width: 100%; border-radius: var(--radius-sm); }
+.hq-peek-screen[hidden] { display: none; }
+.hq-peek-facts { display: grid; gap: var(--space-1); padding: var(--space-1); }
 .hq-peek p { margin: 0; overflow-wrap: anywhere; }
 .hq-peek-who span, .hq-peek-when, .hq-peek-task { color: var(--muted); }
 .hq-peek-task { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

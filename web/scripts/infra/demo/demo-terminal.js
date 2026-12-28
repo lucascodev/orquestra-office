@@ -67,6 +67,10 @@ const DEMO_LOG = [
 
 const DEMO_PASSED = "ℹ tests 27\nℹ suites 4\nℹ pass 27\nℹ fail 0";
 
+const demoSearch = (at) => [
+  { at: at - MIN, kind: "tool", toolName: "WebSearch", summaryId: "search-web", subject: null, detail: "node fileURLToPath windows caminho com barra a mais", toolUseId: "demo-11", result: "ok" },
+];
+
 export function demoHistory(target) {
   const at = target.updatedAt;
   return [
@@ -83,6 +87,7 @@ export function demoHistory(target) {
     { at: at - 3 * MIN, kind: "tool", toolName: "SendMessage", summaryId: "send-message", subject: "Pedir a revisão do ajudante novo", detail: "Revise o `test/paths.js` e diga se o `pathOf` cobre os caminhos com espaço.", toolUseId: "demo-9", result: "ok" },
     { at: at - 2 * MIN, kind: "report", text: "## Revisão do `pathOf`\n\nO **ajudante cobre** os caminhos com espaço e com acento; só falta um teste para `file:///` com host.\n\n- `pathOf(\"../../web\")` volta o caminho certo no Windows\n- nenhum teste quebrou", detail: "" },
     { at: at - 2 * MIN, kind: "reply", text: DEMO_REPLY, detail: "" },
+    ...(target.activity === "web" ? demoSearch(at) : []),
     { at, kind: "note", text: agentActionText(target), detail: "" },
   ];
 }

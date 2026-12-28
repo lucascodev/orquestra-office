@@ -1,4 +1,3 @@
-import { isScreenLit } from "../../domain/office/agent-status.js";
 import { hashOf, rng } from "../../domain/shared/seeded-random.js";
 import { group } from "../kit.js";
 import { bin, desk, station, vacantStation } from "./furniture.js";
@@ -11,7 +10,7 @@ const islandSeed = (island) => `island|${island.projectKey ?? "free"}|${island.i
 function seatAt(parent, island, seat) {
   const { desk: top, theme } = island;
   const edgeZ = seat.direction === 1 ? top.z : top.z + top.d;
-  if (seat.agent) station(parent, seat.cx, edgeZ, seat.direction, theme, isScreenLit(seat.agent), rng(hashOf(seat.agent.key)));
+  if (seat.agent) station(parent, seat.cx, edgeZ, seat.direction, theme, rng(hashOf(seat.agent.key)));
   else vacantStation(parent, seat.cx, edgeZ, seat.direction, theme);
 }
 
