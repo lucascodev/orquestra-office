@@ -57,6 +57,23 @@ test("a search lists each note with its id, pin and tags, and says when nothing 
   assert.equal(none.text, "Nenhuma nota encontrada na memória deste projeto.");
 });
 
+test("a search marks the notes Claude Code keeps by itself, which have no id to forget, and cuts the long ones", async () => {
+  const kept = { ...NOTE, id: "claude/c--projects-loja/deploy.md", source: "claude", isPinned: false, tags: [], text: "x".repeat(9_000) };
+  const { text } = await call(toolsAnswering({ "/mod/memory/search": { status: 200, body: { notes: [kept] } } }), "memoria_buscar", {});
+  assert.match(text, /^- \[memória do Claude Code\] Deploy\n/);
+  assert.ok(!text.includes("claude/c--projects-loja"));
+  assert.match(text, /continua no arquivo da nota\)$/);
+  assert.ok(text.length < 4_200);
+});
+
+test("saving without saying whether to pin leaves the pin to the office", async () => {
+  const calls = [];
+  const tools = toolsAnswering({ "/mod/memory/save": { status: 200, body: { note: NOTE } } }, { calls });
+  await call(tools, "memoria_salvar", { titulo: "Deploy", texto: "Usa make deploy" });
+  await call(tools, "memoria_salvar", { titulo: "Deploy", texto: "Usa make deploy", fixar: false });
+  assert.deepEqual(calls.map(({ payload }) => payload.pinned), [undefined, false]);
+});
+
 test("the office's refusals and a closed office come back as tool errors the agent can read", async () => {
   const full = await call(toolsAnswering({ "/mod/memory/save": { status: 409, body: {} } }), "memoria_salvar", { titulo: "x", texto: "y" });
   assert.deepEqual([full.isError, /cheia/.test(full.text)], [true, true]);

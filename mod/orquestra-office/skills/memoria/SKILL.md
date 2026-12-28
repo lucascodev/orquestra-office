@@ -9,8 +9,8 @@ O Orquestra Office guarda notas curtas por projeto. Toda sessão do projeto, inc
 
 ## Ferramentas
 
-- `memoria_buscar`: procura no título, nas tags e no texto. Sem consulta, lista as notas fixadas e as mais recentes.
-- `memoria_salvar`: guarda ou atualiza uma nota. Uma nota com o mesmo título substitui a anterior.
+- `memoria_buscar`: procura no título, nas tags e no texto. Sem consulta, lista as notas fixadas e as mais recentes. Também acha as notas que o próprio Claude Code guarda deste projeto, marcadas com `[memória do Claude Code]`: essas você muda nos arquivos delas, não por estas ferramentas.
+- `memoria_salvar`: guarda ou atualiza uma nota. Uma nota com o mesmo título substitui a anterior e continua fixada, se já estava.
 - `memoria_esquecer`: apaga uma nota pelo id que a busca mostra.
 
 ## Quando buscar

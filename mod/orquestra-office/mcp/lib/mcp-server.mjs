@@ -1,6 +1,6 @@
 import { JSON_RPC_ERROR, errorOf, resultOf } from "./json-rpc.mjs";
 
-const SERVER_INFO = Object.freeze({ name: "orquestra-office-memoria", version: "0.2.0" });
+const SERVER_INFO = Object.freeze({ name: "orquestra-office-memoria", version: "0.2.1" });
 // Echoed back when the client asks for it; the tools this server offers read the same in every version so far.
 const FALLBACK_PROTOCOL = "2025-06-18";
 const isNotification = (message) => message.id === undefined;
