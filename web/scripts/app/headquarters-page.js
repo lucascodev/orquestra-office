@@ -1,32 +1,20 @@
 import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
 import { KEY_ZOOM_FACTOR } from "../domain/camera/camera-commands.js";
 import { areaBounds, projectBounds } from "../domain/camera/frame-target.js";
+import { WHOLE_ROOM } from "../domain/camera/whole-room.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
-import { accountUsage, agentAccountLabel } from "../domain/office/account-usage.js";
+import { agentAccountLabel } from "../domain/office/account-usage.js";
 import { withBuildingAgentNames } from "../domain/office/agent-names.js";
-import { agentsRoster } from "../domain/office/agents-roster.js";
 import { areaCensus } from "../domain/office/area-census.js";
 import { canReceiveMessages } from "../domain/office/can-receive-messages.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
-import { dayTimeline } from "../domain/office/day-timeline.js";
 import { islandFacts } from "../domain/office/island-facts.js";
 import { shortcutTarget } from "../domain/office/page-shortcuts.js";
 import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
-import { localDayStart } from "../domain/shared/local-day-start.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
 import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
-import { latestWorkEvent } from "../domain/work-signals/latest-work-event.js";
-import { renderAccounts } from "../view/hud/accounts-view.js";
-import { renderAgentsCard } from "../view/hud/agents-card-view.js";
-import { renderAreaList } from "../view/hud/area-list-view.js";
 import { followingStoppedText, renderCameraControls, renderFollowing } from "../view/hud/camera-controls-view.js";
-import { renderConnection } from "../view/hud/connection-view.js";
-import { renderDayTimeline } from "../view/hud/day-timeline-view.js";
-import { requestsButtonLabel } from "../view/hud/pending-alert-view.js";
-import { renderLegend } from "../view/hud/legend-view.js";
-import { renderUnpaired } from "../view/office/pairing-view.js";
-import { renderSecurityNotice } from "../view/office/security-notice-view.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
@@ -35,67 +23,26 @@ import { createDockTabs } from "./dock-tabs.js";
 import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
 import { createMinimap } from "./minimap.js";
 import { createMobileSheet } from "./mobile-sheet.js";
+import { createPagePanels } from "./page-panels.js";
+import { EMPTY_STATE, UNPAIRED_MODE } from "./page-state.js";
 import { createPanelPlacement } from "./panel-placement.js";
 import { createPendingAlert } from "./pending-alert.js";
 
-const CENSUS_REFRESH_MS = 2_000;
 const ANNOUNCE_DELAY_MS = 100;
-const DAY_REFRESH_MS = 30_000;
-const FOCUS_KEYS = ["project", "area", "frame", "agent"];
 const PHONE_QUERY = "(max-width: 719px)";
-const EMPTY_STATE = {
-  mode: "connecting", projects: {}, pending: [], outbox: {}, inbox: [], usage: null, accounts: null, timeline: null, generatedAt: null, security: null,
-  runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
-  memory: { counts: {}, version: 0 },
-  library: { counts: {} },
-};
-const UNPAIRED_MODE = "unpaired";
-const LIVE_MODE = "live";
-const MODES_WITH_DEVICES = new Set([LIVE_MODE, "demo"]);
-
 const NO_MAP = { element: null, followedKey: () => null, follow: () => {}, stopFollowing: () => {}, tagOf: () => null };
-const WHOLE_ROOM = { kind: "whole", id: "whole" };
-const ROOM_ATTRIBUTE = { whole: "frame", project: "project", area: "area" };
 const APPLE_PLATFORM = /mac|iphone|ipad/i;
 const APPLE_SEARCH_KEYS = "⌘ K";
 
-function focusSelectorOf(element) {
-  const key = FOCUS_KEYS.find((name) => element.dataset[name] !== undefined);
-  return key ? `[data-${key}="${CSS.escape(element.dataset[key])}"]` : null;
-}
-
 const isApplePlatform = () => APPLE_PLATFORM.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
-const roomSelectorOf = (room) => `[data-${ROOM_ATTRIBUTE[room.kind]}="${CSS.escape(room.id)}"]`;
-
-function roomOfButton(button) {
-  if (button.dataset.project !== undefined) return { kind: "project", id: button.dataset.project };
-  if (button.dataset.area !== undefined) return { kind: "area", id: button.dataset.area };
-  return WHOLE_ROOM;
-}
 
 // The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
 export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
-  const rooms = slot("rooms");
-  const agentsCard = slot("agents");
-  const notice = slot("notice");
-  // Held from the start: on a phone the panel moves after the drawer, where the island's sheet has a slot of the same name.
-  const dayPanel = slot("day");
-  const devicesButton = hud.querySelector("[data-open-devices]");
-  const newSessionButton = hud.querySelector("[data-new-session]");
-  const pluginsButton = hud.querySelector("[data-open-plugins]");
-  const runnerOff = hud.querySelector("[data-runner-off]");
-  const requestsButton = hud.querySelector("[data-requests]");
   const phoneQuery = window.matchMedia(PHONE_QUERY);
-  const renderedHtml = new WeakMap();
   let state = EMPTY_STATE;
   const collectorClock = createCollectorClock();
   let awaitedAgentKey = null;
-  // Redrawing a list between press and release would swap the button under the pointer and swallow the click; the redraw
-  // waits for the release.
-  let isPressing = false;
-  const deferredRenders = new Set();
-  let currentRoom = WHOLE_ROOM;
   let focusedProjectKey = null;
 
   const placement = createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired: () => state.mode === UNPAIRED_MODE });
@@ -104,76 +51,18 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   const layoutNow = () => headquarters?.layoutShown() ?? layoutHeadquarters(state.projects);
   const censusNow = () => areaCensus({ layout: layoutNow(), projects: state.projects, stops: headquarters?.destinations() ?? new Map() });
 
-  function setHtml(element, html) {
-    if (renderedHtml.get(element) === html) return;
-    renderedHtml.set(element, html);
-    element.innerHTML = html;
+  // The sheet over a phone's map covers the drawer, so it leaves first.
+  function openAgentFromPanel(agentKey, button) {
+    mobileSheet.close();
+    openAgent(agentKey, { opener: button });
+    placement.fitMap();
   }
 
-  function keepingFocus(container, update) {
-    const focused = container.contains(document.activeElement) ? document.activeElement : null;
-    const selector = focused ? focusSelectorOf(focused) : null;
-    update();
-    if (selector && !focused.isConnected) container.querySelector(selector)?.focus();
-  }
-
-  function renderRooms() {
-    if (isPressing) {
-      deferredRenders.add(renderRooms);
-      return;
-    }
-    keepingFocus(rooms, () => setHtml(rooms, renderAreaList(censusNow(), currentRoom)));
-  }
-
-  function renderAgents() {
-    if (isPressing) {
-      deferredRenders.add(renderAgents);
-      return;
-    }
-    const order = censusNow().projects.map((project) => project.key);
-    keepingFocus(agentsCard, () => setHtml(agentsCard, renderAgentsCard(agentsRoster(state.projects, { order, accounts: state.accounts }))));
-  }
-
-  function renderDay() {
-    const now = clockNow();
-    const dayStart = localDayStart(now);
-    keepingFocus(dayPanel, () => setHtml(dayPanel, renderDayTimeline(dayTimeline(state.timeline, { now, dayStart }), latestWorkEvent(state.projects, { dayStart }))));
-  }
-
-  // Not paired, the page says how to pair; paired and live, it warns about old hooks or a missing secret.
-  function noticeHtml() {
-    if (state.mode === UNPAIRED_MODE) return renderUnpaired({ isOnThisMachine, isSecretMissing: state.security?.isSecretMissing === true });
-    return state.mode === LIVE_MODE ? renderSecurityNotice(state.security) : "";
-  }
-
-  function renderNotice() {
-    const html = noticeHtml();
-    setHtml(notice, html);
-    notice.hidden = html === "";
-    notice.classList.toggle("is-blocking", state.mode === UNPAIRED_MODE);
-    placement.placeNotice();
-  }
-
-  function renderRequestsButton() {
-    const count = state.pending.length;
-    requestsButton.querySelector("[data-requests-count]").textContent = String(count);
-    requestsButton.setAttribute("aria-label", requestsButtonLabel(count));
-    requestsButton.setAttribute("aria-disabled", String(count === 0));
-  }
-
-  function render() {
-    setHtml(slot("connection"), renderConnection(state.mode));
-    devicesButton.hidden = !MODES_WITH_DEVICES.has(state.mode);
-    renderNotice();
-    renderRequestsButton();
-    setHtml(slot("accounts"), renderAccounts(accountUsage(state)));
-    newSessionButton.hidden = !state.runner.isAvailable;
-    pluginsButton.hidden = !state.runner.isAvailable;
-    runnerOff.hidden = state.mode !== "live" || state.runner.isAvailable;
-    renderRooms();
-    renderAgents();
-    renderDay();
-  }
+  const panels = createPagePanels({
+    hud, stateNow: () => state, censusNow, clockNow, isOnThisMachine,
+    onNoticeChange: placement.placeNotice, onOpenAgent: openAgentFromPanel, onOpenRoom: (room, opener) => goToRoom(room, opener),
+  });
+  const cameraMovedByHand = () => panels.markRoom(null);
 
   function followArrival() {
     if (!awaitedAgentKey || !headquarters) return;
@@ -240,7 +129,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     collectorClock.observe(next, Date.now());
     state = { ...next, projects: withBuildingAgentNames(next.projects) };
     headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
-    render();
+    panels.render();
     pendingAlert.update(state);
     memoryScreen.update(state.memory);
     updateDrawer();
@@ -305,10 +194,9 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   // The island's sheet looks the list button up again when it closes, since the list is redrawn every few seconds.
   function goToRoom(room, opener = null) {
-    currentRoom = room;
+    panels.markRoom(room);
     if (room.kind === "whole") focusedProjectKey = null;
-    renderRooms();
-    if (room.kind === "project") openIsland(room.id, opener ?? (() => rooms.querySelector(roomSelectorOf(room))));
+    if (room.kind === "project") openIsland(room.id, opener ?? (() => panels.roomButton(room)));
     else mobileSheet.close();
     frameRoom(room);
   }
@@ -321,7 +209,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   function goToCommonRoom(areaId) {
     const room = { kind: "area", id: areaId };
     goToRoom(room);
-    rooms.querySelector(roomSelectorOf(room))?.focus();
+    panels.roomButton(room)?.focus();
   }
 
   function goToRequest() {
@@ -366,12 +254,6 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     entries: searchEntriesNow,
     onChoose: (choice, opener) => ownValueOf(SEARCH_CHOICES, choice.kind)?.(choice, opener),
   });
-
-  function cameraMovedByHand() {
-    if (!currentRoom) return;
-    currentRoom = null;
-    renderRooms();
-  }
 
   const CAMERA_ACTIONS = {
     in: () => headquarters?.zoomAtCenter(KEY_ZOOM_FACTOR),
@@ -428,59 +310,23 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     if (hadFocus) headquarters?.element.focus();
   }
 
-  function releasePress() {
-    isPressing = false;
-    const renders = [...deferredRenders];
-    deferredRenders.clear();
-    renders.forEach((render) => setTimeout(render));
-  }
-
-  rooms.addEventListener("pointerdown", () => { isPressing = true; });
-  agentsCard.addEventListener("pointerdown", () => { isPressing = true; });
-  agentsCard.addEventListener("click", (event) => {
-    const agent = event.target.closest("[data-agent]");
-    if (agent) {
-      mobileSheet.close();
-      openAgent(agent.dataset.agent, { opener: agent });
-      placement.fitMap();
-      return;
-    }
-    const project = event.target.closest("[data-project]");
-    if (project) goToRoom({ kind: "project", id: project.dataset.project }, project);
-  });
-  window.addEventListener("pointerup", releasePress);
-  window.addEventListener("pointercancel", releasePress);
-  rooms.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-project], [data-area], [data-frame]");
-    if (button) goToRoom(roomOfButton(button));
-  });
-  dayPanel.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-agent]");
-    if (!button) return;
-    mobileSheet.close();
-    openAgent(button.dataset.agent, { opener: button });
-    placement.fitMap();
-  });
   cameraPanel.addEventListener("click", (event) => {
     const button = event.target.closest("[data-camera]");
     if (button) CAMERA_ACTIONS[button.dataset.camera]?.();
   });
-  newSessionButton.addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
-  pluginsButton.addEventListener("click", () => pluginsDialog.show());
+  hud.querySelector("[data-new-session]").addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
+  hud.querySelector("[data-open-plugins]").addEventListener("click", () => pluginsDialog.show());
   hud.querySelector("[data-open-toolbox]").addEventListener("click", () => toolboxDialog.show(focusedProjectKey));
   hud.querySelector("[data-open-library]").addEventListener("click", () => libraryDialog.show(focusedProjectKey));
   hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
-  devicesButton.addEventListener("click", () => devicesDialog.show());
+  hud.querySelector("[data-open-devices]").addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
   const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => placement.fitMap() });
   createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => placement.fitMap() });
-  requestsButton.addEventListener("click", goToRequest);
+  hud.querySelector("[data-requests]").addEventListener("click", goToRequest);
   if (isApplePlatform()) hud.querySelector("[data-search-keys]").textContent = APPLE_SEARCH_KEYS;
 
-  setHtml(slot("legend"), renderLegend());
-  setInterval(renderRooms, CENSUS_REFRESH_MS);
-  setInterval(renderDay, DAY_REFRESH_MS);
-  render();
+  panels.render();
 
   return {
     receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showFollowing, showView: minimap.draw,
