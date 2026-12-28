@@ -1,22 +1,20 @@
 import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
 import { WHOLE_ROOM } from "../domain/camera/whole-room.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
-import { agentAccountLabel } from "../domain/office/account-usage.js";
 import { withBuildingAgentNames } from "../domain/office/agent-names.js";
 import { areaCensus } from "../domain/office/area-census.js";
-import { canReceiveMessages } from "../domain/office/can-receive-messages.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
-import { islandFacts } from "../domain/office/island-facts.js";
+import { findAgent } from "../domain/office/find-agent.js";
 import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
 import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
-import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
 import { listenForAgentShortcuts } from "./agent-shortcuts.js";
 import { createDockTabs } from "./dock-tabs.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
+import { createPageDrawer } from "./page-drawer.js";
 import { createPagePanels } from "./page-panels.js";
 import { createPageSearch } from "./page-search.js";
 import { EMPTY_STATE, UNPAIRED_MODE } from "./page-state.js";
@@ -25,112 +23,19 @@ import { createPendingAlert } from "./pending-alert.js";
 
 const ANNOUNCE_DELAY_MS = 100;
 const PHONE_QUERY = "(max-width: 719px)";
-const NO_MAP = { element: null, followedKey: () => null, follow: () => {}, stopFollowing: () => {}, tagOf: () => null };
-// The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
+
+/** Puts the page together: the map, the panels over it, the drawer, the camera, the search and the keys, all reading one state. */
 export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const phoneQuery = window.matchMedia(PHONE_QUERY);
-  let state = EMPTY_STATE;
   const collectorClock = createCollectorClock();
-  let awaitedAgentKey = null;
-  let focusedProjectKey = null;
+  let state = EMPTY_STATE;
 
-  const placement = createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired: () => state.mode === UNPAIRED_MODE });
-
+  const stateNow = () => state;
   const clockNow = () => collectorClock.now(Date.now());
   const layoutNow = () => headquarters?.layoutShown() ?? layoutHeadquarters(state.projects);
   const censusNow = () => areaCensus({ layout: layoutNow(), projects: state.projects, stops: headquarters?.destinations() ?? new Map() });
-
-  // The sheet over a phone's map covers the drawer, so it leaves first.
-  function openAgentFromPanel(agentKey, button) {
-    mobileSheet.close();
-    openAgent(agentKey, { opener: button });
-    placement.fitMap();
-  }
-
-  const panels = createPagePanels({
-    hud, stateNow: () => state, censusNow, clockNow, isOnThisMachine,
-    onNoticeChange: placement.placeNotice, onOpenAgent: openAgentFromPanel, onOpenRoom: (room, opener) => goToRoom(room, opener),
-  });
-  const cameraMovedByHand = () => panels.markRoom(null);
-
-  function followArrival() {
-    if (!awaitedAgentKey || !headquarters) return;
-    const isHere = Object.values(state.projects).some((project) => Object.hasOwn(project.agents, awaitedAgentKey));
-    if (!isHere) return;
-    headquarters.follow(awaitedAgentKey);
-    openAgent(awaitedAgentKey);
-    awaitedAgentKey = null;
-  }
-
-  function findAgent(agentKey) {
-    const project = Object.values(state.projects).find((candidate) => Object.hasOwn(candidate.agents, agentKey));
-    return project ? { agent: project.agents[agentKey], project } : null;
-  }
-
-  function drawerContext({ agent, project }) {
-    const liveStatus = state.runner.liveAgents[agent.key] ?? null;
-    return {
-      request: state.pending.find((request) => request.agentKey === agent.key) ?? null,
-      queued: state.outbox[agent.key] ?? 0,
-      liveStatus,
-      liveSession: state.runner.liveOptions?.[agent.key] ?? null,
-      hasMod: state.inbox.includes(agent.key),
-      canReceiveMessages: Boolean(liveStatus) || canReceiveMessages(agent),
-      projectName: project.name,
-      colleagues: project.agents,
-      accountLabel: agentAccountLabel({ accounts: state.accounts, accountId: agent.accountId }),
-      isFollowed: headquarters?.followedKey() === agent.key,
-    };
-  }
-
-  function openAgent(agentKey, { opener = null, focus = "close" } = {}) {
-    const found = findAgent(agentKey);
-    if (!found) return;
-    focusedProjectKey = found.project.key;
-    drawer.open(found.agent, drawerContext(found), { opener, focus });
-    pendingAlert.showDrawerAgent(agentKey);
-  }
-
-  const openAgentFromMap = (agentKey) => openAgent(agentKey, { opener: headquarters?.tagOf(agentKey) });
-
-  const islandFactsOf = (projectKey) => (Object.hasOwn(state.projects, projectKey) ? islandFacts(state.projects[projectKey], state.outbox) : null);
-  const islandContext = (projectKey) => ({ canOpenSession: state.runner.isAvailable, memoryCount: state.memory.counts[projectKey] ?? 0 });
-  const suggestedFolder = () => (focusedProjectKey && Object.hasOwn(state.projects, focusedProjectKey) ? focusedProjectKey : "");
-
-  function openIsland(projectKey, opener) {
-    const facts = islandFactsOf(projectKey);
-    if (!facts) return;
-    focusedProjectKey = projectKey;
-    drawer.openIsland(facts, islandContext(projectKey), { opener });
-    placement.fitMap();
-  }
-
-  function updateDrawer() {
-    const openIslandKey = drawer.openProjectKey();
-    if (openIslandKey) drawer.updateIsland(islandFactsOf(openIslandKey), islandContext(openIslandKey));
-    const openKey = drawer.openAgentKey();
-    if (!openKey) return;
-    const found = findAgent(openKey);
-    drawer.update(found?.agent ?? null, found ? drawerContext(found) : null);
-  }
-
-  function receive(next) {
-    collectorClock.observe(next, Date.now());
-    state = { ...next, projects: withBuildingAgentNames(next.projects) };
-    headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
-    panels.render();
-    pendingAlert.update(state);
-    memoryScreen.update(state.memory);
-    updateDrawer();
-    palette.refresh();
-    followArrival();
-  }
-
-  function awaitAgent(agentKey) {
-    awaitedAgentKey = agentKey;
-    followArrival();
-  }
+  const agentOf = (agentKey) => findAgent(state.projects, agentKey);
 
   // Emptied first and filled a moment later, so the same sentence twice in a row is still read out.
   function announce(text) {
@@ -139,66 +44,66 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     setTimeout(() => { announcer.textContent = text; }, ANNOUNCE_DELAY_MS);
   }
 
+  const placement = createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired: () => state.mode === UNPAIRED_MODE });
+
+  const panels = createPagePanels({
+    hud, stateNow, censusNow, clockNow, isOnThisMachine,
+    onNoticeChange: placement.placeNotice, onOpenAgent: openAgentFromPanel, onOpenRoom: goToRoom,
+  });
+  const cameraMovedByHand = () => panels.markRoom(null);
+
   const pendingAlert = createPendingAlert({
     element: slot("alert"), announce, control: source, clockNow, onLeave: () => headquarters?.element.focus(),
-    onOpenAgent: (agentKey, button) => openAgent(agentKey, { opener: button, focus: "request" }),
+    onOpenAgent: (agentKey, button) => drawer.openAgent(agentKey, { opener: button, focus: "request" }),
   });
 
-  const drawer = createAgentDrawer({
-    drawer: slot("drawer"), control: source, map: headquarters ?? NO_MAP, onResize: () => drawerChanged(), clockNow,
-    island: {
-      announce,
-      onOpenAgent: (agentKey, button) => openAgent(agentKey, { opener: button }),
-      onNewSession: (projectKey) => newSessionDialog.show(projectKey),
-      onOpenMemory: (projectKey) => memoryScreen.open({ projectKey }),
-    },
+  const drawer = createPageDrawer({
+    element: slot("drawer"), stateNow, source, headquarters, clockNow, announce, fitMap: placement.fitMap,
+    onAgentShown: pendingAlert.showDrawerAgent,
+    onNewSession: (projectKey) => newSessionDialog.show(projectKey),
+    onOpenMemory: (projectKey) => memoryScreen.open({ projectKey }),
   });
+
+  const screens = createAgentScreens({ agentOf, loadHistory: source.loadHistory, onRead: () => headquarters?.invalidate() });
 
   function peekFactsOf(agentKey) {
-    const found = findAgent(agentKey);
+    const found = agentOf(agentKey);
     return found && {
       agent: found.agent, projectName: found.project.name,
       signal: agentWorkSignalOf(found.agent, clockNow()), queued: queuedCountOf(state.outbox, agentKey),
     };
   }
 
-  const screens = createAgentScreens({ agentOf: findAgent, loadHistory: source.loadHistory, onRead: () => headquarters?.invalidate() });
-
   const peek = createAgentPeek({
     element: slot("peek"), factsOf: peekFactsOf, openAgentKey: drawer.openAgentKey, screens,
     tagOf: (agentKey) => headquarters?.tagOf(agentKey) ?? null,
   });
-
-  // Opening, closing or switching the drawer resizes it, which is when the alert learns whose request the drawer shows.
-  function drawerChanged() {
-    placement.fitMap();
-    pendingAlert.showDrawerAgent(slot("drawer").hidden ? null : drawer.openAgentKey());
-  }
 
   const camera = createPageCamera({
     panel: slot("camera"), headquarters, layoutNow, announce,
     onWhole: () => goToRoom(WHOLE_ROOM), onShortcuts: () => shortcutsDialog.show(),
   });
 
-  function showFollowing(followedKey) {
-    drawer.showFollowing(followedKey);
-    if (followedKey) cameraMovedByHand();
-    camera.showFollowing(followedKey ? findAgent(followedKey)?.agent.name ?? null : null);
+  const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: placement.fitMap });
+  createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: placement.fitMap });
+
+  // The sheet over a phone's map covers the drawer, so it leaves first.
+  function openAgentFromPanel(agentKey, button) {
+    mobileSheet.close();
+    drawer.openAgent(agentKey, { opener: button });
+    placement.fitMap();
   }
+
+  const openAgentFromMap = (agentKey, focus) => drawer.openAgent(agentKey, { opener: headquarters?.tagOf(agentKey), focus });
 
   // The island's sheet looks the list button up again when it closes, since the list is redrawn every few seconds.
   function goToRoom(room, opener = null) {
     panels.markRoom(room);
-    if (room.kind === "whole") focusedProjectKey = null;
-    if (room.kind === "project") openIsland(room.id, opener ?? (() => panels.roomButton(room)));
+    if (room.kind === "whole") drawer.forgetProject();
+    if (room.kind === "project") drawer.openIsland(room.id, opener ?? (() => panels.roomButton(room)));
     else mobileSheet.close();
     camera.frameRoom(room);
   }
-
-  const searchEntriesNow = () => searchEntries({
-    projects: state.projects, census: censusNow(), pendingCount: state.pending.length,
-    isRunnerAvailable: state.runner.isAvailable, isFollowing: Boolean(headquarters?.followedKey()),
-  });
 
   function goToRequest() {
     const alertElement = slot("alert");
@@ -210,59 +115,78 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     alertElement.focus();
   }
 
-  const SEARCH_ACTIONS = {
-    "go-to-request": goToRequest,
-    "new-session": () => newSessionDialog.show(suggestedFolder()),
+  function showFollowing(followedKey) {
+    drawer.showFollowing(followedKey);
+    if (followedKey) cameraMovedByHand();
+    camera.showFollowing(followedKey ? agentOf(followedKey)?.agent.name ?? null : null);
+  }
+
+  const openings = {
+    "new-session": () => newSessionDialog.show(drawer.suggestedFolder()),
     memory: () => memoryScreen.open(),
     plugins: () => pluginsDialog.show(),
-    toolbox: () => toolboxDialog.show(focusedProjectKey),
-    library: () => libraryDialog.show(focusedProjectKey),
-    "frame-whole": () => {
-      goToRoom(WHOLE_ROOM);
-      headquarters?.element.focus();
-    },
-    "stop-following": () => headquarters?.stopFollowing(),
-    site: () => hud.querySelector("[data-site-link]").click(),
-    shortcuts: () => shortcutsDialog.show(),
+    toolbox: () => toolboxDialog.show(drawer.focusedProject()),
+    library: () => libraryDialog.show(drawer.focusedProject()),
   };
 
-  function followFromSearch(agentKey, opener) {
-    openAgent(agentKey, { opener });
-    placement.fitMap();
-    headquarters?.follow(agentKey);
-  }
-
-  function goToRoomFromSearch(room) {
-    goToRoom(room);
-    if (room.kind === "area") panels.roomButton(room)?.focus();
-  }
-
-  const palette = createPageSearch({ hud, entriesNow: searchEntriesNow, onAgent: followFromSearch, onRoom: goToRoomFromSearch, actions: SEARCH_ACTIONS });
+  const palette = createPageSearch({
+    hud,
+    entriesNow: () => searchEntries({
+      projects: state.projects, census: censusNow(), pendingCount: state.pending.length,
+      isRunnerAvailable: state.runner.isAvailable, isFollowing: Boolean(headquarters?.followedKey()),
+    }),
+    onAgent: (agentKey, opener) => {
+      drawer.openAgent(agentKey, { opener });
+      placement.fitMap();
+      headquarters?.follow(agentKey);
+    },
+    onRoom: (room) => {
+      goToRoom(room);
+      if (room.kind === "area") panels.roomButton(room)?.focus();
+    },
+    actions: {
+      ...openings,
+      "go-to-request": goToRequest,
+      "frame-whole": () => {
+        goToRoom(WHOLE_ROOM);
+        headquarters?.element.focus();
+      },
+      "stop-following": () => headquarters?.stopFollowing(),
+      site: () => hud.querySelector("[data-site-link]").click(),
+      shortcuts: () => shortcutsDialog.show(),
+    },
+  });
 
   listenForAgentShortcuts({
     headquarters, peek, drawer, shortcutsDialog, onRequest: goToRequest, onSearch: palette.open,
-    onWrite: (agentKey) => openAgent(agentKey, { opener: headquarters?.tagOf(agentKey), focus: "message" }),
+    onWrite: (agentKey) => openAgentFromMap(agentKey, "message"),
   });
 
-  hud.querySelector("[data-new-session]").addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
-  hud.querySelector("[data-open-plugins]").addEventListener("click", () => pluginsDialog.show());
-  hud.querySelector("[data-open-toolbox]").addEventListener("click", () => toolboxDialog.show(focusedProjectKey));
-  hud.querySelector("[data-open-library]").addEventListener("click", () => libraryDialog.show(focusedProjectKey));
-  hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
+  function receive(next) {
+    collectorClock.observe(next, Date.now());
+    state = { ...next, projects: withBuildingAgentNames(next.projects) };
+    headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
+    panels.render();
+    pendingAlert.update(state);
+    memoryScreen.update(state.memory);
+    drawer.update();
+    palette.refresh();
+  }
+
+  hud.querySelector("[data-new-session]").addEventListener("click", openings["new-session"]);
+  for (const name of ["memory", "plugins", "toolbox", "library"]) hud.querySelector(`[data-open-${name}]`).addEventListener("click", openings[name]);
   hud.querySelector("[data-open-devices]").addEventListener("click", () => devicesDialog.show());
-  const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => placement.fitMap() });
-  createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => placement.fitMap() });
   hud.querySelector("[data-requests]").addEventListener("click", goToRequest);
 
   panels.render();
 
   return {
-    receive, awaitAgent, openAgentFromMap, pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showFollowing, showView: camera.showView,
+    receive, announce, clockNow, cameraMovedByHand, showFollowing,
+    awaitAgent: drawer.awaitAgent, openAgentFromMap: (agentKey) => openAgentFromMap(agentKey),
+    pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showView: camera.showView,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
     openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
     openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),
-    cameraMovedByHand, clockNow, state: () => state,
-    announce,
     officeProjects: () => Object.values(state.projects).map(({ key, name }) => ({ key, name })),
   };
 }
