@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles/office.css">
 <link rel="stylesheet" href="styles/headquarters.css">
 <link rel="stylesheet" href="styles/memory.css">
+<link rel="stylesheet" href="styles/browse.css">
 </head>
 <body class="app">
 <main class="workspace">
@@ -112,28 +113,25 @@
     </div>
   </form>
 </dialog>
-<dialog class="memory-screen" id="memory" aria-labelledby="memory-title">
-  <div class="memory-layout">
-    <header class="memory-head">
-      <div class="memory-heading">
-        <h2 class="dialog-title" id="memory-title">Memória</h2>
-        <p class="memory-lede">O que os agentes e o time guardaram de cada projeto. Toda sessão nova do projeto recebe as notas fixadas e as mais recentes.</p>
+<dialog class="dialog browse-dialog memory-dialog" id="memory" aria-labelledby="memory-title">
+  <div class="browse-layout">
+    <header class="browse-head"><h2 class="dialog-title" id="memory-title">Memória</h2><p class="browse-status" role="status" data-memory-status></p><button class="btn btn-sm btn-primary" type="button" data-memory-new>Nova nota</button><button class="btn btn-sm btn-secondary" type="button" data-memory-close>Fechar</button></header>
+    <div class="browse-tools">
+      <div class="field"><label for="memory-project">Projeto</label><select class="input" id="memory-project" data-memory-project></select></div>
+      <div class="field"><label for="memory-search">Buscar nos títulos, nas tags e nos textos</label><input class="input" id="memory-search" type="search" autocomplete="off" placeholder="Ex.: deploy, commits, banco de dados" data-memory-search></div>
+      <div class="browse-filters" data-memory-filters></div>
+    </div>
+    <div class="browse-panes" data-side="list" data-memory-panes>
+      <nav class="browse-list" aria-label="Notas" data-memory-list></nav>
+      <div class="memory-main">
+        <div class="memory-stage">
+          <canvas aria-hidden="true" data-memory-canvas></canvas>
+          <ul class="memory-legend" aria-hidden="true"><li data-source="project">projeto</li><li data-source="claude">Claude Code</li><li data-source="agent">agente</li><li data-source="person">pessoa</li></ul>
+          <button class="btn btn-sm btn-secondary memory-frame" type="button" data-memory-frame>Ver tudo</button>
+          <p class="memory-hint">Clique num projeto para filtrar e numa nota para ler. Arraste para mover e use a roda para aproximar.</p>
+        </div>
+        <article class="browse-page memory-page" aria-label="Nota aberta" tabindex="0" data-memory-page hidden></article>
       </div>
-      <div class="memory-tools">
-        <label class="sr-only" for="memory-search">Buscar nas notas</label>
-        <input class="input" id="memory-search" type="search" autocomplete="off" placeholder="Buscar nas notas" data-memory-search>
-        <label class="sr-only" for="memory-project">Projeto</label>
-        <select class="input" id="memory-project" data-memory-project></select>
-        <button class="btn btn-sm btn-primary" type="button" data-memory-new>Nova nota</button>
-        <button class="icon-btn" type="button" aria-label="Fechar a memória" title="Fechar (Esc)" data-memory-close>✕</button>
-      </div>
-    </header>
-    <div class="memory-body">
-      <div class="memory-stage">
-        <canvas aria-hidden="true" data-memory-canvas></canvas>
-        <p class="memory-hint">Arraste para mover, use a roda para aproximar e clique numa nota para ler.</p>
-      </div>
-      <aside class="memory-side" aria-label="Notas" data-memory-side></aside>
     </div>
   </div>
 </dialog>

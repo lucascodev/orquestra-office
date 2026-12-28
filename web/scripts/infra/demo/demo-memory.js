@@ -9,6 +9,9 @@ const SAMPLE = [
   [ORQUESTRA, "Testes sem dependências", "Tudo roda com node --test, sem npm. Coletor e executor com npm test na pasta; página e hooks com node --test direto.", ["testes"], false, "agent"],
   [ORQUESTRA, "Hooks no Windows", "O git é chamado com NoDefaultCurrentDirectoryInExePath=1, senão um git.exe plantado no projeto roda. Ver [[Arquitetura em camadas]].", ["hooks", "seguranca"], false, "agent"],
   [ORQUESTRA, "Commits", "Em português, tipo(escopo): descrição, um por parte lógica e sem coautor.", ["git"], true, "person"],
+  [ORQUESTRA, "Responder em português", "Toda conversa e todo texto de tela em pt-BR; nomes no código em inglês.\n\n**Por quê:** o time lê em português.\n\n**Como aplicar:** vale também para as mensagens de [[Commits]].", [], false, "claude", "feedback"],
+  [ORQUESTRA, "Fila de publicação", "A versão nova sai na sexta, depois que a CI passar:\n\n1. etiqueta\n2. notas da versão\n3. página do projeto", [], false, "claude", "project"],
+  [STORE, "Painel de pedidos", "O painel de acompanhamento fica no endereço `/admin/pedidos`. Os números batem com [[Banco]].", [], false, "claude", "reference"],
   [STORE, "Checkout com Stripe", "O webhook confere a assinatura antes de tudo; o segredo fica no cofre da staging. Ver [[Deploy da staging]].", ["pagamento", "seguranca"], false, "agent"],
   [STORE, "Deploy da staging", "make deploy-staging, depois as migrações com npx prisma migrate deploy. Nunca rodar a migração antes do deploy.", ["deploy"], true, "agent"],
   [STORE, "Banco", "Postgres 16. Índice parcial em pedidos abertos; não trocar por índice comum sem medir.", ["banco"], false, "person"],
@@ -20,8 +23,8 @@ let nextId = 0;
 
 /** The demo's memory: a few notes in three projects, kept in the page and changed like the collector's. */
 export function createDemoMemory(now = Date.now()) {
-  let notes = SAMPLE.map(([projectKey, title, text, tags, isPinned, source], index) => ({
-    id: `demo-note-${(nextId += 1)}`, projectKey, title, text, tags, isPinned, source, author: null, createdAt: now - (index + 1) * 40 * MIN, updatedAt: now - (index + 1) * 40 * MIN,
+  let notes = SAMPLE.map(([projectKey, title, text, tags, isPinned, source, kind = null], index) => ({
+    id: `demo-note-${(nextId += 1)}`, projectKey, title, text, tags, isPinned, source, kind, author: null, createdAt: now - (index + 1) * 40 * MIN, updatedAt: now - (index + 1) * 40 * MIN,
   }));
   let version = 1;
 
@@ -33,7 +36,7 @@ export function createDemoMemory(now = Date.now()) {
     save(projectKey, { id = null, title, text, tags = [], isPinned }) {
       if (!String(title ?? "").trim() || !String(text ?? "").trim()) return { error: "invalid" };
       const existing = id ? notes.find((note) => note.id === id) : null;
-      const note = { ...(existing ?? { id: `demo-note-${(nextId += 1)}`, projectKey, source: "person", author: null, createdAt: Date.now() }), title: title.trim(), text: text.trim(), tags, isPinned: isPinned === true, updatedAt: Date.now() };
+      const note = { ...(existing ?? { id: `demo-note-${(nextId += 1)}`, projectKey, source: "person", kind: null, author: null, createdAt: Date.now() }), title: title.trim(), text: text.trim(), tags, isPinned: isPinned === true, updatedAt: Date.now() };
       notes = existing ? notes.map((item) => (item.id === id ? note : item)) : [...notes, note];
       version += 1;
       return { note };

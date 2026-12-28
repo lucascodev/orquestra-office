@@ -1,12 +1,13 @@
-const WORD = /[\p{L}\p{N}_-]+/gu;
+const CLAUDE_SOURCE = "claude";
 
-const wordsOf = (text) => (String(text ?? "").toLocaleLowerCase().match(WORD) ?? []).filter((word) => word.length > 1);
-const textOf = (note) => `${note.title} ${note.text} ${note.tags.join(" ")}`.toLocaleLowerCase();
+/** Claude Code writes its own notes; the office only shows them. */
+export const isKeptByClaude = (note) => note.source === CLAUDE_SOURCE;
 
-/** The notes the memory screen shows: of one project or all, and only those with every word searched. */
-export function visibleNotes(notes, { projectKey = null, query = "" } = {}) {
-  const words = wordsOf(query);
-  return notes.filter((note) => (!projectKey || note.projectKey === projectKey) && words.every((word) => textOf(note).includes(word)));
+/** The projects to filter by: the ones with notes, by name, and the one asked for even while it has none. */
+export function filterProjects(withNotes, officeProjects, projectKey) {
+  if (!projectKey || withNotes.some(({ key }) => key === projectKey)) return withNotes;
+  const name = officeProjects.find(({ key }) => key === projectKey)?.name ?? projectKey;
+  return [...withNotes, { key: projectKey, name, count: 0 }];
 }
 
 /** The projects that have notes, by name, for the project filter. */

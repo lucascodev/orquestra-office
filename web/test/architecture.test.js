@@ -156,7 +156,7 @@ const LAYER_IMPORTS = {
   app: ["domain", "data", "view", "three", "infra", "app"],
 };
 const VENDOR_USERS = [
-  "scripts/three/kit.js", "scripts/view/shared/plan-markdown.js", "scripts/view/shared/qr-svg.js", "scripts/view/terminal/terminal-markdown.js",
+  "scripts/three/kit.js", "scripts/view/memory/note-markdown.js", "scripts/view/shared/plan-markdown.js", "scripts/view/shared/qr-svg.js", "scripts/view/terminal/terminal-markdown.js",
 ];
 const VENDOR = "vendor";
 
@@ -231,7 +231,7 @@ describe("web layers", () => {
     assert.deepEqual(crossings, []);
   });
 
-  it("reaches the vendored libraries only through the 3D kit, the QR drawing, the terminal markdown and the stricter plan markdown", () => {
+  it("reaches the vendored libraries only through the 3D kit, the QR drawing, the terminal markdown and the stricter markdown of plans and notes", () => {
     const users = [...new Set(scriptImports().filter(({ target }) => isInside(VENDOR_DIR, target)).map(({ file }) => shown(file)))].sort();
     assert.deepEqual(users, VENDOR_USERS);
   });

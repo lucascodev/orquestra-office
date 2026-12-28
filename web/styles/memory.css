@@ -1,39 +1,36 @@
-/* The memory screen, a brain of notes over the whole page, and the plugins screen. Colors come from the tokens only. */
-.memory-screen { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg-canvas); color: var(--text); }
-.memory-screen::backdrop { background: var(--scrim); }
-.memory-layout { display: grid; grid-template-rows: auto 1fr; height: 100%; }
-.memory-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5) var(--space-8); padding: var(--space-6) var(--space-8); border-bottom: 1px solid var(--border); background: var(--bg-surface); }
-.memory-heading { min-width: 0; }
-.memory-heading .dialog-title { margin: 0; }
-.memory-lede { margin: var(--space-2) 0 0; color: var(--muted); font-size: 13px; }
-.memory-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
-.memory-tools .input { height: var(--control-sm); font-size: 13px; }
-.memory-tools input[type="search"] { width: min(260px, 60vw); }
-.memory-body { display: grid; grid-template-columns: 1fr min(380px, 40vw); min-height: 0; }
-.memory-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* The memory screen: the notes listed on one side and, on the other, the brain they form or the note open. Colors come from
+   the tokens only. */
+.browse-dialog.memory-dialog { width: min(1480px, calc(100vw - 32px)); height: calc(100dvh - 32px); }
+.memory-dialog .browse-head .btn + .btn { margin-left: 0; }
+.memory-dialog .browse-panes { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); }
+.memory-main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-canvas); }
+.memory-stage, .memory-page { position: absolute; inset: 0; }
 .memory-stage canvas { display: block; touch-action: none; cursor: grab; }
 .memory-hint { position: absolute; left: var(--space-6); bottom: var(--space-5); margin: 0; color: var(--subtle); font-size: 12px; pointer-events: none; }
-.memory-side { min-height: 0; overflow: auto; padding: var(--space-6); border-left: 1px solid var(--border); background: var(--bg-surface); }
-.memory-side-title { margin: 0 0 var(--space-5); font-size: 13px; font-weight: 600; color: var(--muted); }
-.memory-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.memory-item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%; padding: var(--space-4) var(--space-5); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text); text-align: left; cursor: pointer; }
-.memory-item:hover { background: var(--bg-hover); }
-.memory-item:focus-visible, .memory-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.memory-item-title { font-weight: 500; overflow-wrap: anywhere; }
-.memory-item-meta, .memory-note-meta { color: var(--muted); font-size: 12px; }
+.memory-frame { position: absolute; right: var(--space-6); top: var(--space-5); }
+.memory-legend { position: absolute; left: var(--space-6); top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; pointer-events: none; }
+.memory-legend li::before, .memory-dot { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-3); border-radius: var(--radius-full); background: var(--dot, var(--success)); }
+.memory-dialog [data-source="project"] { --dot: var(--accent); }
+.memory-dialog [data-source="claude"] { --dot: var(--text); }
+.memory-dialog [data-source="agent"] { --dot: var(--info); }
+
+.memory-when { flex: none; color: var(--subtle); font-size: 11px; }
 .memory-pin { color: var(--warning); }
-.memory-empty { color: var(--muted); }
-.memory-note { display: flex; flex-direction: column; gap: var(--space-4); }
-.memory-back { align-self: flex-start; }
-.memory-note-title { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.memory-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); max-width: 74ch; margin-bottom: var(--space-6); }
+.memory-to-map { margin-left: calc(var(--space-4) * -1); }
+.memory-note-title { max-width: 74ch; margin: 0 0 var(--space-3); font-size: 20px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
 .memory-note-title:focus { outline: none; }
-.memory-note-meta { margin: 0; }
-.memory-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-.memory-note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
-.memory-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.memory-page > .memory-note-meta { max-width: 74ch; margin: 0 0 var(--space-6); color: var(--muted); font-size: 12px; }
+.memory-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
+.memory-note-plain { white-space: pre-wrap; }
+.memory-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.memory-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.memory-related { max-width: 74ch; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-strong); font-size: 13px; }
+.memory-related h4 { margin: 0 0 var(--space-3); color: var(--muted); font-size: 12px; font-weight: 600; }
+.memory-related ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.memory-page > .memory-claude-only { max-width: 74ch; margin: var(--space-6) 0 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--border-strong); border-radius: var(--radius-md); color: var(--muted); font-size: 12px; }
 .memory-note-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
-.memory-form { display: flex; flex-direction: column; gap: var(--space-5); }
-.memory-form .textarea { min-height: 140px; }
+.memory-form { display: flex; flex-direction: column; gap: var(--space-5); max-width: 68ch; }
 .memory-check { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; }
 .field-help { margin: 0; color: var(--subtle); font-size: 12px; }
 .btn-danger { background: var(--danger); color: var(--on-accent); }
@@ -41,11 +38,10 @@
 .hq-memory-label { margin-left: var(--space-2); }
 
 @media (max-width: 719px) {
-  .memory-head { padding: var(--space-5); }
-  .memory-lede, .memory-hint { display: none; }
-  .memory-body { grid-template-columns: 1fr; }
-  .memory-stage { display: none; }
-  .memory-side { border-left: 0; }
+  .browse-dialog.memory-dialog { width: 100vw; height: 100dvh; }
+  .memory-dialog .browse-panes { grid-template-columns: minmax(0, 1fr); }
+  .browse-panes[data-side="list"] .memory-main, .memory-stage, .memory-to-map { display: none; }
+  .memory-page { position: static; height: 100%; }
   .hq-memory-label { display: none; }
 }
 

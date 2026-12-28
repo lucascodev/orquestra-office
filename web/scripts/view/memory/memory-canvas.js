@@ -15,7 +15,7 @@ export function memoryPalette(element) {
   const style = getComputedStyle(element);
   const token = (name) => style.getPropertyValue(name).trim();
   return {
-    project: token("--accent"), agentNote: token("--info"), personNote: token("--success"), pinned: token("--warning"),
+    project: token("--accent"), agentNote: token("--info"), personNote: token("--success"), claudeNote: token("--text"), pinned: token("--warning"),
     tag: token("--muted"), edge: token("--border-strong"), mention: token("--accent"), text: token("--text"), halo: token("--bg-canvas"),
   };
 }
@@ -23,10 +23,12 @@ export function memoryPalette(element) {
 export const toScreen = (point, camera, size) => ({ x: (point.x - camera.x) * camera.scale + size.width / 2, y: (point.y - camera.y) * camera.scale + size.height / 2 });
 export const toWorld = (point, camera, size) => ({ x: (point.x - size.width / 2) / camera.scale + camera.x, y: (point.y - size.height / 2) / camera.scale + camera.y });
 
+const NOTE_COLOR = Object.freeze({ agent: "agentNote", person: "personNote", claude: "claudeNote" });
+
 const fillOf = (node, palette) => {
   if (node.kind === MEMORY_NODE.PROJECT) return palette.project;
   if (node.kind === MEMORY_NODE.TAG) return palette.tag;
-  return node.source === "agent" ? palette.agentNote : palette.personNote;
+  return palette[NOTE_COLOR[node.source] ?? NOTE_COLOR.person];
 };
 
 const shortLabel = (label) => (label.length > LABEL_LIMIT ? `${label.slice(0, LABEL_LIMIT - 1)}…` : label);
