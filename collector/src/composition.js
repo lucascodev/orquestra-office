@@ -35,6 +35,12 @@ import { createMemoryBook } from "./memory/domain/memory-book.js";
 import { createClaudeMemoryFolders } from "./memory/infra/claude-memory-folders.js";
 import { createMemoryFile } from "./memory/infra/memory-file.js";
 import { createMemoryRoutes } from "./http/memory-routes.js";
+import { createReadChanges } from "./changes/application/read-changes.js";
+import { createRecordChange } from "./changes/application/record-change.js";
+import { createRecoverChanges } from "./changes/application/recover-changes.js";
+import { createChangeBook } from "./changes/domain/change-book.js";
+import { createChangeRoutes } from "./http/change-routes.js";
+import { claudeTranscriptChanges } from "./claude/claude-file-change.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
 import { createSessionHistory } from "./history/session-history.js";
 import { createSessionImages } from "./history/session-images.js";
@@ -51,6 +57,7 @@ import { createRecordActivity } from "./office/application/record-activity.js";
 import { createAgentHistory } from "./office/application/agent-history.js";
 import { claudeTranscriptHistory } from "./claude/claude-transcript-history.js";
 import { createTranscriptFile } from "./transcripts/infra/transcript-file.js";
+import { sessionIdOfKey } from "./office/domain/agent-key.js";
 import { createOfficeStore } from "./office/domain/office-store.js";
 import { createOfficeStateFile } from "./office/infra/office-state-file.js";
 import { createTranscriptTail } from "./transcripts/infra/transcript-tail.js";
@@ -104,6 +111,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     readLibrary: createReadLibrary({ book: libraryBook, projectNameOf: store.projectNameOf }),
   });
 
+  const readTranscript = createTranscriptFile({ rootDir: transcriptsDir });
+  const changeBook = createChangeBook();
+  const recoverChanges = createRecoverChanges({
+    book: changeBook, findAgent: store.findAgent, readTranscript, changesFromTranscript: claudeTranscriptChanges, projectRootOf: (agentKey) => store.projectKeyOfSession(sessionIdOfKey(agentKey)),
+  });
+  const readChanges = createReadChanges({ book: changeBook, findAgent: store.findAgent, recoverChanges });
+
   const decisions = createPendingDecisions({ holdMs });
   const outbox = createOutbox();
   const inboxPresence = createInboxPresence();
@@ -112,13 +126,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
-  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: projectMemory, library: libraryBook });
+  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: projectMemory, library: libraryBook, changes: readChanges });
   const stream = createEventStream({
     snapshot: () => {
       applyCurrentKey();
       return officeView();
     },
-    sources: [store, decisions, outbox, legacyHooks, inboxPresence, projectMemory, libraryBook],
+    sources: [store, decisions, outbox, legacyHooks, inboxPresence, projectMemory, libraryBook, changeBook],
   });
 
   const devicesFile = dataDir ? createDeviceSessionsFile(dataDir) : null;
@@ -156,6 +170,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
     releaseDecidedElsewhere: createReleaseDecidedElsewhere({ decisions }),
+    recordChange: createRecordChange({ book: changeBook, recoverChanges }),
     moreActivity: { ...toolboxRoutes.activity, ...libraryRoutes.activity },
     moreSigned: memoryRoutes.signed,
     modRoutes: memoryRoutes.mod,
@@ -179,7 +194,8 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     memory: memoryRoutes.panel,
     toolbox: toolboxRoutes.panel,
     library: libraryRoutes.panel,
-    historyOf: createAgentHistory({ history, findAgent: store.findAgent, readTranscript: createTranscriptFile({ rootDir: transcriptsDir }), entriesFromTranscript: claudeTranscriptHistory }),
+    changes: createChangeRoutes({ readChanges }).panel,
+    historyOf: createAgentHistory({ history, findAgent: store.findAgent, readTranscript, entriesFromTranscript: claudeTranscriptHistory }),
   });
   const pairingRoutes = createPairingRoutes({
     hookAuth,
@@ -209,8 +225,19 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     }
   }
 
+  // Without this, the counts of a session already open would only come back with its next edit.
+  function recoverOpenAgentsChanges() {
+    const agents = Object.values(store.snapshot().projects).flatMap((project) => Object.values(project.agents));
+    try {
+      agents.filter(({ endedAt }) => !endedAt).forEach(({ key }) => recoverChanges(key));
+    } catch (error) {
+      console.error("reading earlier changes failed:", error);
+    }
+  }
+
   function startSweep() {
     refreshMemory();
+    recoverOpenAgentsChanges();
     sweepTimer = setInterval(sweepSafely, SWEEP_INTERVAL_MS);
   }
 

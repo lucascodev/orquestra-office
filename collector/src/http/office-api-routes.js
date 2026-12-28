@@ -24,8 +24,9 @@ const ATTACHMENT_FILE_ROUTE = /^\/api\/attachments\/([\w.-]+)$/;
 const NO_MEMORY = Object.freeze({ handlesGet: () => false, handlesPost: () => false });
 const NO_TOOLBOX = Object.freeze({ handlesGet: () => false });
 const NO_LIBRARY = Object.freeze({ handlesGet: () => false });
+const NO_CHANGES = Object.freeze({ handlesGet: () => false });
 
-export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket, memory = NO_MEMORY, toolbox = NO_TOOLBOX, library = NO_LIBRARY, historyOf = (agentKey) => history.of(agentKey) }) {
+export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket, memory = NO_MEMORY, toolbox = NO_TOOLBOX, library = NO_LIBRARY, changes = NO_CHANGES, historyOf = (agentKey) => history.of(agentKey) }) {
   // The runner on this machine trusts a page that brings its nonce signed with the office key; only a paired page gets one.
   function runnerTicket(res, nonce) {
     if (!isNonce(nonce)) return sendJson(res, 400, { error: "invalid nonce" });
@@ -82,6 +83,7 @@ export function createOfficeApiRoutes({ store, history, images, stream, officeVi
     if (memory.handlesGet(url.pathname)) return memory.get(res, url);
     if (toolbox.handlesGet(url.pathname)) return toolbox.get(res);
     if (library.handlesGet(url.pathname)) return library.get(res, url);
+    if (changes.handlesGet(url.pathname)) return changes.get(res, url);
     const attachmentFile = url.pathname.match(ATTACHMENT_FILE_ROUTE);
     if (attachmentFile) return attachmentImage(res, attachmentFile[1]);
     if (!Object.hasOwn(getRoutes, url.pathname)) return sendJson(res, 404, {});
