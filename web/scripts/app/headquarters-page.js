@@ -355,6 +355,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
       headquarters?.element.focus();
     },
     "stop-following": () => headquarters?.stopFollowing(),
+    site: () => hud.querySelector("[data-site-link]").click(),
     shortcuts: () => shortcutsDialog.show(),
   };
 

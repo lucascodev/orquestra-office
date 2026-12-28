@@ -11,6 +11,7 @@ const ACTIONS = [
   { id: "frame-whole", label: "Enquadrar a Sede inteira", isOffered: () => true },
   { id: "stop-following", label: "Parar de seguir com a câmera", isOffered: ({ isFollowing }) => isFollowing },
   { id: "shortcuts", label: "Teclas de atalho", isOffered: () => true },
+  { id: "site", label: "Abrir o site do Orquestra Office", isOffered: () => true },
 ];
 
 const agentEntry = (agent, room) => ({
