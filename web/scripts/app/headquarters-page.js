@@ -10,17 +10,16 @@ import { islandFacts } from "../domain/office/island-facts.js";
 import { shortcutTarget } from "../domain/office/page-shortcuts.js";
 import { queuedCountOf } from "../domain/office/queued-messages.js";
 import { searchEntries } from "../domain/office/search-entries.js";
-import { ownValueOf } from "../domain/shared/own-value.js";
 import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
 import { createAgentDrawer } from "./agent-drawer.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
-import { createCommandPalette } from "./command-palette.js";
 import { createDockTabs } from "./dock-tabs.js";
 import { listenForPageShortcuts } from "./keyboard-shortcuts.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
 import { createPagePanels } from "./page-panels.js";
+import { createPageSearch } from "./page-search.js";
 import { EMPTY_STATE, UNPAIRED_MODE } from "./page-state.js";
 import { createPanelPlacement } from "./panel-placement.js";
 import { createPendingAlert } from "./pending-alert.js";
@@ -28,11 +27,6 @@ import { createPendingAlert } from "./pending-alert.js";
 const ANNOUNCE_DELAY_MS = 100;
 const PHONE_QUERY = "(max-width: 719px)";
 const NO_MAP = { element: null, followedKey: () => null, follow: () => {}, stopFollowing: () => {}, tagOf: () => null };
-const APPLE_PLATFORM = /mac|iphone|ipad/i;
-const APPLE_SEARCH_KEYS = "⌘ K";
-
-const isApplePlatform = () => APPLE_PLATFORM.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
-
 // The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
 export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
@@ -207,12 +201,6 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     isRunnerAvailable: state.runner.isAvailable, isFollowing: Boolean(headquarters?.followedKey()),
   });
 
-  function goToCommonRoom(areaId) {
-    const room = { kind: "area", id: areaId };
-    goToRoom(room);
-    panels.roomButton(room)?.focus();
-  }
-
   function goToRequest() {
     const alertElement = slot("alert");
     if (alertElement.hidden) {
@@ -239,22 +227,18 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     shortcuts: () => shortcutsDialog.show(),
   };
 
-  // An agent opens in the drawer with the camera following it; a room is framed as from the list; an action does its thing.
-  const SEARCH_CHOICES = {
-    agent: ({ id }, opener) => {
-      openAgent(id, { opener });
-      placement.fitMap();
-      headquarters?.follow(id);
-    },
-    room: ({ id, room }) => (room === "project" ? goToRoom({ kind: "project", id }) : goToCommonRoom(id)),
-    action: ({ id }) => ownValueOf(SEARCH_ACTIONS, id)?.(),
-  };
+  function followFromSearch(agentKey, opener) {
+    openAgent(agentKey, { opener });
+    placement.fitMap();
+    headquarters?.follow(agentKey);
+  }
 
-  const palette = createCommandPalette({
-    dialog: slot("search"),
-    entries: searchEntriesNow,
-    onChoose: (choice, opener) => ownValueOf(SEARCH_CHOICES, choice.kind)?.(choice, opener),
-  });
+  function goToRoomFromSearch(room) {
+    goToRoom(room);
+    if (room.kind === "area") panels.roomButton(room)?.focus();
+  }
+
+  const palette = createPageSearch({ hud, entriesNow: searchEntriesNow, onAgent: followFromSearch, onRoom: goToRoomFromSearch, actions: SEARCH_ACTIONS });
 
   // With nobody pointed at, opened or followed, the search is where an agent is chosen.
   const withTargetAgent = (act) => () => {
@@ -289,11 +273,9 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   hud.querySelector("[data-open-library]").addEventListener("click", () => libraryDialog.show(focusedProjectKey));
   hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
   hud.querySelector("[data-open-devices]").addEventListener("click", () => devicesDialog.show());
-  hud.querySelector("[data-open-search]").addEventListener("click", palette.open);
   const mobileSheet = createMobileSheet({ hud, phoneQuery, onChange: () => placement.fitMap() });
   createDockTabs({ dock: hud.querySelector("[data-dock]"), onChange: () => placement.fitMap() });
   hud.querySelector("[data-requests]").addEventListener("click", goToRequest);
-  if (isApplePlatform()) hud.querySelector("[data-search-keys]").textContent = APPLE_SEARCH_KEYS;
 
   panels.render();
 
