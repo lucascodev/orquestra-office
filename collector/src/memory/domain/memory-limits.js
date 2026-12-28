@@ -7,7 +7,10 @@ export const MEMORY_LIMITS = Object.freeze({
   TAGS_PER_NOTE: 8,
   NOTES_PER_PROJECT: 300,
   SEARCH_RESULTS: 20,
+  // What Claude Code keeps by itself is a file, often longer than a note of the office.
+  CLAUDE_TEXT: 20_000,
 });
 
-// Who wrote a note: an agent, through the office's memory tools, or a person, on the memory screen.
-export const NOTE_SOURCE = Object.freeze({ AGENT: "agent", PERSON: "person" });
+// Who wrote a note: an agent, through the office's memory tools, a person, on the memory screen, or Claude Code, which keeps
+// a memory of its own that the office only shows.
+export const NOTE_SOURCE = Object.freeze({ AGENT: "agent", PERSON: "person", CLAUDE: "claude" });

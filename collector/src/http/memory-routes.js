@@ -9,8 +9,8 @@ const FORGET_ROUTE = /^\/api\/projects\/(.+)\/memory\/([\w-]+)\/forget$/;
 const ALL_MEMORY_ROUTE = "/api/memory";
 
 // What leaves the collector about a note: never anything but what the note says and who wrote it.
-const shownNote = ({ id, projectKey, title, text, tags, isPinned, source, author, createdAt, updatedAt }) =>
-  ({ id, projectKey, title, text, tags, isPinned, source, author, createdAt, updatedAt });
+const shownNote = ({ id, projectKey, title, text, tags, isPinned, source, kind = null, author, createdAt, updatedAt }) =>
+  ({ id, projectKey, title, text, tags, isPinned, source, kind, author, createdAt, updatedAt });
 
 const answerOf = ({ outcome, note }) => ({ status: STATUS_OF_OUTCOME[outcome], body: note ? { note: shownNote(note) } : outcome === MEMORY_OUTCOME.SAVED ? {} : { error: outcome } });
 
@@ -18,7 +18,7 @@ const answerOf = ({ outcome, note }) => ({ status: STATUS_OF_OUTCOME[outcome], b
  * The memory from three sides: the signed SessionStart hook reads what a starting session gets, the plugin's memory tools
  * (with the activity token) search, save and forget in the project they work in, and the paired page reads and edits all.
  */
-export function createMemoryRoutes({ readMemory, saveAgentNote, savePersonNote, forgetNote }) {
+export function createMemoryRoutes({ readMemory, saveAgentNote, savePersonNote, forgetNote, refresh = async () => {} }) {
   const projectRootOf = (payload) => payload?.office?.repoRoot || payload?.project_root || payload?.cwd;
 
   const signed = {
@@ -28,7 +28,7 @@ export function createMemoryRoutes({ readMemory, saveAgentNote, savePersonNote, 
   const mod = {
     "/mod/memory/search": (payload) => ({ status: 200, body: { notes: readMemory.search({ projectRoot: projectRootOf(payload), query: payload?.query }).map(shownNote) } }),
     "/mod/memory/save": (payload) => answerOf(saveAgentNote({
-      projectRoot: projectRootOf(payload), title: payload?.title, text: payload?.text, tags: payload?.tags, isPinned: payload?.pinned === true, sessionId: payload?.session_id,
+      projectRoot: projectRootOf(payload), title: payload?.title, text: payload?.text, tags: payload?.tags, isPinned: typeof payload?.pinned === "boolean" ? payload.pinned : undefined, sessionId: payload?.session_id,
     })),
     "/mod/memory/forget": (payload) => answerOf(forgetNote.byAgent({ projectRoot: projectRootOf(payload), id: payload?.id })),
   };
@@ -36,7 +36,8 @@ export function createMemoryRoutes({ readMemory, saveAgentNote, savePersonNote, 
   const handlesGet = (pathname) => pathname === ALL_MEMORY_ROUTE || PROJECT_MEMORY_ROUTE.test(pathname);
   const handlesPost = (pathname) => FORGET_ROUTE.test(pathname) || PROJECT_MEMORY_ROUTE.test(pathname);
 
-  function get(res, url) {
+  async function get(res, url) {
+    await refresh();
     if (url.pathname === ALL_MEMORY_ROUTE) {
       const { notes, projectNames } = readMemory.all();
       return sendJson(res, 200, { notes: notes.map(shownNote), projectNames });

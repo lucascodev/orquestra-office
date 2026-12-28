@@ -44,6 +44,13 @@ test("the plugin forgets only notes of its own project", () => withOffice(async 
   assert.equal((await postActivity(base, "/mod/memory/forget", { project_root: ROOT, id: note.id })).status, 200);
 }));
 
+test("an agent that updates a pinned note without saying whether to pin it leaves it pinned", () => withOffice(async (base) => {
+  await saveFromPlugin(base, { pinned: true });
+  const updated = await (await saveFromPlugin(base, { text: "Usa make deploy-tudo" })).json();
+  assert.deepEqual([updated.note.isPinned, updated.note.text], [true, "Usa make deploy-tudo"]);
+  assert.equal((await (await saveFromPlugin(base, { pinned: false })).json()).note.isPinned, false);
+}));
+
 test("a starting session gets its project's memory through a signed answer, and nothing for a project without notes", () => withOffice(async (base) => {
   await saveFromPlugin(base);
   const answer = await postSigned(base, "/hooks/claude/memory", { session_id: "s1", hook_event_name: "SessionStart", cwd: "C:\\projects\\loja\\web", office: { repoRoot: ROOT } });

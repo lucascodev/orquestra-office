@@ -4,7 +4,7 @@ import { MEMORY_LIMITS, NOTE_SOURCE } from "./memory-limits.js";
 const TAG_SHAPE = /[^\p{L}\p{N}_-]+/gu;
 const AUTHOR_LIMIT = 60;
 const SESSION_ID_LIMIT = 100;
-const SOURCES = new Set(Object.values(NOTE_SOURCE));
+const SOURCES = new Set([NOTE_SOURCE.AGENT, NOTE_SOURCE.PERSON]);
 
 function tagsOf(tags) {
   if (!Array.isArray(tags)) return [];

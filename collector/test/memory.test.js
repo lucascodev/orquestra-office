@@ -85,6 +85,7 @@ test("a search finds by title, tag and text, best first, and with no words lists
   assert.deepEqual(searchNotes(notes, "infra").map(({ title }) => title), ["Banco Postgres"]);
   assert.equal(searchNotes(notes, "").length, 3);
   assert.deepEqual(searchNotes(notes, "kubernetes"), []);
+  assert.deepEqual(searchNotes(notes, "versao virgula").map(({ title }) => title).sort(), ["Banco Postgres", "Estilo"]);
 });
 
 test("a starting session gets the memory under the hook's limit, whole notes only, and says how many were left out", () => {

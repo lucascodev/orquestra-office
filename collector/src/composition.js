@@ -26,10 +26,13 @@ import { createInboxPresence } from "./control/domain/inbox-presence.js";
 import { createTakeInbox } from "./control/application/take-inbox.js";
 import { createPendingDecisions } from "./control/domain/pending-decisions.js";
 import { createReleaseDecidedElsewhere } from "./control/application/release-decided-elsewhere.js";
+import { createClaudeMemory } from "./memory/application/claude-memory.js";
 import { createForgetNote } from "./memory/application/forget-note.js";
+import { createProjectMemory } from "./memory/application/project-memory.js";
 import { createReadMemory } from "./memory/application/read-memory.js";
 import { createSaveAgentNote, createSavePersonNote } from "./memory/application/save-note.js";
 import { createMemoryBook } from "./memory/domain/memory-book.js";
+import { createClaudeMemoryFolders } from "./memory/infra/claude-memory-folders.js";
 import { createMemoryFile } from "./memory/infra/memory-file.js";
 import { createMemoryRoutes } from "./http/memory-routes.js";
 import { createClaudeNarrationSource } from "./claude/claude-narration-source.js";
@@ -62,8 +65,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const memoryFile = dataDir ? createMemoryFile(dataDir) : null;
   const memoryBook = createMemoryBook({ saved: memoryFile?.load() });
   if (memoryFile) memoryBook.onChange(() => memoryFile.scheduleSave(memoryBook.snapshot()));
+  const claudeMemory = createClaudeMemory({ readFolders: createClaudeMemoryFolders({ rootDir: transcriptsDir }), knownProjectKeys: store.projectKeys });
+  const projectMemory = createProjectMemory({ book: memoryBook, claudeMemory });
+  // What was read before keeps being shown when the folders cannot be read.
+  const refreshMemory = () => claudeMemory.refresh().catch((error) => console.error("reading Claude Code's memory failed:", error));
   const memoryRoutes = createMemoryRoutes({
-    readMemory: createReadMemory({ book: memoryBook, projectNameOf: store.projectNameOf }),
+    refresh: refreshMemory,
+    readMemory: createReadMemory({ book: memoryBook, memory: projectMemory, projectNameOf: store.projectNameOf }),
     saveAgentNote: createSaveAgentNote({ book: memoryBook }),
     savePersonNote: createSavePersonNote({ book: memoryBook }),
     forgetNote: createForgetNote({ book: memoryBook }),
@@ -77,13 +85,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
   const officeKey = createOfficeKey({ secretFile });
   const legacyHooks = createLegacyHooksNotice();
   const security = () => ({ legacyHooksSeenAt: legacyHooks.seenAt(), isSecretMissing: officeKey.isMissing() });
-  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: memoryBook });
+  const officeView = createPublicOfficeView({ store, decisions, outbox, security, inboxPresence, memory: projectMemory });
   const stream = createEventStream({
     snapshot: () => {
       applyCurrentKey();
       return officeView();
     },
-    sources: [store, decisions, outbox, legacyHooks, inboxPresence, memoryBook],
+    sources: [store, decisions, outbox, legacyHooks, inboxPresence, projectMemory],
   });
 
   const devicesFile = dataDir ? createDeviceSessionsFile(dataDir) : null;
@@ -165,12 +173,14 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
       applyCurrentKey();
       attachmentsFolder?.removeOlderThan(Date.now() - ATTACHMENT_KEEP_MS);
       inboxPresence.sweep();
+      refreshMemory();
     } catch (error) {
       console.error("office sweep failed:", error);
     }
   }
 
   function startSweep() {
+    refreshMemory();
     sweepTimer = setInterval(sweepSafely, SWEEP_INTERVAL_MS);
   }
 
