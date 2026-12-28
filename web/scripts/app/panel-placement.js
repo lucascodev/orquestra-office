@@ -2,6 +2,8 @@ import { alertPlacement, insetsAroundPanels } from "../domain/camera/frame-inset
 
 const LOWERED_ALERT_GAP_PX = 8;
 const NOTICE_GAP_PX = 8;
+const CAPSULE_GAP_PX = 8;
+const TIGHT_CLASS = "is-tight";
 const DOCKED_PANELS = {
   left: [".hq-agents", ".hq-legend"],
   right: [".hq-drawer", ".hq-away"],
@@ -19,11 +21,29 @@ const FLOATING_PANELS = ".hq-panel, .hq-alert, .hq-sheet-panel";
 export function createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired }) {
   const alertElement = hud.querySelector('[data-slot="alert"]');
   const notice = hud.querySelector('[data-slot="notice"]');
+  const capsuleElement = hud.querySelector(".hq-capsule");
 
   function visibleRectsOf(selectors) {
     return selectors.map((selector) => hud.querySelector(selector))
       .filter((element) => element && !element.hidden && element.offsetParent !== null)
       .map((element) => element.getBoundingClientRect());
+  }
+
+  // How wide the text is depends on the fonts of each system, so the room is measured instead of assumed.
+  function fitCapsule() {
+    capsuleElement.classList.remove(TIGHT_CLASS);
+    const [capsule] = visibleRectsOf([".hq-capsule"]);
+    const [accounts] = visibleRectsOf([".hq-accounts"]);
+    if (phoneQuery.matches || !capsule || !accounts) return;
+    const room = accounts.left - CAPSULE_GAP_PX - capsule.left;
+    if (capsule.width <= room) return;
+    hud.style.setProperty("--hq-capsule-room", `${room}px`);
+    capsuleElement.classList.add(TIGHT_CLASS);
+  }
+
+  function endAgentsAboveLegend() {
+    const [legend] = visibleRectsOf([".hq-legend"]);
+    if (legend) hud.style.setProperty("--hq-legend-height", `${legend.height}px`);
   }
 
   // Placed from the brand and the accounts alone, which never move with it, so this never flips back and forth.
@@ -52,6 +72,8 @@ export function createPanelPlacement({ hud, headquarters, phoneQuery, isUnpaired
   }
 
   function fitMap() {
+    fitCapsule();
+    endAgentsAboveLegend();
     placeAlert();
     placeNotice();
     if (!headquarters) return;
