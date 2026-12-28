@@ -17,7 +17,7 @@ const NO_NARRATION = () => null;
 const INBOX_ROUTE = "/mod/inbox";
 const NOTHING_TO_RELEASE = () => 0;
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION, moreSigned = {}, modRoutes = {} }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION, moreActivity = {}, moreSigned = {}, modRoutes = {} }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
   // Every hook also tells whether a request still held in the office was already decided in the terminal.
   function record(payload) {
@@ -43,6 +43,7 @@ export function createHookRoutes({ store, activity, holdPermission, holdQuestion
     "/events/claude": record,
     "/events/codex": (payload) => store.apply(normalizeCodexEvent(payload)),
     "/events/statusline": (payload) => store.recordUsage(normalizeStatusline(payload)),
+    ...moreActivity,
   };
 
   const signedRoutes = {

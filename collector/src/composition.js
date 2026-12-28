@@ -54,6 +54,11 @@ import { createTranscriptFile } from "./transcripts/infra/transcript-file.js";
 import { createOfficeStore } from "./office/domain/office-store.js";
 import { createOfficeStateFile } from "./office/infra/office-state-file.js";
 import { createTranscriptTail } from "./transcripts/infra/transcript-tail.js";
+import { createReadToolbox } from "./toolbox/application/read-toolbox.js";
+import { createRecordToolbox } from "./toolbox/application/record-toolbox.js";
+import { createToolboxBook } from "./toolbox/domain/toolbox-book.js";
+import { createToolboxFile } from "./toolbox/infra/toolbox-file.js";
+import { createToolboxRoutes } from "./http/toolbox-routes.js";
 import { parseTestOutput } from "./work/domain/test-output.js";
 
 const SWEEP_INTERVAL_MS = 30_000;
@@ -75,6 +80,15 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     saveAgentNote: createSaveAgentNote({ book: memoryBook }),
     savePersonNote: createSavePersonNote({ book: memoryBook }),
     forgetNote: createForgetNote({ book: memoryBook }),
+  });
+
+  const toolboxFile = dataDir ? createToolboxFile(dataDir) : null;
+  const toolboxBook = createToolboxBook({ saved: toolboxFile?.load() });
+  if (toolboxFile) toolboxBook.onChange(() => toolboxFile.scheduleSave(toolboxBook.snapshot()));
+  const isOpenRoom = (projectKey) => store.projectNameOf(projectKey) !== null;
+  const toolboxRoutes = createToolboxRoutes({
+    recordToolbox: createRecordToolbox({ book: toolboxBook, isOpenRoom }),
+    readToolbox: createReadToolbox({ book: toolboxBook, projectNameOf: store.projectNameOf }),
   });
 
   const decisions = createPendingDecisions({ holdMs });
@@ -129,6 +143,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     deliverQueuedMessages: createDeliverQueuedMessages({ store, outbox }),
     takeInbox: createTakeInbox({ outbox, presence: inboxPresence }),
     releaseDecidedElsewhere: createReleaseDecidedElsewhere({ decisions }),
+    moreActivity: toolboxRoutes.activity,
     moreSigned: memoryRoutes.signed,
     modRoutes: memoryRoutes.mod,
     hookAuth,
@@ -149,6 +164,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     panelAuth,
     signRunnerTicket: (nonce) => officeKey.sign(runnerTicketMessage(nonce)),
     memory: memoryRoutes.panel,
+    toolbox: toolboxRoutes.panel,
     historyOf: createAgentHistory({ history, findAgent: store.findAgent, readTranscript: createTranscriptFile({ rootDir: transcriptsDir }), entriesFromTranscript: claudeTranscriptHistory }),
   });
   const pairingRoutes = createPairingRoutes({
@@ -188,6 +204,7 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     clearInterval(sweepTimer);
     stateFile?.saveNow(store.snapshot());
     memoryFile?.saveNow(memoryBook.snapshot());
+    toolboxFile?.saveNow(toolboxBook.snapshot());
   }
 
   return { server, store, decisions, officeView, isSecretMissing: () => officeKey.isMissing(), startSweep, stop };
