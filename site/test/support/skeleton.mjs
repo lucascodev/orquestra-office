@@ -9,12 +9,15 @@ const ID_SEPARATOR = /\s+/;
 const FRAGMENT_PREFIX = "#";
 const EXTERNAL_ADDRESS = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 
+// Each page opens the demo in its own language, which is the one part of the address that differs.
+const DEMO_LANGUAGE = /(?<=[?;&]idioma=)[\w-]+/;
+
 const isUntranslated = (name) => UNTRANSLATED_ATTRIBUTES.has(name) || name.startsWith(UNTRANSLATED_ATTRIBUTE_PREFIX);
 
 const positionOf = (id, positionById) => `@${positionById.get(id)}`;
 
 function siteAddressOf(address, { pageUrl, siteUrl }) {
-  const resolved = new URL(address, pageUrl).href;
+  const resolved = new URL(address, pageUrl).href.replace(DEMO_LANGUAGE, "@page");
   return resolved.startsWith(siteUrl) ? `/${resolved.slice(siteUrl.length)}` : resolved;
 }
 

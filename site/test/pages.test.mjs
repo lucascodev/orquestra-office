@@ -152,6 +152,14 @@ describe("landing pages", () => {
     }
   });
 
+  it("opens the demo in the language of the page", () => {
+    for (const page of PAGES) {
+      const languages = [...readPage(page).matchAll(/modo=demo&amp;idioma=([\w-]+)/g)].map(([, language]) => language);
+      assert.equal(languages.length, 3, page.path);
+      for (const language of languages) assert.equal(language, page.lang.toLowerCase(), page.path);
+    }
+  });
+
   it("keeps the npx command in a template, ready to come back", () => {
     for (const page of PAGES) assert.match(templatesOf(readPage(page)), UPCOMING_COPYABLE_COMMAND, page.path);
   });
