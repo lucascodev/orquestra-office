@@ -32,7 +32,7 @@ describe("site assembly", () => {
   after(() => rmSync(workDir, { recursive: true, force: true }));
 
   it("publishes both landing pages and the office under demo/", () => {
-    for (const path of ["index.html", "en/index.html", "styles/landing.css", "scripts/main.js", "assets/og.png", "demo/index.html", "demo/scripts/app/main.js", "demo/styles/tokens.css", "demo/vendor/three.module.min.js"]) {
+    for (const path of ["index.html", "en/index.html", "styles/landing.css", "scripts/main.js", "assets/og.png", "demo/index.html", "demo/favicon.svg", "demo/scripts/app/main.js", "demo/styles/tokens.css", "demo/vendor/three.module.min.js"]) {
       assert.ok(existsSync(join(outputDir, path)), `${path} is missing`);
     }
   });
