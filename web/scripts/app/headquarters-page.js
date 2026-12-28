@@ -12,6 +12,7 @@ import { agentWorkSignalOf } from "../domain/work-signals/agent-work-signal.js";
 import { createAgentPeek } from "./agent-peek.js";
 import { createAgentScreens } from "./agent-screens.js";
 import { listenForAgentShortcuts } from "./agent-shortcuts.js";
+import { createAwayCard } from "./away-card.js";
 import { createDockTabs } from "./dock-tabs.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
@@ -169,6 +170,10 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     settings: noticesDialog, clockNow, onOpenAgent: (agentKey) => openAgentFromPanel(agentKey, headquarters?.tagOf(agentKey)),
   });
 
+  const awayCard = createAwayCard({
+    element: slot("away"), control: source, stateNow, clockNow, announce, onOpenAgent: openAgentFromPanel, onClose: () => headquarters?.element.focus(),
+  });
+
   function receive(next) {
     collectorClock.observe(next, Date.now());
     state = { ...next, projects: withAgentChanges(withBuildingAgentNames(next.projects), next.changes) };
@@ -176,6 +181,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     panels.render();
     pendingAlert.update(state);
     notices.update(state);
+    awayCard.update();
     memoryScreen.update(state.memory);
     drawer.update();
     palette.refresh();

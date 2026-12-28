@@ -4,7 +4,7 @@ const LOWERED_ALERT_GAP_PX = 8;
 const NOTICE_GAP_PX = 8;
 const DOCKED_PANELS = {
   left: [".hq-agents", ".hq-legend"],
-  right: [".hq-drawer"],
+  right: [".hq-drawer", ".hq-away"],
   top: [".hq-capsule", ".hq-search-button", ".hq-alert", ".hq-accounts"],
   bottom: [".hq-dock", ".hq-camera"],
 };

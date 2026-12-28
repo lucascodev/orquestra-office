@@ -2,6 +2,7 @@ import { ownValueOf } from "../../domain/shared/own-value.js";
 import { demoChangesOf, demoChangeSummaries } from "../demo/demo-changes.js";
 import { demoDay } from "../demo/demo-day.js";
 import { demoDevices, demoPairingCode } from "../demo/demo-devices.js";
+import { demoJournal } from "../demo/demo-journal.js";
 import { demoDoc, demoDocCounts, demoLibrary, searchDemoDocs } from "../demo/demo-library.js";
 import { createDemoMemory } from "../demo/demo-memory.js";
 import { demoPluginChange, demoPlugins } from "../demo/demo-plugins.js";
@@ -94,6 +95,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     uploadAttachment,
     loadHistory: async (agent) => demoHistory(agent),
     loadPlan: async (agent) => demoPlanDocument(agent),
+    loadJournal: async (since) => demoJournal(since, Date.now()),
     loadChanges: async (agent) => demoChangesOf(agent.key, Date.now()),
     closeProject,
     openSession: async () => ({ error: DEMO_ONLY }),
