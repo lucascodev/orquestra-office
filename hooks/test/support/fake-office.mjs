@@ -1,11 +1,12 @@
 import { createServer } from "node:http";
+import { isIPv6 } from "node:net";
 
-const LOOPBACK = "127.0.0.1";
+const IPV4_LOOPBACK = "127.0.0.1";
 const ANY_FREE_PORT = 0;
 const EMPTY_ANSWER = () => ({ status: 200, text: "", headers: {} });
 
 // answer receives each request (url, headers, body) and returns the status, text and headers to send back.
-export async function startFakeOffice(t, { answer = EMPTY_ANSWER } = {}) {
+export async function startFakeOffice(t, { answer = EMPTY_ANSWER, host = IPV4_LOOPBACK, port = ANY_FREE_PORT } = {}) {
   const requests = [];
   const server = createServer((request, response) => {
     const chunks = [];
@@ -24,9 +25,12 @@ export async function startFakeOffice(t, { answer = EMPTY_ANSWER } = {}) {
       response.end(text);
     });
   });
-  await new Promise((resolve) => server.listen(ANY_FREE_PORT, LOOPBACK, resolve));
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, resolve);
+  });
   t.after(() => new Promise((resolve) => { server.closeAllConnections(); server.close(resolve); }));
-  return { url: `http://${LOOPBACK}:${server.address().port}`, requests, requestTo: (url) => requestTo(requests, url) };
+  return { url: `http://${isIPv6(host) ? `[${host}]` : host}:${server.address().port}`, requests, requestTo: (url) => requestTo(requests, url) };
 }
 
 const POLL_MS = 50;

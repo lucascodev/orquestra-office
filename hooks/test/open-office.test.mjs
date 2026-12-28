@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
+import { canOpenByName, localNameUrlOf } from "../lib/local-name.mjs";
 import { browserCommandFor, isSafeLink, openBrowser } from "../lib/open-browser.mjs";
 import { parseSecret } from "../lib/office-secret.mjs";
 import { NONCE_HEADER, SIGNATURE_HEADER, bodyHashOf, requestMessage, responseMessage, signatureFromHeader, signatureHeaderOf } from "../lib/signed-message.mjs";
@@ -15,6 +16,9 @@ const CODE = "AAECAwQFBgcICQoLDA0ODw";
 const CHALLENGE = "DwAODQwLCgkIBwYFBAMCAQ";
 const CHALLENGE_PATH = "/pairing/challenge";
 const UNREACHABLE_OFFICE = "http://127.0.0.1:1";
+const LOCAL_NAME = "orquestra.localhost";
+const IPV6_LOOPBACK = "::1";
+const NO_IPV6 = new Set(["EADDRNOTAVAIL", "EAFNOSUPPORT"]);
 
 const hmacOf = (key, message) => createHmac("sha256", key).update(message).digest("base64url");
 
@@ -60,6 +64,73 @@ test("a localhost office address gives a link to 127.0.0.1, never one the browse
   assert.equal(result.code, 0);
   assert.match(result.stdout, new RegExp(`^http://127\\.0\\.0\\.1:${port}/#pair=${CODE}$`, "m"));
   assert.doesNotMatch(result.stdout, /localhost/);
+});
+
+// The office the way compose publishes it: one port, on 127.0.0.1 and on ::1. Without IPv6 on this machine there is nothing to test.
+async function startOfficeOnBothLoopbacks(t, { ipv6Answer }) {
+  const office = await startFakeOffice(t, { answer: bootstrapAnswer({ code: CODE, expiresAt: 1, urls: [], localName: LOCAL_NAME }) });
+  const port = Number(new URL(office.url).port);
+  try {
+    await startFakeOffice(t, { answer: ipv6Answer, host: IPV6_LOOPBACK, port });
+  } catch (error) {
+    if (!NO_IPV6.has(error.code)) throw error;
+    t.skip("this machine has no IPv6 loopback");
+    return null;
+  }
+  return { url: office.url, port };
+}
+
+const openedLinkIn = (stdout) => /^http\S+$/m.exec(stdout)?.[0];
+
+test("an office that answers on both loopbacks is opened by its name, with the plain address as the way out", { skip: process.platform === "darwin" }, async (t) => {
+  const office = await startOfficeOnBothLoopbacks(t, { ipv6Answer: bootstrapAnswer({ code: CODE }) });
+  if (!office) return;
+
+  const result = await openOffice(office.url);
+
+  assert.equal(result.code, 0);
+  assert.equal(openedLinkIn(result.stdout), `http://${LOCAL_NAME}:${office.port}/#pair=${CODE}`);
+  assert.ok(result.stdout.includes(`\n${office.url}/#pair=${CODE}`));
+});
+
+test("a stranger answering on ::1 never gets the name, so it never gets the code nor the cookie", async (t) => {
+  const office = await startOfficeOnBothLoopbacks(t, { ipv6Answer: () => ({ status: 200, text: JSON.stringify({ challenge: CHALLENGE }) }) });
+  if (!office) return;
+
+  const result = await openOffice(office.url);
+
+  assert.equal(result.code, 0);
+  assert.equal(openedLinkIn(result.stdout), `${office.url}/#pair=${CODE}`);
+  assert.doesNotMatch(result.stdout, /localhost/);
+});
+
+test("with nobody on ::1 the office is opened at 127.0.0.1", async (t) => {
+  const office = await startFakeOffice(t, { answer: bootstrapAnswer({ code: CODE, expiresAt: 1, urls: [], localName: LOCAL_NAME }) });
+
+  const result = await openOffice(office.url);
+
+  assert.equal(result.code, 0);
+  assert.equal(openedLinkIn(result.stdout), `${office.url}/#pair=${CODE}`);
+});
+
+test("only a plain *.localhost name of an office at 127.0.0.1 is ever used", async () => {
+  const urlFor = (officeUrl, localName) => localNameUrlOf({ officeUrl, localName, isOfficeAt: async () => true });
+
+  assert.equal(await urlFor("http://127.0.0.1:8420", LOCAL_NAME), `http://${LOCAL_NAME}:8420`);
+  for (const name of [null, undefined, "evil.example", "localhost.evil.example", "a.b.localhost", "x@evil.localhost", "localhost"]) {
+    assert.equal(await urlFor("http://127.0.0.1:8420", name), null, String(name));
+  }
+  assert.equal(await urlFor("https://office.example", LOCAL_NAME), null);
+  assert.equal(await urlFor("http://[::1]:8420", LOCAL_NAME), null);
+});
+
+test("on macOS the name is opened only when the system knows it, since Safari asks the system", async () => {
+  const knows = async () => ({ address: "127.0.0.1" });
+  const doesNotKnow = async () => { throw new Error("ENOTFOUND"); };
+
+  assert.equal(await canOpenByName(LOCAL_NAME, { platform: "darwin", lookup: knows }), true);
+  assert.equal(await canOpenByName(LOCAL_NAME, { platform: "darwin", lookup: doesNotKnow }), false);
+  assert.equal(await canOpenByName(LOCAL_NAME, { platform: "win32", lookup: doesNotKnow }), true);
 });
 
 test("the challenge request is signed too, so the office can refuse a flood from anyone without the secret", async (t) => {

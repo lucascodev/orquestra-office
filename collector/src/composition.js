@@ -68,7 +68,7 @@ import { parseTestOutput } from "./work/domain/test-output.js";
 
 const SWEEP_INTERVAL_MS = 30_000;
 
-export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], secretFile = null, transcriptsDir = null, attachmentsDir = null, attachmentsHostDir = null }) {
+export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = [], localName = null, secretFile = null, transcriptsDir = null, attachmentsDir = null, attachmentsHostDir = null }) {
   const stateFile = dataDir ? createOfficeStateFile(dataDir) : null;
   const store = createOfficeStore(stateFile?.load());
   if (stateFile) store.onChange(() => stateFile.scheduleSave(store.snapshot()));
@@ -185,13 +185,13 @@ export function createOffice({ webDir, dataDir = null, holdMs, allowedHosts = []
     hookAuth,
     panelAuth,
     issueBootstrapChallenge: () => bootstrapChallenges.issue(),
-    bootstrapPairing: createBootstrapPairing({ bootstrapChallenges, issuePairingCode }),
+    bootstrapPairing: createBootstrapPairing({ bootstrapChallenges, issuePairingCode, localName }),
     issuePairingCode,
     redeemPairing: createRedeemPairing({ pairingCodes, deviceSessions, newSessionToken, hashToken, currentKeyId }),
     revokeDevice: createRevokeDevice({ deviceSessions }),
     listDevices: () => deviceSessions.list(),
   });
-  const server = createServer({ allowedHosts, webDir, hookRoutes, pairingRoutes, officeApi });
+  const server = createServer({ allowedHosts: localName ? [...allowedHosts, localName] : allowedHosts, webDir, hookRoutes, pairingRoutes, officeApi });
 
   let sweepTimer = null;
 

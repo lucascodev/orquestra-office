@@ -25,6 +25,8 @@ const office = createOffice({
   dataDir: process.env.DATA_DIR || DEFAULT_DATA_DIR,
   holdMs: holdSeconds * MS_PER_SECOND,
   allowedHosts,
+  // Set only where the port is published on both 127.0.0.1 and ::1, since browsers may take a *.localhost name to either.
+  localName: process.env.OFFICE_LOCAL_NAME || null,
   secretFile,
   transcriptsDir: process.env.CLAUDE_PROJECTS_DIR || DEFAULT_TRANSCRIPTS_DIR,
   attachmentsDir,

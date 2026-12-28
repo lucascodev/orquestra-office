@@ -7,6 +7,9 @@ services:
     container_name: orquestra-office
     ports:
       - "127.0.0.1:8420:8420"
+      # Browsers may take orquestra.localhost to ::1 first, so the office holds that address too and no other process can answer there.
+      # On a machine without IPv6, set OFFICE_IPV6_LOOPBACK=127.0.0.2 in .env.
+      - "${OFFICE_IPV6_LOOPBACK:-[::1]}:8420:8420"
     volumes:
       - ./web:/app/web:ro
       - office-data:/data
@@ -15,6 +18,7 @@ services:
       # What you attach to a message: the collector writes it here and the agent opens it by its path on this machine.
       - ${OFFICE_ATTACHMENTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.orquestra-office/attachments}:/attachments
     environment:
+      OFFICE_LOCAL_NAME: orquestra.localhost
       OFFICE_ATTACHMENTS_HOST_DIR: ${OFFICE_ATTACHMENTS_HOST_DIR:-${USERPROFILE:-${HOME}}/.orquestra-office/attachments}
     secrets:
       - office_secret

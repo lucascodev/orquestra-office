@@ -13,6 +13,7 @@ import { bootstrapChallengeOf, cookieOf, issueBootstrapCode, pairBrowser, redeem
 const HOLD_MS = 5_000;
 const NINETY_DAYS_SECONDS = 7_776_000;
 const LAN_HOST = "192.168.0.50";
+const LOCAL_NAME = "orquestra.localhost";
 const API_ROUTES = [
   ["GET", "/api/state"], ["GET", "/api/stream"], ["GET", "/api/agents/history?key=claude:s1"], ["GET", "/api/agents/plan?key=claude:s1"], ["GET", "/api/devices"], ["GET", "/api/anything"],
   ["POST", "/api/decisions/x"], ["POST", "/api/agents/message"], ["POST", "/api/projects/p/template"], ["POST", "/api/projects/p/close"],
@@ -81,6 +82,26 @@ test("the bootstrap answer is signed and carries the code, when it expires and t
   assert.ok(answer.body.expiresAt > Date.now());
   assert.deepEqual(answer.body.urls, [`${base}/#pair=${answer.body.code}`]);
 }));
+
+test("the signed bootstrap answer names the *.localhost address only when the office is published under one", async (t) => {
+  const localNameIn = (options) => {
+    let localName;
+    return withOffice(t, async (base) => {
+      localName = (await postSigned(base, "/pairing/bootstrap", { challenge: await bootstrapChallengeOf(base) })).body.localName;
+    }, options).then(() => localName);
+  };
+
+  assert.equal(await localNameIn({ localName: LOCAL_NAME }), LOCAL_NAME);
+  assert.equal(await localNameIn({}), null);
+});
+
+test("the office answers under its own *.localhost name and refuses any other", (t) => withOffice(t, async (base) => {
+  const statusFor = async (host) => (await rawRequest(base, { path: "/health", headers: { Host: host } })).status;
+
+  assert.equal(await statusFor(`${LOCAL_NAME}:8420`), 200);
+  assert.equal(await statusFor("evil.localhost:8420"), 403);
+  assert.equal(await statusFor(`${LOCAL_NAME}.evil.example`), 403);
+}, { localName: LOCAL_NAME }));
 
 test("a bootstrap that is not signed with this office's key gets no code", (t) => withOffice(t, async (base) => {
   assert.equal((await postSigned(base, "/pairing/bootstrap", { challenge: await bootstrapChallengeOf(base) }, { key: OTHER_KEY })).status, 401);

@@ -5,7 +5,7 @@ import { createRunner } from "./composition.js";
 
 const HOST = "127.0.0.1";
 const DEFAULT_PORT = 8421;
-const DEFAULT_ORIGINS = "http://localhost:8420,http://127.0.0.1:8420";
+const DEFAULT_ORIGINS = "http://orquestra.localhost:8420,http://localhost:8420,http://127.0.0.1:8420";
 const DEFAULT_CLAUDE_COMMAND = "claude";
 const SHUTDOWN_GRACE_MS = 6_000;
 const DEFAULT_SECRET_FILE = join(homedir(), ".orquestra-office", "secret");

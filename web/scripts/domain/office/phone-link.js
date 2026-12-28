@@ -1,4 +1,4 @@
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+import { isLoopbackHost } from "./loopback-host.js";
 
 const hostNameOf = (link) => {
   try {
@@ -9,4 +9,4 @@ const hostNameOf = (link) => {
 };
 
 // A phone cannot reach this machine's localhost, so the QR shows the network address whenever there is one.
-export const phoneLinkOf = (urls) => urls.find((link) => !LOOPBACK_HOSTS.has(hostNameOf(link))) ?? urls[0] ?? null;
+export const phoneLinkOf = (urls) => urls.find((link) => !isLoopbackHost(hostNameOf(link))) ?? urls[0] ?? null;

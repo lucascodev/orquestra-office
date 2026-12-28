@@ -43,8 +43,8 @@ describe("pairing code in the address", () => {
   });
 
   it("tells this machine from a device on the network", () => {
-    for (const host of ["localhost", "127.0.0.1", "[::1]", "LOCALHOST"]) assert.equal(isLoopbackHost(host), true, host);
-    for (const host of ["192.168.0.50", "office.local", "", undefined]) assert.equal(isLoopbackHost(host), false, String(host));
+    for (const host of ["localhost", "127.0.0.1", "[::1]", "LOCALHOST", "orquestra.localhost"]) assert.equal(isLoopbackHost(host), true, host);
+    for (const host of ["192.168.0.50", "office.local", "orquestra.localhost.example", "", undefined]) assert.equal(isLoopbackHost(host), false, String(host));
   });
 });
 
@@ -83,6 +83,7 @@ describe("phone link", () => {
   it("prefers the network address, since a phone cannot reach this machine's localhost", () => {
     assert.equal(phoneLinkOf(["http://localhost:8420/#pair=x", "http://192.168.0.50:8420/#pair=x"]), "http://192.168.0.50:8420/#pair=x");
     assert.equal(phoneLinkOf(["http://127.0.0.1:8420/#pair=x"]), "http://127.0.0.1:8420/#pair=x");
+    assert.equal(phoneLinkOf(["http://orquestra.localhost:8420/#pair=x", "http://192.168.0.50:8420/#pair=x"]), "http://192.168.0.50:8420/#pair=x");
     assert.equal(phoneLinkOf([]), null);
   });
 });

@@ -16,7 +16,7 @@ import { officeFilesOf } from "./lib/office-home.mjs";
 import { prepareAttachmentsDir } from "./lib/office-attachments.mjs";
 import { prepareOfficeSecret, ROTATE_SECRET_FLAG } from "./lib/office-secret-setup.mjs";
 import { ALLOW_REMOTE_FLAG, installerOfficeUrl } from "./lib/office-url.mjs";
-import { pairingLinkOf } from "./lib/pairing-link.mjs";
+import { pairingLinksOf } from "./lib/pairing-link.mjs";
 
 const MANIFEST_SECTION = "claude";
 const NO_OPEN_FLAG = "--no-open";
@@ -110,7 +110,7 @@ if (isMigratingFromHttp) console.log("The office hooks were migrated from http t
 // Only someone at a terminal gets a browser opened; scripts and tests piping the output never do, and never reach the collector.
 async function openPairedOffice() {
   try {
-    openBrowser(await pairingLinkOf({ officeUrl, key: secret.key }));
+    openBrowser((await pairingLinksOf({ officeUrl, key: secret.key })).link);
     console.log("The office was opened in your browser, already paired.");
   } catch {
     console.log(`The collector did not answer the pairing request. Once it is running, open the office with: ${OPEN_COMMAND}`);
