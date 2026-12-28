@@ -8,7 +8,7 @@ The product terms in English and Brazilian Portuguese. The README, the community
 
 - **Orquestra Office** is the product name and is never translated.
 - **Sede** is a proper noun, like the name of a building. In English, write "the Sede (HQ)" the first time it appears on a page or in a section, and "the Sede" after that. Use "HQ" alone only where space is tight, such as alt text or a badge.
-- The office interface is in Portuguese only. When English text names a button or label, write the English name and, if the reader needs to find it on screen, the Portuguese label in parentheses: "click Allow (Permitir)".
+- The office interface is in both languages. When a text names a button or label, write it as the screen shows it in the language of the text: "click Allow", "clique em **Permitir**". The words of the screen are in `web/scripts/data/text/en/` and `web/scripts/data/text/pt-br/`, with the same keys.
 - Code identifiers, commands and query parameters stay as they are in both languages: `?modo=demo`, `collector/`, `runner/`.
 
 ## Places
@@ -61,18 +61,18 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | Now, Tasks, Plan, Tests and Changes tabs | abas Agora, Tarefas, Plano, Testes e Mudanças | The five tabs of the agent sheet. |
 | tag | etiqueta | The label over a character with its name, title and status color. |
 | sign | sinal | The mark on the tag of an agent at work: ⚗ testing, ✓ or ✕ test result, ✎ writing a test, ☰ checklist. |
-| checklist | checklist | The agent's own task list, in the Tasks (Tarefas) tab and as ☰ 4/7 on the tag. |
-| plan | plano | What the agent proposes before acting, approved with Approve plan (Aprovar plano) or sent back with Keep planning (Continuar planejando). Not the same as plan usage. |
+| checklist | checklist | The agent's own task list, in the Tasks tab and as ☰ 4/7 on the tag. |
+| plan | plano | What the agent proposes before acting, approved with one of the two Approve buttons or sent back with Keep planning. Not the same as plan usage. |
 | test run | rodada de testes | One run of a test command: its counts and up to 10 failures. |
 | timeline | linha do tempo | The list of the day's events in the Today panel, such as test runs and approved plans. |
 | island sheet | ficha da ilha | Who works on the island, its day, its theme and closing the room, shown in the drawer. |
 | bottom sheet | folha de baixo | The panel that slides up on phones, with the Rooms, Today, Accounts and Legend tabs. |
 | live terminal | terminal ao vivo | The terminal of a session opened by the runner, which accepts messages and can be interrupted. |
 | read-only terminal | terminal somente leitura | The history of a session that was not opened by the runner. |
-| permission alert | alerta de permissão | The alert at the top of the screen with Allow (Permitir) and Deny (Negar). It also shows an agent's questions. |
-| notice | aviso | What calls you when the office tab is not in front of you: the count in the title, a system notification or a short sound. Set on the Notices (Avisos) screen. |
+| permission alert | alerta de permissão | The alert at the top of the screen with Allow and Deny. It also shows an agent's questions. |
+| notice | aviso | What calls you when the office tab is not in front of you: the count in the title, a system notification or a short sound. Set on the Notices screen. |
 | away summary | resumo da volta | The card shown when you come back to the office after 10 minutes or more: who waits, who failed and who finished. |
-| request | pedido | A permission request or a question from an agent. The header button is Requests (Pedidos). |
+| request | pedido | A permission request or a question from an agent. The header button is Requests. |
 | decide in the terminal | decidir no terminal | Send the request back to the session's own terminal. |
 | search | busca | Opened with `Ctrl K` (or `Cmd K`). Finds agents, rooms and actions. Not "command palette" in docs. |
 | legend | legenda | What each color means. |
@@ -97,5 +97,5 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | pair a device | parear aparelho | |
 | paired device | aparelho pareado | |
 | revoke | revogar | Removing a paired device. |
-| demo / demo mode | demonstração / modo demo | The page with sample data, opened with `?modo=demo`. It makes no API requests. |
+| demo / demo mode | demonstração / modo demo | The page with sample data, opened with `?modo=demo`, in the language of the browser or of `&idioma=en` and `&idioma=pt-br`. It makes no API requests. |
 | landing page | landing | The project site on GitHub Pages, in `site/`. |
