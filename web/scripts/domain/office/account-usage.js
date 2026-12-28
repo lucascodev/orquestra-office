@@ -1,3 +1,6 @@
+import { LOCALE } from "../../data/text/pt-br/locale.js";
+import { compareNames } from "../text/list-order.js";
+
 export const HIGH_USAGE_PERCENT = 80;
 export const USAGE_WINDOWS = ["fiveHour", "sevenDay"];
 const DEFAULT_ACCOUNT = { id: "default", label: "Claude" };
@@ -18,7 +21,7 @@ function peakOf(windows) {
 
 function usageOf({ id, label }, rateLimits) {
   const windows = windowsOf(rateLimits);
-  return { id, label, initial: label.charAt(0).toLocaleUpperCase("pt-BR"), windows, peak: peakOf(windows) };
+  return { id, label, initial: label.charAt(0).toLocaleUpperCase(LOCALE), windows, peak: peakOf(windows) };
 }
 
 // With a single account there is nothing to tell apart, so the agent's sheet leaves the account out.
@@ -32,7 +35,7 @@ export function agentAccountLabel({ accounts, accountId }) {
 export function accountUsage({ accounts = null, usage = null }) {
   const listed = Object.values(accounts ?? {});
   if (listed.length > 0) {
-    return listed.map((account) => usageOf(account, account.rateLimits)).sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
+    return listed.map((account) => usageOf(account, account.rateLimits)).sort((a, b) => compareNames(a.label, b.label));
   }
   const fallback = usageOf(DEFAULT_ACCOUNT, usage?.rateLimits);
   return fallback.windows.length > 0 ? [fallback] : [];

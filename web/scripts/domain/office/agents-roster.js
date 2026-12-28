@@ -1,3 +1,4 @@
+import { compareNames } from "../text/list-order.js";
 import { checklistProgress } from "../work-sheet/checklist-progress.js";
 import { agentAccountLabel } from "./account-usage.js";
 import { agentActionText } from "./agent-action-text.js";
@@ -13,7 +14,7 @@ const rankOf = (status) => {
   const rank = STATUS_PRIORITY.indexOf(statusGroupOf(status));
   return rank < 0 ? LAST_RANK : rank;
 };
-const mostUrgentFirst = (a, b) => rankOf(a.status) - rankOf(b.status) || a.name.localeCompare(b.name, "pt-BR");
+const mostUrgentFirst = (a, b) => rankOf(a.status) - rankOf(b.status) || compareNames(a.name, b.name);
 
 function memberOf(agent, accounts) {
   return {
@@ -59,7 +60,7 @@ export function agentsRoster(projects, { order = [], accounts = null } = {}) {
   return Object.values(projects)
     .map((project) => ({ project, agents: Object.values(project.agents).filter(isPresent) }))
     .filter(({ agents }) => agents.length > 0)
-    .sort((a, b) => (ranked.get(a.project.key) ?? Infinity) - (ranked.get(b.project.key) ?? Infinity) || a.project.name.localeCompare(b.project.name, "pt-BR"))
+    .sort((a, b) => (ranked.get(a.project.key) ?? Infinity) - (ranked.get(b.project.key) ?? Infinity) || compareNames(a.project.name, b.project.name))
     .map(({ project, agents }) => ({
       key: project.key,
       name: project.name,

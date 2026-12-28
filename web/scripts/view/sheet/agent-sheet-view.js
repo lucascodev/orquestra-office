@@ -1,6 +1,8 @@
+import { AGENT_SHEET_TEXT as TEXT } from "../../data/text/pt-br/agent-sheet.js";
 import { CHECKLIST_TEXT, WORK_TABS_LABEL } from "../../data/text/pt-br/work-sheet.js";
 import { agentActionText } from "../../domain/office/agent-action-text.js";
 import { statusOf } from "../../domain/office/agent-status.js";
+import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { checklistProgress } from "../../domain/work-sheet/checklist-progress.js";
 import { FIRST_TAB } from "../../domain/work-sheet/work-tabs.js";
@@ -11,33 +13,25 @@ import { icon } from "../shared/icons.js";
 import { renderComposer } from "./composer-view.js";
 import { workPanelId, workTabId } from "./work-tabs-view.js";
 
-const NO_MESSAGES = "Só sessões do Claude Code abertas nesta máquina recebem mensagens pela Sede.";
-
-const DELIVERY_HINT = {
-  queued: "Chega quando o agente terminar o turno atual.",
-  mod: "Chega na hora, no meio do turno.",
-  live: "Chega na hora. No meio de um turno, entra logo em seguida.",
-};
-
-const INTERRUPT = `<button class="btn btn-sm btn-secondary" data-live="interrupt">Interromper</button>`;
-const STOP = `<button class="btn btn-sm btn-ghost" data-live="stop">Encerrar sessão</button>`;
+const INTERRUPT = `<button class="btn btn-sm btn-secondary" data-live="interrupt">${esc(TEXT.interrupt)}</button>`;
+const STOP = `<button class="btn btn-sm btn-ghost" data-live="stop">${esc(TEXT.stop)}</button>`;
 
 function paneHead(isLive, liveTools) {
   const title = isLive
-    ? `<span class="pane-title"><span class="live-dot" aria-hidden="true"></span>Terminal ao vivo</span>`
-    : `<span class="pane-title">Terminal e histórico</span>`;
+    ? `<span class="pane-title"><span class="live-dot" aria-hidden="true"></span>${esc(TEXT.liveTerminal)}</span>`
+    : `<span class="pane-title">${esc(TEXT.terminal)}</span>`;
   return `<header class="pane-head">${title}
-    <span class="pane-tools">${isLive ? liveTools : `<span class="badge">somente leitura</span>`}
-      <button type="button" class="icon-btn" data-expand aria-pressed="false" aria-label="Expandir terminal" title="Expandir">${icon("expand")}</button></span>
+    <span class="pane-tools">${isLive ? liveTools : `<span class="badge">${esc(TEXT.readOnly)}</span>`}
+      <button type="button" class="icon-btn" data-expand aria-pressed="false" aria-label="${esc(TEXT.expandTerminal)}" title="${esc(TEXT.expand)}">${icon("expand")}</button></span>
   </header>`;
 }
 
 function renderPane(isLive, liveTools) {
-  return `<section class="pane" data-pane aria-label="${isLive ? "Terminal ao vivo" : "Terminal e histórico, somente leitura"}">
+  return `<section class="pane" data-pane aria-label="${esc(isLive ? TEXT.liveTerminal : TEXT.readOnlyTerminal)}">
         ${paneHead(isLive, liveTools)}
         <div class="pane-scroll">
           <div class="pane-body" data-slot="history" tabindex="0"></div>
-          <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+          <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ ${esc(TEXT.newLines)}</button>
         </div>
         <div class="pane-request" data-slot="pending"></div>
         <footer class="pane-foot" data-slot="history-foot"></footer>
@@ -45,7 +39,7 @@ function renderPane(isLive, liveTools) {
 }
 
 export function renderDrawerIdentity(agent, { mark, origin, projectName, accountLabel = null }) {
-  const about = [...new Set([agent.label, origin]), projectName, accountLabel && `conta ${accountLabel}`].filter(Boolean).join(" · ");
+  const about = [...new Set([agent.label, origin]), projectName, accountLabel && fillPhrase(TEXT.account, { label: accountLabel })].filter(Boolean).join(" · ");
   const task = agent.task ? `<p class="identity-task" title="${esc(agent.task)}">${esc(agent.task)}</p>` : "";
   return `${mark}<div class="identity"><h2 class="panel-title" id="sheet-title">${esc(agent.name)}</h2><p class="muted">${esc(about)}</p>${task}</div>`;
 }
@@ -59,24 +53,24 @@ function checklistStep(agent) {
 export function renderDrawerStatus(agent) {
   const { glyph, color, sentence } = STATUS[statusOf(agent)];
   const action = agentActionText(agent);
-  const tools = agent.tools ?? 0;
+  const facts = [fillPhrase(TEXT.updated, { when: ago(agent.updatedAt) }), countPhrase(TEXT.tools, agent.tools ?? 0), fillPhrase(TEXT.started, { when: ago(agent.startedAt) })];
   return `<span class="hq-drawer-glyph" style="color:${color}" aria-hidden="true">${glyph}</span>
     <span><b>${esc(sentence)}</b>${action ? ` · ${esc(action)}` : ""}
-      <span class="hq-drawer-when">atualizado ${ago(agent.updatedAt)} · ${tools === 1 ? "1 ferramenta" : `${tools} ferramentas`} · começou ${ago(agent.startedAt)}${checklistStep(agent)}</span></span>`;
+      <span class="hq-drawer-when">${esc(facts.join(" · "))}${checklistStep(agent)}</span></span>`;
 }
 
 function hintOf(isLive, hasMod) {
-  if (isLive) return DELIVERY_HINT.live;
-  return hasMod ? DELIVERY_HINT.mod : DELIVERY_HINT.queued;
+  if (isLive) return TEXT.delivery.live;
+  return hasMod ? TEXT.delivery.mod : TEXT.delivery.queued;
 }
 
 function renderNow({ agentName, canReceiveMessages, isLive, isFollowed, liveSession = null, hasMod = false }) {
   return `<div class="hq-drawer-actions">
-        <button type="button" class="btn btn-sm btn-secondary" data-action="follow" aria-pressed="${isFollowed}">Seguir com a câmera</button>${isLive ? `
+        <button type="button" class="btn btn-sm btn-secondary" data-action="follow" aria-pressed="${isFollowed}">${esc(TEXT.follow)}</button>${isLive ? `
         ${INTERRUPT}` : ""}
       </div>
       ${renderPane(isLive, STOP)}
-      ${canReceiveMessages ? renderComposer({ agentName, hint: hintOf(isLive, hasMod), hasMod, sessionOptions: isLive ? { model: liveSession?.model ?? null, mode: liveSession?.mode ?? null } : null }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
+      ${canReceiveMessages ? renderComposer({ agentName, hint: hintOf(isLive, hasMod), hasMod, sessionOptions: isLive ? { model: liveSession?.model ?? null, mode: liveSession?.mode ?? null } : null }) : `<p class="muted hq-drawer-note">${esc(TEXT.noMessages)}</p>`}`;
 }
 
 const WORK_PANELS = ["todos", "plan", "tests", "changes"];
@@ -99,7 +93,7 @@ function renderTabbedBody(options) {
 export function renderDrawerShell({ hasWorkTabs = false, ...options }) {
   return `<header class="panel-head sheet-head hq-drawer-head">
       <div class="sheet-identity" data-slot="identity"></div>
-      <button type="button" class="icon-btn" data-close aria-label="Fechar a ficha" title="Fechar a ficha (Esc)">${icon("close")}</button>
+      <button type="button" class="icon-btn" data-close aria-label="${esc(TEXT.close)}" title="${esc(TEXT.closeWithKey)}">${icon("close")}</button>
     </header>
     <div class="sheet-body hq-drawer-body${hasWorkTabs ? " has-work-tabs" : ""}">
       <p class="hq-drawer-status" data-slot="facts"></p>

@@ -1,3 +1,4 @@
+import { MAP_TEXT } from "../../data/text/pt-br/places.js";
 import { LIBRARIAN } from "../../data/headquarters-library.js";
 import { daylightAt } from "../../domain/ambient/daylight.js";
 import { workedSecondsAt } from "../../domain/behavior/staff-day.js";
@@ -37,8 +38,6 @@ import { batchStatic } from "./static-batch.js";
 const MAX_PIXEL_RATIO = 2;
 const FOLLOW_MIN_ZOOM = 2;
 const FOLLOW_STILL = 1e-3;
-const MAP_LABEL = "Mapa da Sede";
-const MAP_INSTRUCTIONS = "Arraste ou use as setas para mover, a roda, a pinça ou + e - para aproximar e afastar, duplo clique para seguir um agente ou enquadrar uma sala, 0 para enquadrar a Sede inteira e Esc para parar de seguir um agente.";
 const FRAME_MS = 1000 / 30;
 const MAX_STEP_SECONDS = 0.25;
 const ROUTINE_CHECK_MS = 2_000;
@@ -90,10 +89,10 @@ export function createHeadquartersRenderer({
   const instructions = document.createElement("p");
   instructions.className = "hq-instructions";
   instructions.id = "hq-map-instructions";
-  instructions.textContent = MAP_INSTRUCTIONS;
+  instructions.textContent = MAP_TEXT.instructions;
   stage.tabIndex = 0;
   stage.setAttribute("role", "region");
-  stage.setAttribute("aria-label", MAP_LABEL);
+  stage.setAttribute("aria-label", MAP_TEXT.label);
   stage.setAttribute("aria-describedby", instructions.id);
   stage.append(canvas, labelLayer, tagLayer, instructions);
 

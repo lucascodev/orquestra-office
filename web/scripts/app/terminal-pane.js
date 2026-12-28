@@ -1,9 +1,9 @@
+import { AGENT_SHEET_TEXT as TEXT } from "../data/text/pt-br/agent-sheet.js";
 import { icon } from "../view/shared/icons.js";
 import { renderMarkdown } from "../view/terminal/terminal-markdown.js";
 
 const NEAR_BOTTOM_PX = 40;
 const COPIED_LABEL_MS = 1_500;
-const COPY_LABELS = { idle: "copiar", done: "copiado", failed: "não deu" };
 
 export function createTerminalPane(pane) {
   const body = pane.querySelector("[data-slot='history']");
@@ -60,13 +60,13 @@ export function createTerminalPane(pane) {
     if (!block || (!code && block.dataset.raw === undefined)) return;
     const text = block.dataset.raw ?? code.textContent.replace(/^\$ /, "");
     const outcome = await navigator.clipboard.writeText(text).then(() => "done", () => "failed");
-    button.textContent = COPY_LABELS[outcome];
-    setTimeout(() => { button.textContent = COPY_LABELS.idle; }, COPIED_LABEL_MS);
+    button.textContent = TEXT.copyShort[outcome];
+    setTimeout(() => { button.textContent = TEXT.copyShort.idle; }, COPIED_LABEL_MS);
   }
 
   function toggleExpanded() {
     const isExpanded = pane.classList.toggle("is-expanded");
-    const label = isExpanded ? "Reduzir terminal" : "Expandir terminal";
+    const label = isExpanded ? TEXT.shrinkTerminal : TEXT.expandTerminal;
     expand.setAttribute("aria-pressed", String(isExpanded));
     expand.setAttribute("aria-label", label);
     expand.title = label;

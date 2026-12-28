@@ -1,4 +1,6 @@
+import { AGENT_SHEET_TEXT } from "../../data/text/pt-br/agent-sheet.js";
 import { CHANGES_TEXT } from "../../data/text/pt-br/changes.js";
+import { ISLAND_SHEET_TEXT as TEXT } from "../../data/text/pt-br/island-sheet.js";
 import { MEMORY_TEXT } from "../../data/text/pt-br/memory.js";
 import { THEMES, themeById } from "../../data/themes.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
@@ -12,10 +14,6 @@ import { formatCost, formatTokens } from "../shared/format.js";
 import { icon } from "../shared/icons.js";
 import { renderChangeCounts } from "./change-counts-view.js";
 
-const COST_NOTE = "Estimativa do próprio Claude Code, a preço de tabela.";
-const CLOSE_NOTE = "Fechar tira a ilha do mapa. Ela volta sozinha quando uma sessão desta pasta trabalhar de novo.";
-const NOBODY_HERE = "Ninguém trabalhando aqui agora. Abra o Claude Code ou o Codex nesta pasta e o time aparece.";
-const SUBAGENT = "subagente";
 const SPOKEN_SEPARATOR = ", ";
 
 const swatchOf = (theme) => `<span class="hq-swatch" style="--swatch:${esc(theme.rug)};--swatch-edge:${esc(theme.divider)}" aria-hidden="true"></span>`;
@@ -28,15 +26,15 @@ function themeOption(theme) {
 export function renderIslandShell() {
   return `<header class="panel-head sheet-head hq-drawer-head">
       <div class="sheet-identity" data-slot="identity"></div>
-      <button type="button" class="icon-btn" data-close aria-label="Fechar a ficha" title="Fechar a ficha (Esc)">${icon("close")}</button>
+      <button type="button" class="icon-btn" data-close aria-label="${esc(AGENT_SHEET_TEXT.close)}" title="${esc(AGENT_SHEET_TEXT.closeWithKey)}">${icon("close")}</button>
     </header>
     <div class="sheet-body hq-drawer-body">
       <section class="hq-island-part" aria-labelledby="hq-island-team-title">
-        <h3 class="hq-heading" id="hq-island-team-title">Quem está nesta ilha</h3>
+        <h3 class="hq-heading" id="hq-island-team-title">${esc(TEXT.team)}</h3>
         <ul class="hq-island-team" data-slot="team"></ul>
       </section>
       <section class="hq-island-part" aria-labelledby="hq-island-day-title">
-        <h3 class="hq-heading" id="hq-island-day-title">Hoje nesta ilha</h3>
+        <h3 class="hq-heading" id="hq-island-day-title">${esc(TEXT.today)}</h3>
         <dl class="hq-island-day" data-slot="day"></dl>
       </section>
       <section class="hq-island-part" aria-labelledby="hq-island-changes-title">
@@ -49,14 +47,14 @@ export function renderIslandShell() {
         <button type="button" class="btn btn-sm btn-secondary" data-open-memory-here>${MEMORY_TEXT.openBrain}</button>
       </section>
       <fieldset class="hq-island-part hq-theme-picker">
-        <legend class="hq-heading">Tema da ilha</legend>
+        <legend class="hq-heading">${esc(TEXT.theme)}</legend>
         <div class="hq-theme-grid">${THEMES.map(themeOption).join("")}</div>
       </fieldset>
       <div class="hq-drawer-actions">
-        <button type="button" class="btn btn-sm btn-secondary" data-new-session-here hidden>Nova sessão nesta pasta</button>
-        <button type="button" class="btn btn-sm btn-ghost" data-close-room>Fechar sala</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-new-session-here hidden>${esc(TEXT.newSession)}</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-close-room>${esc(TEXT.closeRoom)}</button>
       </div>
-      <p class="muted hq-drawer-note">${CLOSE_NOTE}</p>
+      <p class="muted hq-drawer-note">${esc(TEXT.closeNote)}</p>
     </div>`;
 }
 
@@ -71,13 +69,13 @@ function dayCell([label, value, { note = "", isWarning = false } = {}]) {
 
 export function renderIslandDay(day) {
   return [
-    ["Sessões abertas", day.sessions],
-    ["Precisam de você", day.needsYou, { isWarning: day.needsYou > 0 }],
-    ["Pedidos", day.prompts],
-    ["Ferramentas", day.tools],
-    ["Turnos", day.turns],
-    ["Tokens", formatTokens(day.tokens)],
-    ["Custo", formatCost(day.costUsd), { note: COST_NOTE }],
+    [TEXT.day.sessions, day.sessions],
+    [TEXT.day.needsYou, day.needsYou, { isWarning: day.needsYou > 0 }],
+    [TEXT.day.prompts, day.prompts],
+    [TEXT.day.tools, day.tools],
+    [TEXT.day.turns, day.turns],
+    [TEXT.day.tokens, formatTokens(day.tokens)],
+    [TEXT.day.cost, formatCost(day.costUsd), { note: TEXT.costNote }],
   ].map(dayCell).join("");
 }
 
@@ -101,7 +99,7 @@ function workChips(work) {
 
 function memberItem(member) {
   const { glyph, color, sentence } = STATUS[member.status];
-  const role = member.kind === "subagent" ? `${member.label} · ${SUBAGENT}` : member.label;
+  const role = member.kind === "subagent" ? `${member.label} · ${TEXT.subagent}` : member.label;
   return `<li><button type="button" class="hq-member" data-agent="${esc(member.key)}">
       <span class="hq-glyph" style="color:${esc(color)}" aria-hidden="true">${esc(glyph)}</span>
       <span class="hq-member-name"><b>${esc(member.name)}</b> <span class="muted">${esc(role)}</span></span>
@@ -110,7 +108,7 @@ function memberItem(member) {
 }
 
 export function renderIslandTeam(team) {
-  if (team.length === 0) return `<li class="hq-empty">${NOBODY_HERE}</li>`;
+  if (team.length === 0) return `<li class="hq-empty">${esc(TEXT.nobody)}</li>`;
   return team.map(memberItem).join("");
 }
 

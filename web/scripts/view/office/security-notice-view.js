@@ -1,11 +1,14 @@
+import { SECURITY_TEXT } from "../../data/text/pt-br/devices.js";
+import { fillHtml } from "../shared/fill-html.js";
+
 const INSTALL_COMMAND = "node hooks/install-claude-hooks.mjs";
+const CODEX_COMMAND = "node hooks/install-codex-notify.mjs";
+const code = (command) => `<code class="mono">${command}</code>`;
+const COMMANDS = { command: code(INSTALL_COMMAND), codexCommand: code(CODEX_COMMAND) };
+
+const noticeOf = (phrase) => `<p class="notice" role="status">${fillHtml(phrase, COMMANDS)}</p>`;
 
 export function renderSecurityNotice(security) {
-  if (security?.isSecretMissing) {
-    return `<p class="notice" role="status">O coletor não achou o segredo do escritório: as decisões voltam para o terminal. Rode <code class="mono">${INSTALL_COMMAND}</code> e reinicie o coletor.</p>`;
-  }
-  if (security?.legacyHooksSeenAt) {
-    return `<p class="notice" role="status">Há hooks de uma versão antiga neste computador, e o escritório ignora o que eles mandam. Rode <code class="mono">${INSTALL_COMMAND}</code> (e <code class="mono">node hooks/install-codex-notify.mjs</code>, se usa o Codex).</p>`;
-  }
-  return "";
+  if (security?.isSecretMissing) return noticeOf(SECURITY_TEXT.secretMissing);
+  return security?.legacyHooksSeenAt ? noticeOf(SECURITY_TEXT.legacyHooks) : "";
 }

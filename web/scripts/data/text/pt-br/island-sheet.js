@@ -1,0 +1,23 @@
+export const ISLAND_SHEET_TEXT = {
+  label: "Ficha da ilha {name}",
+  team: "Quem está nesta ilha",
+  nobody: "Ninguém trabalhando aqui agora. Abra o Claude Code ou o Codex nesta pasta e o time aparece.",
+  subagent: "subagente",
+  today: "Hoje nesta ilha",
+  day: {
+    sessions: "Sessões abertas",
+    needsYou: "Precisam de você",
+    prompts: "Pedidos",
+    tools: "Ferramentas",
+    turns: "Turnos",
+    tokens: "Tokens",
+    cost: "Custo",
+  },
+  costNote: "Estimativa do próprio Claude Code, a preço de tabela.",
+  theme: "Tema da ilha",
+  newSession: "Nova sessão nesta pasta",
+  closeRoom: "Fechar sala",
+  closeNote: "Fechar tira a ilha do mapa. Ela volta sozinha quando uma sessão desta pasta trabalhar de novo.",
+  closed: "Sala {name} fechada. Ela volta quando uma sessão desta pasta trabalhar de novo.",
+  closeFailed: "Não deu para fechar a sala {name}.",
+};

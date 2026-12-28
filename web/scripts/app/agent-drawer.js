@@ -1,3 +1,6 @@
+import { AGENT_SHEET_TEXT } from "../data/text/pt-br/agent-sheet.js";
+import { ISLAND_SHEET_TEXT } from "../data/text/pt-br/island-sheet.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { changesOverview } from "../domain/work-sheet/changes-overview.js";
 import { checklistProgress } from "../domain/work-sheet/checklist-progress.js";
 import { planStatus } from "../domain/work-sheet/plan-status.js";
@@ -75,14 +78,14 @@ export function createAgentDrawer({ drawer, control, map, onResize, island, cloc
     control,
     view: DRAWER_SHEET,
     clockNow,
-    onOpen: (agent) => show(`Ficha de ${agent.name}`),
+    onOpen: (agent) => show(fillPhrase(AGENT_SHEET_TEXT.label, { name: agent.name })),
     onClose: hide,
     actions: {
       follow: (agentKey) => (map.followedKey() === agentKey ? map.stopFollowing() : map.follow(agentKey)),
     },
   });
 
-  const islandPanel = createIslandPanel({ sheet, control, onOpen: (facts) => show(`Ficha da ilha ${facts.name}`), onClose: () => hide(), ...island });
+  const islandPanel = createIslandPanel({ sheet, control, onOpen: (facts) => show(fillPhrase(ISLAND_SHEET_TEXT.label, { name: facts.name })), onClose: () => hide(), ...island });
 
   function openWith(panel, opener) {
     isSwitching = true;

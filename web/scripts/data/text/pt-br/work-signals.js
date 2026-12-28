@@ -8,6 +8,7 @@ export const WORK_SIGNALS = {
     checklist: "{done}/{total}",
   },
   legend: {
+    title: "O que cada cor quer dizer",
     checklistSample: "4/7",
     checklist: "checklist do agente",
     testing: "rodando testes",

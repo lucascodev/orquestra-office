@@ -1,8 +1,10 @@
+import { compareNames } from "../text/list-order.js";
+
 export const OFFICE_PLUGIN_ID = "orquestra-office@orquestra-office";
 const SEPARATOR = "@";
 const UNKNOWN_VERSION = "unknown";
 
-const byName = (a, b) => a.name.localeCompare(b.name, "pt-BR");
+const byName = (a, b) => compareNames(a.name, b.name);
 const rankOf = (plugin) => (plugin.id === OFFICE_PLUGIN_ID ? 0 : plugin.isEnabled ? 1 : 2);
 
 function nameAndMarketplace(id) {

@@ -1,3 +1,4 @@
+import { compareNames } from "../text/list-order.js";
 import { matchesAll, wordsOf } from "../office/word-match.js";
 
 export const TOOLBOX_KINDS = ["agent", "skill"];
@@ -5,9 +6,9 @@ export const TOOLBOX_ORIGINS = ["project", "user", "plugin"];
 export const EVERYTHING = "all";
 const NO_ITEMS = [];
 
-const byName = (a, b) => a.name.localeCompare(b.name, "pt-BR");
+const byName = (a, b) => compareNames(a.name, b.name);
 const byKindThenName = (a, b) => TOOLBOX_KINDS.indexOf(a.kind) - TOOLBOX_KINDS.indexOf(b.kind) || byName(a, b);
-const byOriginThenPlace = (a, b) => TOOLBOX_ORIGINS.indexOf(a.origin) - TOOLBOX_ORIGINS.indexOf(b.origin) || a.from.localeCompare(b.from, "pt-BR");
+const byOriginThenPlace = (a, b) => TOOLBOX_ORIGINS.indexOf(a.origin) - TOOLBOX_ORIGINS.indexOf(b.origin) || compareNames(a.from, b.from);
 const isChosen = (chosen, value) => chosen === EVERYTHING || chosen === value;
 const withId = (item) => ({ ...item, id: [item.kind, item.origin, item.from, item.name].join(":") });
 

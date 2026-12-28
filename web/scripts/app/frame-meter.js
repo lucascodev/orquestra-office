@@ -1,4 +1,6 @@
+import { MAP_TEXT } from "../data/text/pt-br/places.js";
 import { frameStats } from "../domain/shared/frame-stats.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 
 const WINDOW_MS = 2_000;
 const DECIMALS = 1;
@@ -14,6 +16,8 @@ export function createFrameMeter(host) {
     frames = [...frames.filter((frame) => frame.at > at - WINDOW_MS), { at, workMs }];
     const { perSecond, averageMs, worstMs } = frameStats({ frames, now: at, windowMs: WINDOW_MS });
     Object.assign(meter.dataset, { calls, triangles, scale, perSecond, averageMs, worstMs });
-    meter.textContent = `chamadas de desenho ${calls} · triângulos ${triangles} · quadro ${averageMs.toFixed(DECIMALS)} ms (pior ${worstMs.toFixed(DECIMALS)}) · ${perSecond.toFixed(DECIMALS)} por segundo`;
+    meter.textContent = fillPhrase(MAP_TEXT.drawCost, {
+      calls, triangles, average: averageMs.toFixed(DECIMALS), worst: worstMs.toFixed(DECIMALS), perSecond: perSecond.toFixed(DECIMALS),
+    });
   };
 }

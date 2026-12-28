@@ -1,4 +1,4 @@
-import { CONVERSATIONS } from "../../data/conversation-lines.js";
+import { CONVERSATIONS } from "../../data/text/pt-br/conversations.js";
 import { HANDING_OVER } from "../behavior/agent-reactions.js";
 import { hashOf } from "../shared/seeded-random.js";
 

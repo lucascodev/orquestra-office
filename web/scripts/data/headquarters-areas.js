@@ -1,16 +1,18 @@
+import { AREA_NAMES } from "./text/pt-br/places.js";
+
 // Coordinates of the approved plan (Sede.dc.html). A "z" is measured from the back wall; "fromFront" is measured back from the
 // facade and "untilFront" stretches the piece up to it, because the facade moves forward with every new row of islands.
 // The rooms east of x = 26 are listed in headquarters-east-wing.js; headquarters-plan.js joins the two.
 export const HEADQUARTERS_WIDTH = 33;
 
 export const AREAS = [
-  { id: "meeting", name: "Sala de reuniões", x: 0, z: 0, w: 7, d: 6 },
-  { id: "pantry", name: "Copa", x: 7, z: 0, w: 7, d: 6 },
-  { id: "games", name: "Sala de jogos", x: 14, z: 0, w: 6, d: 6 },
-  { id: "lounge", name: "Lounge", x: 20, z: 0, w: 6, d: 6 },
-  { id: "corridor", name: "Corredor", x: 0, z: 6, w: HEADQUARTERS_WIDTH, d: 2 },
-  { id: "work", name: "Área de trabalho", x: 0, z: 8, w: 20, untilFront: true },
-  { id: "reception", name: "Recepção", x: 20, z: 8, w: 6, untilFront: true },
+  { id: "meeting", name: AREA_NAMES.meeting, x: 0, z: 0, w: 7, d: 6 },
+  { id: "pantry", name: AREA_NAMES.pantry, x: 7, z: 0, w: 7, d: 6 },
+  { id: "games", name: AREA_NAMES.games, x: 14, z: 0, w: 6, d: 6 },
+  { id: "lounge", name: AREA_NAMES.lounge, x: 20, z: 0, w: 6, d: 6 },
+  { id: "corridor", name: AREA_NAMES.corridor, x: 0, z: 6, w: HEADQUARTERS_WIDTH, d: 2 },
+  { id: "work", name: AREA_NAMES.work, x: 0, z: 8, w: 20, untilFront: true },
+  { id: "reception", name: AREA_NAMES.reception, x: 20, z: 8, w: 6, untilFront: true },
 ];
 
 const OUTER_WALL_HEIGHT = 2.4;

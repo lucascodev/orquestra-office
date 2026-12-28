@@ -1,7 +1,9 @@
+import { LOCALE } from "../../data/text/pt-br/locale.js";
+
 const DIACRITICS = /\p{Diacritic}/gu;
 const SPACES = /\s+/;
 
-const normalized = (text) => (text ?? "").normalize("NFD").replace(DIACRITICS, "").toLocaleLowerCase("pt-BR");
+const normalized = (text) => (text ?? "").normalize("NFD").replace(DIACRITICS, "").toLocaleLowerCase(LOCALE);
 
 export const wordsOf = (query) => normalized(query).split(SPACES).filter(Boolean);
 

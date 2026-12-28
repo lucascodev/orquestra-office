@@ -1,3 +1,5 @@
+import { AREA_NAMES } from "./text/pt-br/places.js";
+
 // The east wing: the server room behind the corridor, your room and the library in front of it. Coordinates as in
 // headquarters-areas.js: a "z" is measured from the back wall, "fromFront" back from the facade.
 export const EAST_WING_X = 26;
@@ -11,10 +13,10 @@ const EAST_WALL_X = 32.9;
 const RECEPTION_SIDE_X = 25.9;
 
 export const EAST_WING_AREAS = [
-  { id: "servers", name: "Sala de servidores", x: 26, z: 0, w: 7, d: 6 },
-  { id: "director", name: "Sua sala", x: 26, z: 8, w: 7, d: 5 },
+  { id: "servers", name: AREA_NAMES.servers, x: 26, z: 0, w: 7, d: 6 },
+  { id: "director", name: AREA_NAMES.director, x: 26, z: 8, w: 7, d: 5 },
   // Not "Biblioteca": that is the name of an island theme, and a room list with both would read as the same place.
-  { id: "library", name: "Sala de leitura", x: 26, z: 13, w: 7, untilFront: true },
+  { id: "library", name: AREA_NAMES.library, x: 26, z: 13, w: 7, untilFront: true },
 ];
 
 const glassWall = (id, x, z, w, d, height = PARTITION_HEIGHT) => ({ id, kind: "facade", x, z, w, d, height, glassTop: GLASS_TOP });
