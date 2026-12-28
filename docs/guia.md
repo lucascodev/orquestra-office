@@ -6,17 +6,38 @@ Como o escritório se comporta depois de instalado. Instalar, parear e desinstal
 
 ## A Sede
 
+- O nome **Orquestra Office**, no canto, abre o site do projeto em outra aba.
 - Todos os projetos dividem a mesma Sede, um escritório térreo aberto visto de cima. Cada projeto ganha uma ilha de 6 lugares na área de trabalho; um projeto com mais gente ganha mais de uma ilha. As sessões e seus subagentes sentam juntos, e os lugares livres ficam à vista.
+- A ilha aparece quando a primeira sessão do projeto começa e some quando o último agente dele sai da Sede, o que leva até 30 minutos depois de a sessão encerrar. O tema escolhido fica guardado: o projeto volta com ele na próxima sessão, a menos que você tenha fechado a sala ou ele fique 30 dias parado.
 - Cada ilha tem um dos 7 temas, que pinta o tapete, as mesas e as cadeiras dela: Laboratório, Café, Biblioteca, Garagem, Estação espacial, Jardim e Fliperama. O tema se escolhe na ficha da ilha, aberta pelo nome do projeto na lista de salas ou com um clique na ilha.
-- Em volta das ilhas ficam as áreas comuns, de todos os projetos: sala de reuniões, copa, sala de jogos, lounge e recepção, e o quintal na frente do prédio.
+- Em volta das ilhas ficam as áreas comuns, de todos os projetos: sala de reuniões, copa, sala de jogos, lounge e recepção, a ala leste com a sala de servidores, a sua sala e a sala de leitura, e o quintal na frente do prédio, com jardim, fonte e bancos.
+- O prédio tem a própria equipe, que não é agente de ninguém: a recepção no balcão, o TI entre o console e os racks, a zeladoria varrendo, limpando o vidro e regando as plantas, a biblioteca guardando os livros, a jardinagem no quintal, a vigia que cuida do prédio à noite, e você, sentado à mesa da sua sala.
+- Cada um da equipe tem um expediente, pela hora do seu computador: chega, faz a ronda de tempos em tempos, descansa entre uma e outra, almoça e vai embora. A vigia trabalha das 18h às 7h.
+- A luz segue a hora do seu computador: amanhece, o sol anda, anoitece, e então cada sala acende as próprias luzes e o quintal acende os postes. Os relógios das paredes marcam a hora certa.
+- As árvores do quintal soltam folhas, e a jardinagem passa de uma em uma: puxa as folhas com o rastelo para um monte, ensaca e leva o saco embora.
+- As estantes da sala de leitura guardam a documentação dos projetos (veja [Documentação dos projetos](#documentação-dos-projetos)). Cada livro é um documento: a biblioteca tira livros da estante, deixa na mesa e devolve a pilha anterior, cada um à própria vaga.
+- Quatro robôs aspiradores cuidam do corredor, da copa, da área de trabalho e da recepção, e um cortador cuida do gramado. A sujeira (pó, migalhas, café, papel, folhas, mato alto) vai se juntando aos poucos, cada vez em outro lugar. De tempos em tempos o robô sai da base, limpa tudo, volta e fica carregando até a próxima volta. Ele desvia dos móveis e de quem está no caminho; sem espaço para passar, espera com a luz vermelha.
+- Os computadores ligados mostram uma área de trabalho Linux com o que o agente está fazendo: o terminal com os comandos e as saídas, um navegador com a busca ou a página que ele abriu, um editor com a mudança, o arquivo que ele lê, a lista de tarefas ou o pedido que espera você. Aproxime a câmera para ler, ou pare o mouse sobre o boneco. Os comandos, as buscas, os endereços e as mudanças são os do histórico; os resultados da busca e o conteúdo das páginas são só desenho.
+- Na sala de servidores, cada projeto tem o próprio servidor, com a cor do tema, mesmo quando não há ninguém trabalhando nele. As barras azuis sobem conforme a memória do projeto cresce. De perto aparecem o nome e o número de notas, e um clique abre a tela **Memória** já filtrada no projeto. São nove racks: com mais projetos que isso, ficam os que têm gente e depois os mais recentes. O rack livre só mostra uma luz laranja.
 - Cada boneco leva uma etiqueta com o nome, o título e a cor do status. Quem tem mensagens na fila mostra quantas na etiqueta e na ficha da ilha. Enquanto o agente testa ou avança na checklist, a etiqueta mostra também um sinal (veja [Sinais em cima do boneco](#sinais-em-cima-do-boneco)).
 - Uma sessão aberta num worktree do git entra na ilha do repositório principal.
-- Os papéis definidos em `.claude/agents` do projeto ganham mesa com o nome mesmo quando ninguém está no papel. Só os nomes dos arquivos são lidos.
+- Os papéis definidos em `.claude/agents` do projeto ganham mesa com o nome mesmo quando ninguém está no papel. Para isso, só os nomes dos arquivos são lidos. A lista completa, com descrição, fica na tela [Agentes e skills](#agentes-e-skills).
 - A interface segue o Orquestra Design System: os mesmos tokens de cor, tipografia, espaço e raio (`web/styles/tokens.css`), status sempre com glifo e texto, e o painel de terminal do app.
 
 ## A ficha do agente
 
 Clique num boneco, ou no nome dele na ficha da ilha ou na busca (`Ctrl K`, `Cmd K` no Mac), para abrir a ficha do agente, na gaveta à direita do mapa. É nela que ficam as opções de resposta, a caixa de mensagem e o histórico.
+
+No histórico, um caminho longo da sua máquina aparece só pelo fim, com `…/` no começo, e o arquivo que o agente escreveu dentro de um comando aparece à parte, com o nome dele. O botão **copiar** entrega o comando como o agente o digitou.
+
+Para espiar sem abrir a ficha, pare o mouse sobre um boneco: um cartão mostra a tela do computador dele, o que ele faz agora, os testes, a checklist e as mensagens na fila. Um duplo clique no boneco abre a ficha e faz a câmera seguir o agente.
+
+Teclas que funcionam em qualquer lugar da página, menos enquanto você digita ou com uma janela aberta:
+
+- **P** leva o foco ao pedido que espera você. Ela não decide nada: permitir e negar continuam nas teclas A e N, com o foco no pedido.
+- **F** segue com a câmera o agente sob o mouse ou o da ficha aberta. De novo, para de seguir.
+- **T** abre a ficha do agente e põe o cursor na caixa de mensagem.
+- **?** mostra todas as teclas. A mesma lista abre no botão **?** ao lado do zoom, e é nela que você desliga estas quatro teclas.
 
 Para alargar a gaveta, passe o mouse na borda esquerda dela e arraste. A largura fica guardada no navegador; duplo clique na borda volta ao padrão, e com o foco na borda as setas também mudam a largura.
 
@@ -68,6 +89,8 @@ A etiqueta em cima do boneco mostra um sinal por vez, o primeiro que valer:
 | ☰ 4/7 | a checklist tem itens abertos: 4 de 7 feitos |
 
 Sem nenhum deles, a etiqueta mostra só o nome, o título e o status. A legenda explica os sinais. A ficha da ilha mostra, para cada agente, a contagem da checklist e o resultado da última rodada. A linha do tempo do painel **Hoje** lista cada rodada de testes e cada plano aprovado, por exemplo "rodou os testes: 2 falharam, 248 passaram".
+
+Quando a rodada termina, quem está à mesa reage por 5 segundos: comemora com confete se os testes passaram, ou leva as mãos à cabeça se algum falhou. Com "reduzir movimento" ligado, fica só o sinal na etiqueta.
 
 <p><img src="images/work-tags.png" width="640" alt="Bonecos no mapa com os cinco sinais em cima: um rodando testes, um com testes que acabaram de passar, um com testes que falharam, um escrevendo teste e um com a checklist em 4/7, ao lado da legenda"><br><sub>Sinais em cima dos bonecos: ⚗ testando, ✓ passaram, ✕ falharam, ✎ escrevendo teste e ☰ checklist.</sub></p>
 
@@ -122,24 +145,46 @@ O escritório guarda notas curtas de cada projeto: decisões, convenções, coma
 
 - **Na sessão.** Toda sessão nova do projeto, aberta no terminal ou pelo escritório, recebe logo no início as notas fixadas e as mais recentes, até uns 9 500 caracteres. Elas chegam ao modelo como informação, não como ordens.
 - **Pelo agente.** Com o plugin do escritório, o agente tem as ferramentas `memoria_buscar`, `memoria_salvar` e `memoria_esquecer`, a skill `/orquestra-office:memoria`, que explica quando usar cada uma, e a `/orquestra-office:passar-o-bastao`, que deixa uma passagem para a próxima sessão. O agente `memorialista` revisa uma sessão e organiza a memória.
-- **Na tela Memória.** O botão **Memória**, no alto, abre a memória de todos os projetos desenhada como um cérebro:
+- **Do próprio Claude Code.** O que o Claude Code lembra de cada projeto por conta própria, em `~/.claude/projects/<projeto>/memory`, aparece na mesma tela e entra na busca do agente. O escritório só lê essas notas: quem as escreve é o Claude Code, que já as entrega às sessões. Para mudar ou apagar uma, peça a um agente do projeto.
+- **Na tela Memória.** O botão **Memória**, no alto, abre a memória de todos os projetos. Dá para filtrar por projeto e por tipo de nota e buscar no título, no texto e nas tags, com ou sem acento. O mapa desenha as notas como um cérebro:
   - os projetos são os nós grandes, e as notas ficam em volta do seu projeto;
   - as notas que citam outra com `[[Título]]` ficam ligadas;
   - as notas com a mesma tag se encontram nela.
 
   Arraste para mover, use a roda para aproximar e clique numa nota para ler, editar, fixar ou esquecer. Clicar num projeto filtra por ele, e clicar numa tag busca por ela. A lista ao lado tem as mesmas notas, para o teclado e para leitores de tela; no celular, a tela é só a lista.
 - **Na ficha da ilha.** A seção **Memória do projeto** mostra quantas notas o projeto tem e abre a tela já filtrada nele.
-- Cada nota diz quem a escreveu, um agente ou uma pessoa. Segredos são mascarados antes de gravar. O limite é de 300 notas por projeto e 4 000 caracteres por nota.
+- Cada nota diz quem a escreveu: um agente, uma pessoa ou o Claude Code. Segredos são mascarados antes de gravar e, nas notas do Claude Code, antes de mostrar. O limite é de 300 notas por projeto e 4 000 caracteres por nota.
 
-## Skills e plugins
+## Agentes e skills
 
-Com o executor ligado, o botão **Plugins**, no alto, abre a tela **Skills e plugins**:
+O botão **Agentes e skills**, no alto, abre a lista do que uma sessão de cada projeto tem à mão. A busca (Ctrl K) também abre a tela.
 
-- **Do escritório:** o que o plugin do Orquestra Office traz.
-- **Instalados:** os plugins instalados, com **Ligar** e **Desligar**.
-- **Instalar dos marketplaces:** a busca nos marketplaces que você já adicionou, com **Instalar**. Instalar roda o `claude plugin install` no seu usuário e vale a partir da próxima sessão. Um plugin roda código na sua máquina, então instale só de quem você confia.
-- **Adicionar marketplace:** um repositório do GitHub (`dono/repo`) ou um endereço https.
-- **Suas skills:** as skills da sua pasta do Claude Code, que também chegam a toda sessão.
+- **Projeto:** escolha a sala. A lista junta o que é só do projeto com o que vale para todos, em grupos pelo lugar de onde vem: **Do projeto** (`.claude/agents`, `.claude/skills`, `.agents/skills` e `.codex/agents` na pasta do projeto), **Seus** (as mesmas pastas na sua pasta de usuário) e **Plugin** (o que cada plugin instalado e ligado traz).
+- **Buscar** procura no nome, na descrição e na pasta ou plugin. Os filtros separam agentes de skills e uma origem da outra, com a contagem de cada um.
+- **O item escolhido** mostra o que ele faz, quando usar, onde fica e como chamar na sessão, com um botão de copiar: `/nome` para uma skill e `@agent-nome` para um agente do Claude Code. No Codex, uma skill se chama com `$nome`.
+
+As setas do teclado andam pela lista a partir da busca.
+
+A lista é refeita toda vez que uma sessão do Claude Code começa, sem atrasar o início da sessão: um projeto aparece na tela depois da primeira sessão aberta nele. De cada arquivo, o hook lê só o nome e a descrição do cabeçalho, nunca as instruções. Fechar a sala apaga a lista do projeto.
+
+## Documentação dos projetos
+
+O botão **Documentação**, no alto, abre os documentos Markdown de cada projeto, para ler sem sair do escritório. A busca (Ctrl K) também abre a tela, e um clique numa estante da sala de leitura abre direto no projeto dela.
+
+- **Projeto:** escolha a sala. **Buscar** procura no título, no nome do arquivo e dentro do texto, mostra a linha encontrada e abre o documento nela.
+- **Ler:** um link para outro documento do projeto abre ali mesmo, com um botão para voltar. **Nesta página** lista as seções e marca a que está na tela.
+- **O que entra:** os arquivos `.md` e `.mdx` da raiz do projeto e das pastas `docs`, `doc` e `documentation`, até 300 documentos e 1,5 MB por projeto. De um arquivo com mais de 200 KB, entra só o começo.
+- **Estantes:** são cinco. Com mais projetos que isso, ficam os que têm gente e depois os mais recentes.
+
+Os documentos são relidos toda vez que uma sessão do Claude Code começa, sem atrasar o início da sessão: um projeto aparece na biblioteca depois da primeira sessão aberta nele, e uma mudança aparece na sessão seguinte. Segredos são mascarados antes de gravar. Entram também os arquivos que o git ignora. Fechar a sala apaga os documentos guardados no escritório, nunca os do projeto.
+
+## Plugins
+
+Com o executor ligado, o botão **Plugins**, no alto, abre a tela dos plugins do Claude Code:
+
+- **Instalados:** cada plugin com um interruptor para ligar e desligar e quantos agentes e skills traz. **Ver** abre a lista deles na tela [Agentes e skills](#agentes-e-skills). O plugin do escritório vem primeiro.
+- **Descobrir:** a busca nos marketplaces que você já adicionou, com **Instalar**. Instalar roda o `claude plugin install` no seu usuário e vale a partir da próxima sessão. Um plugin roda código na sua máquina, então instale só de quem você confia.
+- **Adicionar outro marketplace:** um repositório do GitHub (`dono/repo`) ou um endereço https.
 
 Se o plugin do escritório não estiver instalado, as sessões abertas pelo executor o carregam assim mesmo, direto deste repositório.
 
@@ -148,10 +193,10 @@ Se o plugin do escritório não estiver instalado, as sessões abertas pelo exec
 Hooks só observam uma sessão que você abriu no terminal. Para ter terminal ao vivo e mensagem na hora, o escritório precisa ser o dono da sessão. Quem faz isso é o executor, um processo pequeno (Node, sem dependências) que roda na sua máquina, fora do Docker:
 
 ```bash
-node runner/src/main.js
+node orquestra.mjs runner
 ```
 
-Com ele ligado, a página mostra **Nova sessão** no alto e na ficha de cada ilha. Você informa a pasta do projeto e a primeira mensagem, e o executor abre o Claude Code nessa pasta em modo de fluxo. Na ficha do agente aparecem o terminal ao vivo (o texto chega enquanto o agente escreve), **Interromper** e **Encerrar sessão**. As permissões dessas sessões chegam ao escritório como as de qualquer outra.
+O `node orquestra.mjs` da instalação já o liga, em segundo plano, e o `node orquestra.mjs autostart` faz com que ele ligue junto com o computador. Com ele ligado, a página mostra **Nova sessão** no alto e na ficha de cada ilha. Você informa a pasta do projeto e a primeira mensagem, e o executor abre o Claude Code nessa pasta em modo de fluxo. Na ficha do agente aparecem o terminal ao vivo (o texto chega enquanto o agente escreve), **Interromper** e **Encerrar sessão**. As permissões dessas sessões chegam ao escritório como as de qualquer outra.
 
 - É o Claude Code em modo não interativo, não a tela do terminal: não há comandos de barra nem a interface do Claude Code, só a conversa.
 - O executor escuta em `127.0.0.1:8421` e só atende quem traz um token dele. A página pareada consegue o token sozinha: pede um desafio ao executor, o coletor assina o desafio com o segredo e o executor troca a assinatura por um token de 12 horas. Um processo qualquer da máquina, sem o segredo, não abre sessão nem manda mensagem.
@@ -180,26 +225,29 @@ O boneco reage ao que o agente está fazendo e se move pela Sede.
 | delegando a um subagente | aponta para o colega |
 | organizando a lista de tarefas | escreve, com o balão de lista |
 | com uma ferramenta que falhou | balança a cabeça |
-| pedindo permissão ou com uma pergunta | levanta a mão, com o balão de exclamação ou interrogação |
-| parado com um erro | mão no rosto |
+| pedindo permissão ou com uma pergunta | levanta a mão, com o balão de exclamação ou interrogação; depois de 30 segundos sem resposta, vai para a fila na sua sala, com o pedido na mão |
+| parado com um erro | mão no rosto; depois de 10 segundos, vai olhar os racks na sala de servidores |
 | acabou de terminar o turno | recosta na cadeira por alguns segundos, com o balão de visto |
 | em pausa ou esperando sua resposta | levanta e vai tomar café na copa, depois segue a rotina de tempo livre |
 | livre | vai para o sofá do lounge, depois segue a rotina de tempo livre |
 | encerrado | sai pela porta da frente |
 
-**Quem trabalha fica sentado.** Só o tempo livre tira alguém da cadeira. Se chega trabalho para quem está longe da mesa, a pessoa volta apressada. Se as mesas mudam de lugar (um subagente entra ou sai), quem estava sentado já aparece na mesa nova, sem levantar.
+**Quem trabalha fica sentado.** Só o tempo livre, uma espera longa por você ou um erro tiram alguém da cadeira. Na fila da sua sala, quem espera há mais tempo fica na frente; cabem cinco, e os outros esperam na mesa. Na sala de servidores cabem três. Se chega trabalho para quem está longe da mesa, a pessoa volta apressada. Se as mesas mudam de lugar (um subagente entra ou sai), quem estava sentado já aparece na mesa nova, sem levantar.
 
 Quem está em pausa, esperando sua resposta ou livre não fica parado. Depois de recostar um pouco na mesa, cada um troca de atividade a cada 30 a 55 segundos, num ritmo e numa ordem próprios e sem dois ocuparem o mesmo lugar, mesmo sendo de projetos diferentes:
 
 - tomar café na copa ou água no bebedouro;
 - olhar pela janela da copa;
 - escrever no quadro da sala de reuniões ou sentar à mesa de reunião;
-- jogar pingue-pongue ou fliperama na sala de jogos, ou descansar no pufe;
+- jogar pingue-pongue na sala de jogos, sempre em dupla e por um minuto e meio, jogar fliperama ou descansar no pufe;
 - cochilar no sofá do lounge;
 - regar as plantas;
+- pegar um lanche na máquina da copa;
+- ler à mesa ou numa poltrona da sala de leitura, ou procurar um livro na estante;
+- tomar um ar num banco do quintal;
 - alongar na própria mesa, quando todos os lugares estão ocupados.
 
-As atividades são as mesmas para todos os projetos, qualquer que seja o tema da ilha. Quem precisa de você ou está parado com um erro continua na mesa.
+As atividades são as mesmas para todos os projetos, qualquer que seja o tema da ilha.
 
 Cada boneco tem um temperamento próprio, fixo pelo agente: quanto tempo fica sentado depois de terminar, de quanto em quanto tempo troca de atividade, a velocidade do passo, o ritmo da digitação e do piscar. Por isso ninguém se move em sincronia com o colega ao lado. Além disso:
 
@@ -217,7 +265,7 @@ Os bonecos conversam entre si, com balão de fala e falando um de cada vez, vira
 
 Quem está conversando não mostra balão de pensamento.
 
-Quem chega depois que a Sede já está aberta entra pela recepção e anda até a mesa. Todos caminham pelos corredores, sem atravessar paredes, divisórias, ilhas ou móveis. Com "reduzir movimento" ligado no sistema, ninguém anda: cada um aparece direto no lugar.
+Quem chega depois que a Sede já está aberta entra pela recepção e anda até a mesa. Todos caminham pelos corredores, sem atravessar paredes, divisórias, ilhas ou móveis. Com "reduzir movimento" ligado no sistema, ninguém anda: cada um aparece direto no lugar, quem precisa de você ou parou com um erro continua na mesa, a equipe do prédio fica no primeiro posto, os robôs ficam parados com o chão limpo, a fonte, as árvores e a bandeira ficam imóveis e as luzes dos racks não piscam.
 
 ## Como os instaladores mexem na sua configuração
 
@@ -225,6 +273,6 @@ Os dois instaladores, `hooks/install-claude-hooks.mjs` e `hooks/install-codex-no
 
 - **Backup.** Antes de gravar, cada instalador copia o arquivo para `settings.json.bak-<data>` ou `config.toml.bak-<data>` e guarda só os três backups mais recentes. A cópia é inteira: se o `env` do seu `settings.json` tiver tokens ou senhas, o backup também terá. No macOS e no Linux o backup fica legível só pelo seu usuário; no Windows ele herda as permissões da pasta.
 - **Gravação.** O arquivo é trocado de uma vez, e um `settings.json` que seja symlink continua symlink. Se o Claude Code salvar o arquivo enquanto o instalador roda, nada é gravado e o instalador pede para rodar de novo.
-- **Endereço.** Os hooks falam com `http://127.0.0.1:8420`. Para usar outra porta, defina `OFFICE_URL` antes de instalar, com um endereço desta máquina (`127.0.0.1` ou `[::1]`) e sem caminho. Um `localhost` vira `127.0.0.1`, porque no Windows ele resolve primeiro para `::1`, onde outro processo poderia estar escutando. Isso vale também para o `--office-url` que uma instalação anterior gravou; o `curl` da atividade só muda quando você reinstala. Endereço de outra máquina só com `--allow-remote-office` e `https://`, porque os hooks mandam para lá os comandos e as respostas das ferramentas. O endereço fica gravado em todos os comandos (no `curl` da atividade e no `--office-url` de `office-session-start.mjs`, `office-statusline.mjs` e `office-decision.mjs`), e o caminho do segredo, no de `office-decision.mjs`. Nenhum deles lê `OFFICE_URL` durante a sessão, porque o `.claude/settings.json` de um projeto pode definir variáveis de ambiente e mandar o token para outro lugar. Um comando gravado por uma versão anterior, sem `--office-url`, usa o padrão até você reinstalar.
+- **Endereço.** Os hooks falam com `http://127.0.0.1:8420`; o nome `orquestra.localhost` é só para o navegador (veja [Parear o navegador](../README.pt-BR.md#parear-o-navegador)). Para usar outra porta, defina `OFFICE_URL` antes de instalar, com um endereço desta máquina (`127.0.0.1` ou `[::1]`) e sem caminho. Um `localhost` vira `127.0.0.1`, porque no Windows ele resolve primeiro para `::1`, onde outro processo poderia estar escutando. Isso vale também para o `--office-url` que uma instalação anterior gravou; o `curl` da atividade só muda quando você reinstala. Endereço de outra máquina só com `--allow-remote-office` e `https://`, porque os hooks mandam para lá os comandos e as respostas das ferramentas. O endereço fica gravado em todos os comandos (no `curl` da atividade e no `--office-url` de `office-session-start.mjs`, `office-statusline.mjs` e `office-decision.mjs`), e o caminho do segredo, no de `office-decision.mjs`. Nenhum deles lê `OFFICE_URL` durante a sessão, porque o `.claude/settings.json` de um projeto pode definir variáveis de ambiente e mandar o token para outro lugar. Um comando gravado por uma versão anterior, sem `--office-url`, usa o padrão até você reinstalar.
 - **Pasta.** O caminho da pasta do escritório e o do segredo vão dentro do comando gravado, então o instalador recusa um caminho com caracteres que o shell interpreta, como `$`, crase, aspas ou `;`.
 - **Segredo.** O instalador cria `~/.orquestra-office/secret` quando falta e nunca o sobrescreve; `--rotate-secret` troca a chave (veja [Parear o navegador](../README.pt-BR.md#parear-o-navegador)). Rodado num terminal, o instalador do Claude Code termina abrindo o escritório já pareado, se o coletor responder.

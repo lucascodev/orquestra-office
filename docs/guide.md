@@ -6,17 +6,38 @@ How the office behaves once it is installed. Installing, pairing and uninstallin
 
 ## The Sede (HQ)
 
+- The Orquestra Office name in the corner opens the project's site in another tab.
 - Every project shares the same Sede, a single-storey open-plan building seen from above. Each project gets an island of 6 desks in the work area; a project with more people gets more than one island. Sessions and their subagents sit together, and free desks stay visible.
+- The island shows up when the project's first session starts and goes away when its last agent leaves the Sede, which takes up to 30 minutes after the session ends. The theme you chose is kept: the project comes back with it on the next session, unless you closed the room or it stays quiet for 30 days.
 - Each island has one of 7 themes, which paints its carpet, desks and chairs: Lab (Laboratório), Café, Library (Biblioteca), Garage (Garagem), Space station (Estação espacial), Garden (Jardim) and Arcade (Fliperama). Pick the theme in the island sheet, which opens from the project name in the rooms list or with a click on the island.
-- Around the islands are the common areas, shared by every project: meeting room, pantry, game room, lounge and reception, plus the yard in front of the building.
+- Around the islands are the common areas, shared by every project: meeting room, pantry, game room, lounge and reception, the east wing with the server room, your room and the reading room, plus the yard in front of the building, with a garden, a fountain and benches.
+- The building has a staff of its own, who are nobody's agents: reception at the counter, IT between the console and the racks, the caretaker sweeping, wiping the glass and watering the plants, the librarian putting books away, the gardener in the yard, the guard who looks after the building at night, and you, seated at the desk of your room.
+- Everyone on the staff keeps hours, by your computer's clock: they arrive, do their round every so often, rest in between, have lunch and go home. The guard works from 6 pm to 7 am.
+- The light follows your computer's clock: the sun comes up, crosses the sky and sets, and then each room turns its own lights on and the lamp posts light the yard. The clocks on the walls tell the right time.
+- The trees in the yard drop leaves, and the gardener goes from one to the next: rakes the leaves into a pile, bags them and carries the bag away.
+- The bookcases of the reading room hold the projects' documentation (see [Project documentation](#project-documentation)). Each book is a document: the librarian takes books off a shelf, leaves them on the table and returns the previous pile, each book to its own slot.
+- Four robot vacuums look after the corridor, the pantry, the work area and the reception, and a mower looks after the lawn. Dirt (dust, crumbs, coffee, paper, leaves, tall grass) builds up little by little, somewhere else each time. Every so often the robot leaves its base, cleans it all, goes back and charges until the next round. It steers around furniture and around whoever is in the way; with no room to pass, it waits with a red light.
+- Computers that are on show a Linux desktop with what the agent is doing: the terminal with its commands and their output, a browser with the search or the page it opened, an editor with the change, the file it is reading, its checklist, or the request waiting for you. Zoom in to read it, or rest the mouse on the character. The commands, searches, addresses and changes are the ones in the history; the search results and the content of the pages are only drawn.
+- In the server room, each project has a server of its own, in the color of its theme, even when nobody is working on it. The blue bars rise as the project's memory grows. Up close you see the name and how many notes it holds, and a click opens the Memory screen (Memória) filtered to the project. There are nine racks: with more projects than that, the ones with someone in them stay, then the most recent. A free rack only shows an orange light.
 - Every character wears a tag with its name, its title and the color of its status. Characters with queued messages show how many on the tag and in the island sheet. While an agent tests or works through its checklist, the tag also shows a sign (see [Signs over the character](#signs-over-the-character)).
 - A session opened in a git worktree joins the island of the main repository.
-- Roles defined in the project's `.claude/agents` get a named desk even when nobody is in that role. Only the file names are read.
+- Roles defined in the project's `.claude/agents` get a named desk even when nobody is in that role. For this, only the file names are read. The full list, with descriptions, is on the [Agents and skills](#agents-and-skills) screen.
 - The interface follows the Orquestra Design System: the same color, type, spacing and radius tokens (`web/styles/tokens.css`), statuses always with a glyph and text, and the app's terminal panel.
 
 ## The agent sheet
 
 Click a character, or its name in the island sheet or in search (`Ctrl K`, `Cmd K` on a Mac), to open its agent sheet in the drawer on the right. It holds the answer options, the message box and the history.
+
+In the history, a long path of your machine shows only its end, starting with `…/`, and a file the agent wrote inside a command shows apart, by its name. The **copiar** (copy) button gives the command as the agent typed it.
+
+To peek without opening the sheet, rest the mouse on a character: a card shows its computer screen, what it is doing now, its tests, its checklist and its queued messages. A double click on the character opens the sheet and makes the camera follow the agent.
+
+Keys that work anywhere on the page, except while you type or with a dialog open:
+
+- **P** moves the focus to the request waiting for you. It decides nothing: allowing and denying stay on the A and N keys, with the focus on the request.
+- **F** makes the camera follow the agent under the mouse, or the one whose sheet is open. Again, it stops following.
+- **T** opens the agent's sheet with the cursor in the message box.
+- **?** shows every key. The same list opens with the **?** button next to the zoom, and it is where you turn these four keys off.
 
 To widen the drawer, hover over its left edge and drag. The browser remembers the width; a double click on the edge resets it, and with focus on the edge the arrow keys change the width too.
 
@@ -68,6 +89,8 @@ The tag over the character shows one sign at a time, the first one that applies:
 | ☰ 4/7 | the checklist has open items: 4 of 7 done |
 
 With none of them, the tag shows only the name, the title and the status. The legend (Legenda) explains the signs. The island sheet shows, for each agent, the checklist count and the result of the last run. The timeline in the Today panel (Hoje) lists each test run and each approved plan, for example "ran the tests: 2 failed, 248 passed" (rodou os testes: 2 falharam, 248 passaram).
+
+When a run ends, whoever is at the desk reacts for 5 seconds: celebrates with confetti if the tests passed, or puts both hands to the head if something failed. With "reduce motion" turned on, only the sign on the tag changes.
 
 <p><img src="images/work-tags.png" width="640" alt="Characters on the map with the five signs over them: one running tests, one whose tests just passed, one whose tests failed, one writing a test and one with a checklist at 4/7, next to the legend"><br><sub>Signs over the characters: ⚗ testing, ✓ passed, ✕ failed, ✎ writing a test and ☰ checklist.</sub></p>
 
@@ -122,24 +145,46 @@ The office keeps short notes for each project: decisions, conventions, commands 
 
 - **In the session.** Every new session of the project, opened in the terminal or from the office, receives at the start the pinned notes and the most recent ones, up to about 9,500 characters. They reach the model as information, not orders.
 - **By the agent.** With the office's plugin, the agent has the tools `memoria_buscar` (search), `memoria_salvar` (save) and `memoria_esquecer` (forget), the skill `/orquestra-office:memoria`, which explains when to use each, and `/orquestra-office:passar-o-bastao`, which leaves a handover for the next session. The `memorialista` agent reviews a session and tidies the memory.
-- **On the Memory screen.** The Memory (Memória) button at the top opens every project's memory drawn as a brain:
+- **From Claude Code itself.** What Claude Code remembers of each project on its own, in `~/.claude/projects/<project>/memory`, shows on the same screen and in the agent's search. The office only reads those notes: Claude Code writes them and already hands them to the sessions. To change or delete one, ask an agent of the project.
+- **On the Memory screen.** The Memory (Memória) button at the top opens every project's memory. Filter by project and by kind of note, and search the titles, texts and tags, with or without accents. The map draws the notes as a brain:
   - projects are the big nodes, and notes sit around their project;
   - notes that name another with `[[Title]]` are tied together;
   - notes with the same tag meet at it.
 
   Drag to move, use the wheel to zoom and click a note to read, edit, pin or forget it. Clicking a project filters by it, and clicking a tag searches for it. The list beside it holds the same notes, for the keyboard and screen readers; on a phone, the screen is just the list.
 - **In the island sheet.** The Project memory (Memória do projeto) section shows how many notes the project has and opens the screen filtered to it.
-- Each note says who wrote it, an agent or a person. Secrets are masked before saving. The limits are 300 notes per project and 4,000 characters per note.
+- Each note says who wrote it: an agent, a person or Claude Code. Secrets are masked before saving and, in Claude Code's notes, before showing. The limits are 300 notes per project and 4,000 characters per note.
 
-## Skills and plugins
+## Agents and skills
 
-With the runner on, the Plugins button at the top opens the Skills and plugins (Skills e plugins) screen:
+The Agents and skills (Agentes e skills) button at the top opens the list of what a session of each project has at hand. The search (Ctrl K) opens the screen too.
 
-- **From the office:** what the Orquestra Office plugin brings.
-- **Installed:** the installed plugins, with Turn on (Ligar) and Turn off (Desligar).
-- **Install from marketplaces:** a search over the marketplaces you already added, with Install (Instalar). Installing runs `claude plugin install` for your user and applies from the next session on. A plugin runs code on your machine, so install only from people you trust.
-- **Add marketplace:** a GitHub repository (`owner/repo`) or an https address.
-- **Your skills:** the skills in your Claude Code folder, which also reach every session.
+- **Project:** choose the room. The list joins what belongs only to the project with what every project shares, grouped by where it comes from: **From the project** (`.claude/agents`, `.claude/skills`, `.agents/skills` and `.codex/agents` in the project folder), **Yours** (the same folders in your user folder) and **Plugin** (what each installed plugin that is turned on brings).
+- **Search** looks in the name, the description and the folder or plugin. The filters tell agents from skills and one origin from another, each with its count.
+- **The chosen item** shows what it does, when to use it, where it lives and how to call it in a session, with a copy button: `/name` for a skill and `@agent-name` for a Claude Code agent. In Codex, a skill is called with `$name`.
+
+The arrow keys walk the list from the search field.
+
+The list is rebuilt every time a Claude Code session starts, without delaying the session's start: a project shows up on the screen after the first session opened in it. From each file the hook reads only the name and the description in the header, never the instructions. Closing the room deletes the project's list.
+
+## Project documentation
+
+The Documentation (Documentação) button at the top opens each project's Markdown documents, to read without leaving the office. The search (Ctrl K) opens the screen too, and a click on a bookcase in the reading room opens it at that project.
+
+- **Project:** choose the room. **Search** looks in the title, the file name and inside the text, shows the line it found and opens the document there.
+- **Reading:** a link to another document of the project opens right there, with a button to go back. On this page (Nesta página) lists the sections and marks the one on screen.
+- **What goes in:** the `.md` and `.mdx` files at the root of the project and in the `docs`, `doc` and `documentation` folders, up to 300 documents and 1.5 MB per project. From a file over 200 KB, only the beginning goes in.
+- **Bookcases:** there are five. With more projects than that, the ones with someone in them stay, then the most recent.
+
+The documents are read again every time a Claude Code session starts, without delaying the session's start: a project shows up in the library after the first session opened in it, and a change shows up at the next session. Secrets are masked before saving. Files that git ignores go in too. Closing the room deletes the documents kept in the office, never the project's own.
+
+## Plugins
+
+With the runner on, the Plugins button at the top opens the screen of Claude Code's plugins:
+
+- **Installed (Instalados):** each plugin with a switch to turn it on and off, and how many agents and skills it brings. See (Ver) opens the list of them on the [Agents and skills](#agents-and-skills) screen. The office's own plugin comes first.
+- **Discover (Descobrir):** a search over the marketplaces you already added, with Install (Instalar). Installing runs `claude plugin install` for your user and applies from the next session on. A plugin runs code on your machine, so install only from people you trust.
+- **Add another marketplace (Adicionar outro marketplace):** a GitHub repository (`owner/repo`) or an https address.
 
 If the office's plugin is not installed, sessions opened by the runner load it anyway, straight from this repository.
 
@@ -148,10 +193,10 @@ If the office's plugin is not installed, sessions opened by the runner load it a
 Hooks only observe a session you opened in the terminal. For a live terminal and instant messages, the office has to own the session. The runner does that: a small Node process with no dependencies that runs on your machine, outside Docker.
 
 ```bash
-node runner/src/main.js
+node orquestra.mjs runner
 ```
 
-With the runner on, the page shows New session (Nova sessão) at the top and in each island sheet. You give the project folder and the first message, and the runner opens Claude Code in that folder in streaming mode. The agent sheet then shows the live terminal (text arrives while the agent writes), Interrupt (Interromper) and End session (Encerrar sessão). Permission requests from these sessions reach the office like any other.
+The install command, `node orquestra.mjs`, already starts it in the background, and `node orquestra.mjs autostart` makes it start with the computer. With the runner on, the page shows New session (Nova sessão) at the top and in each island sheet. You give the project folder and the first message, and the runner opens Claude Code in that folder in streaming mode. The agent sheet then shows the live terminal (text arrives while the agent writes), Interrupt (Interromper) and End session (Encerrar sessão). Permission requests from these sessions reach the office like any other.
 
 - It is Claude Code in non-interactive mode, not the terminal UI: there are no slash commands and no Claude Code interface, only the conversation.
 - The runner listens on `127.0.0.1:8421` and only serves requests that carry one of its tokens. A paired page gets the token on its own: it asks the runner for a challenge, the collector signs the challenge with the secret, and the runner exchanges the signature for a 12-hour token. Any other process on the machine, without the secret, cannot open a session or send a message.
@@ -180,26 +225,29 @@ The character reacts to what the agent is doing and moves around the Sede.
 | delegating to a subagent | points at the colleague |
 | organizing the task list | writes, with the list bubble |
 | with a tool that failed | shakes its head |
-| asking for permission or with a question | raises a hand, with the exclamation or question mark bubble |
-| stopped with an error | facepalms |
+| asking for permission or with a question | raises a hand, with the exclamation or question mark bubble; after 30 seconds with no answer, goes to stand in line in your room, request in hand |
+| stopped with an error | facepalms; after 10 seconds, goes to look at the racks in the server room |
 | just finished the turn | leans back in the chair for a few seconds, with the check mark bubble |
 | on break or waiting for your reply | gets up for a coffee in the pantry, then follows the free-time routine |
 | idle | goes to the lounge sofa, then follows the free-time routine |
 | ended | leaves through the front door |
 
-**Whoever is working stays seated.** Only free time takes someone out of the chair. If work arrives for someone far from the desk, they hurry back. If desks move (a subagent arrives or leaves), whoever was seated shows up at the new desk without getting up.
+**Whoever is working stays seated.** Only free time, a long wait for you or an error takes someone out of the chair. In the line in your room, whoever has waited the longest stands first; it holds five, and the others wait at the desk. The server room holds three. If work arrives for someone far from the desk, they hurry back. If desks move (a subagent arrives or leaves), whoever was seated shows up at the new desk without getting up.
 
 Characters on break, waiting for your reply or idle do not stand still. After leaning back at the desk for a moment, each one switches activity every 30 to 55 seconds, at its own pace and order, and no two take the same spot, even from different projects:
 
 - coffee in the pantry or water at the water cooler;
 - looking out of the pantry window;
 - writing on the meeting room whiteboard or sitting at the meeting table;
-- ping-pong or the arcade machine in the game room, or resting on the beanbag;
+- ping-pong in the game room, always in pairs and for a minute and a half, the arcade machine, or resting on the beanbag;
 - napping on the lounge sofa;
 - watering the plants;
+- getting a snack from the vending machine in the pantry;
+- reading at the table or in an armchair of the reading room, or looking for a book on the shelves;
+- getting some air on a bench in the yard;
 - stretching at their own desk, when every spot is taken.
 
-The activities are the same for every project, whatever the island theme. Whoever needs you or is stuck on an error stays at the desk.
+The activities are the same for every project, whatever the island theme.
 
 Each character has a temperament of its own, fixed per agent: how long it stays seated after finishing, how often it switches activity, its walking speed, its typing and blinking rhythm. That is why nobody moves in sync with the colleague next to them. Also:
 
@@ -217,7 +265,7 @@ Characters talk to each other, with speech bubbles, one at a time, facing whoeve
 
 Characters in a conversation show no thought bubble.
 
-Whoever arrives after the Sede is already open comes in through the reception and walks to the desk. Everyone walks along the corridors, never through walls, partitions, islands or furniture. With "reduce motion" turned on in the system, nobody walks: each character appears directly in place.
+Whoever arrives after the Sede is already open comes in through the reception and walks to the desk. Everyone walks along the corridors, never through walls, partitions, islands or furniture. With "reduce motion" turned on in the system, nobody walks: each character appears directly in place, whoever needs you or stopped with an error stays at the desk, the staff stays at its first post, the robots stay parked on a clean floor, the fountain, the trees and the flag hold still and the rack lights do not blink.
 
 ## How the installers change your configuration
 
@@ -225,6 +273,6 @@ The two installers, `hooks/install-claude-hooks.mjs` and `hooks/install-codex-no
 
 - **Backup.** Before writing, each installer copies the file to `settings.json.bak-<date>` or `config.toml.bak-<date>` and keeps only the three latest backups. The copy is complete: if the `env` block of your `settings.json` has tokens or passwords, so does the backup. On macOS and Linux the backup is readable only by your user; on Windows it inherits the folder's permissions.
 - **Writing.** The file is replaced in one go, and a `settings.json` that is a symlink stays a symlink. If Claude Code saves the file while the installer runs, nothing is written and the installer asks you to run it again.
-- **Address.** Hooks talk to `http://127.0.0.1:8420`. To use another port, set `OFFICE_URL` before installing, with an address on this machine (`127.0.0.1` or `[::1]`) and no path. `localhost` becomes `127.0.0.1`, because on Windows it resolves to `::1` first, where another process could be listening. That also applies to the `--office-url` written by an earlier install; the activity `curl` only changes when you reinstall. An address on another machine requires `--allow-remote-office` and `https://`, because hooks send commands and tool output there. The address is written into every command (the activity `curl` and the `--office-url` of `office-session-start.mjs`, `office-statusline.mjs` and `office-decision.mjs`), and the secret's path into the `office-decision.mjs` command. None of them reads `OFFICE_URL` during the session, because a project's `.claude/settings.json` can set environment variables and send the token somewhere else. A command written by an earlier version, without `--office-url`, uses the default until you reinstall.
+- **Address.** Hooks talk to `http://127.0.0.1:8420`; the name `orquestra.localhost` is only for the browser (see [Pair your browser](../README.md#pair-your-browser)). To use another port, set `OFFICE_URL` before installing, with an address on this machine (`127.0.0.1` or `[::1]`) and no path. `localhost` becomes `127.0.0.1`, because on Windows it resolves to `::1` first, where another process could be listening. That also applies to the `--office-url` written by an earlier install; the activity `curl` only changes when you reinstall. An address on another machine requires `--allow-remote-office` and `https://`, because hooks send commands and tool output there. The address is written into every command (the activity `curl` and the `--office-url` of `office-session-start.mjs`, `office-statusline.mjs` and `office-decision.mjs`), and the secret's path into the `office-decision.mjs` command. None of them reads `OFFICE_URL` during the session, because a project's `.claude/settings.json` can set environment variables and send the token somewhere else. A command written by an earlier version, without `--office-url`, uses the default until you reinstall.
 - **Folder.** The path of the office folder and of the secret go inside the written command, so the installer refuses a path with characters the shell interprets, such as `$`, a backtick, quotes or `;`.
 - **Secret.** The installer creates `~/.orquestra-office/secret` when it is missing and never overwrites it; `--rotate-secret` replaces the key (see [Pair your browser](../README.md#pair-your-browser)). When run in a terminal, the Claude Code installer finishes by opening the paired office, if the collector answers.

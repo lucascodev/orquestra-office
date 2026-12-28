@@ -24,6 +24,12 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | pantry | Copa | Common area. |
 | game room | Sala de jogos | Common area. |
 | lounge | Lounge | Common area. |
+| server room | Sala de servidores | Common area, with the racks. Where an agent stopped by an error goes. |
+| project server | servidor do projeto | The rack that stands for a project in the server room and shows how much memory it holds. |
+| your room | Sua sala | Common area, with your desk. Where agents that need you stand in line. |
+| reading room | Sala de leitura | Common area, with the bookcases. Not "Biblioteca", which is an island theme. |
+| project documentation | documentação do projeto | The Markdown documents of a project, read on the screen the Documentação button opens. Each project has a bookcase (estante) in the reading room. |
+| staff | equipe do prédio | The characters that are no agent: reception (recepção), IT (TI), caretaker (zeladoria), librarian (biblioteca), gardener (jardinagem) and you (você), at your desk. |
 | island theme | tema da ilha | The look of an island: Lab (Laboratório), Café, Library (Biblioteca), Garage (Garagem), Space station (Estação espacial), Garden (Jardim), Arcade (Fliperama). |
 
 ## People and states
@@ -33,7 +39,7 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | agent | agente | A Claude Code or Codex session shown in the office. |
 | main agent | agente principal | The session itself, as opposed to its subagents. |
 | subagent | subagente | A helper agent started by a main agent. |
-| character | boneco | The pixel figure that represents an agent on the map. Not "avatar" or "sprite". |
+| character | boneco | The figure that represents an agent on the map. Not "avatar" or "sprite". |
 | session | sessão | One Claude Code or Codex session. |
 | working | trabalhando | Status. Sits at the desk. |
 | reading or researching | lendo ou pesquisando | Status. Sits at the desk. |
@@ -50,6 +56,7 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | English | Português | Notes |
 |---|---|---|
 | drawer | gaveta | The side panel on the right. It holds one sheet at a time. |
+| agents and skills | agentes e skills | The screen that lists what a session of a project has at hand, and the list itself. In code, the "toolbox": the project's own items plus the shared ones, from the user's folder and from the plugins. |
 | agent sheet | ficha do agente | The agent's details, live terminal and message box, shown in the drawer. |
 | Now, Tasks, Plan and Tests tabs | abas Agora, Tarefas, Plano e Testes | The four tabs of the agent sheet. |
 | tag | etiqueta | The label over a character with its name, title and status color. |

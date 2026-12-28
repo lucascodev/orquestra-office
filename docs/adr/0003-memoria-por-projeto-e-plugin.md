@@ -1,6 +1,6 @@
 # ADR 0003: Memória por projeto e plugin do escritório
 
-- Status: Aceito em 14/12/2026
+- Status: Aceito em 14/12/2026, com o item 7 acrescentado em 27/12/2026
 - Data: 2026-12-14
 - Relacionados: ADR 0001 (camadas), ADR 0002 (respostas assinadas e token de atividade)
 
@@ -30,6 +30,7 @@ Cada sessão do Claude Code começava sem saber o que as sessões anteriores do 
    - o id e o repositório começam com letra, número ou sublinhado;
    - só vale o que o catálogo lista;
    - o marketplace vem do GitHub ou de https, nunca do disco.
+7. **O que o Claude Code lembra por conta própria aparece junto, só para leitura.** Ele guarda notas em `~/.claude/projects/<projeto>/memory`, pasta que o Compose já monta só para leitura. O coletor lê essas notas, mascara os segredos, acha o projeto pela pasta de trabalho anotada nos registros das sessões e as mostra na tela **Memória** e na busca do agente. Elas não são copiadas para o `memory.json` nem entregues no início da sessão, porque o Claude Code já as entrega.
 
 ## Riscos e mitigação
 
