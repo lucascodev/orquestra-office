@@ -39,18 +39,41 @@ const islandsOf = (layout, projectKey) => layout.islands.filter((island) => isla
 describe("headquarters plan with the four approved projects", () => {
   const layout = layoutHeadquarters(fourApproved());
 
-  it("is 26 wide and 18 deep with two rows of islands, and the map reaches into the yard", () => {
-    assert.deepEqual(layout.size, { W: 26, D: 18 });
+  it("is 33 wide and 18 deep with two rows of islands, and the map reaches into the yard", () => {
+    assert.deepEqual(layout.size, { W: 33, D: 18 });
     assert.equal(layout.rows, 2);
-    assert.deepEqual(layout.bounds, { minX: -2, maxX: 28, minZ: -2, maxZ: 27 });
+    assert.deepEqual(layout.bounds, { minX: -2, maxX: 35, minZ: -2, maxZ: 27 });
   });
 
-  it("splits the floor into the back rooms, the corridor, the work area and the reception", () => {
+  it("splits the floor into the back rooms, the corridor, the work area, the reception and the east wing", () => {
     const areas = Object.fromEntries(layout.areas.map((area) => [area.id, rectOf(area)]));
     assert.deepEqual(areas, {
       meeting: [0, 0, 7, 6], pantry: [7, 0, 7, 6], games: [14, 0, 6, 6], lounge: [20, 0, 6, 6],
-      corridor: [0, 6, 26, 2], work: [0, 8, 20, 10], reception: [20, 8, 6, 10],
+      corridor: [0, 6, 33, 2], work: [0, 8, 20, 10], reception: [20, 8, 6, 10],
+      servers: [26, 0, 7, 6], director: [26, 8, 7, 5], library: [26, 13, 7, 5],
     });
+  });
+
+  it("closes the east wing in glass, with a door from the corridor to the servers and to your room and one from the reception to the library", () => {
+    const glass = layout.walls.filter((wall) => wall.kind === "facade" && wall.x >= 25.9).map((wall) => wall.id);
+    assert.deepEqual(glass, [
+      "lounge-servers", "servers-front-west", "servers-front-east", "east-wall-servers", "east-wall-corridor", "east-wall-director",
+      "east-wall-library", "corridor-director-west", "corridor-director-east", "facade-east",
+    ]);
+    assert.deepEqual(rectOf(byId(layout.walls, "east-wall-library")), [32.9, 13, 0.12, 5]);
+    assert.deepEqual(rectOf(byId(layout.walls, "reception-library")), [25.9, 14.6, 0.12, 3.4]);
+    assert.deepEqual(layout.doors.filter((door) => door.x >= 25.9).map((door) => [door.id, door.from, door.to]), [
+      ["servers-door", "corridor", "servers"], ["director-door", "corridor", "director"], ["library-door", "reception", "library"],
+    ]);
+  });
+
+  it("furnishes the east wing with racks, your desk and the bookshelves", () => {
+    const kindsIn = (areaId) => layout.decor.filter((item) => item.areaId === areaId).map((item) => item.kind);
+    assert.equal(kindsIn("servers").filter((kind) => kind === "serverRack").length, 9);
+    assert.deepEqual(rectOf(byId(layout.decor, "executive-desk")), [30.3, 9.5, 2.2, 0.9]);
+    assert.equal(kindsIn("library").filter((kind) => kind === "bookshelf").length, 5);
+    assert.deepEqual(rectOf(byId(layout.decor, "library-plant-east")), [32, 17, 0.7, 0.7]);
+    assert.deepEqual(rectOf(byId(layout.decor, "vending-machine")), [7.15, 1.9, 0.75, 0.85]);
   });
 
   it("puts the islands on a grid of four columns, the occupied ones first in order of creation", () => {
@@ -74,10 +97,10 @@ describe("headquarters plan with the four approved projects", () => {
   });
 
   it("closes the building with the walls, low walls and doors of the approved plan", () => {
-    assert.deepEqual(rectOf(byId(layout.walls, "back-wall")), [0, 0, 26, 0.2]);
+    assert.deepEqual(rectOf(byId(layout.walls, "back-wall")), [0, 0, 33, 0.2]);
     assert.deepEqual(rectOf(byId(layout.walls, "left-wall")), [0, 0, 0.2, 18]);
     assert.deepEqual(rectOf(byId(layout.walls, "reception-divider-front")), [20, 13, 0.12, 5]);
-    const facade = layout.walls.filter((wall) => wall.kind === "facade");
+    const facade = layout.walls.filter((wall) => /^facade-\d$/.test(wall.id));
     assert.deepEqual(facade.map(rectOf), [0, 5, 10, 15].map((x) => [x, 17.9, 5, 0.12]));
     assert.ok(facade.every((bay) => bay.height === 0.5 && bay.glassTop === 2));
     assert.deepEqual(rectOf(byId(layout.doors, "main-door")), [21.5, 17.9, 2.5, 0.12]);
@@ -95,7 +118,9 @@ describe("headquarters plan with the four approved projects", () => {
 
   it("turns the island places left over on the last row into a corner with a water cooler and plants", () => {
     assert.deepEqual(layout.corners.map(placeOf), [[11, 14.4], [16, 14.4]]);
-    const cornerItems = layout.decor.filter((item) => item.areaId === "work").map((item) => [item.kind, ...rectOf(item).slice(0, 2)]);
+    const corner = layout.decor.filter((item) => item.id.startsWith("corner-"));
+    assert.ok(corner.every((item) => item.areaId === "work"));
+    const cornerItems = corner.map((item) => [item.kind, ...rectOf(item).slice(0, 2)]);
     assert.deepEqual(cornerItems, [["waterCooler", 12, 14.6], ["plant", 13.6, 15], ["plant", 17.6, 14.6]]);
   });
 
@@ -104,8 +129,8 @@ describe("headquarters plan with the four approved projects", () => {
     assert.deepEqual(rectOf(layout.yard.sign.block), [10.4, 21.6, 10.6, 1]);
     assert.deepEqual(placeOf(layout.yard.flagpole), [24.6, 21.2]);
     assert.deepEqual(placeOf(layout.yard.arrival), [22.7, 21]);
-    assert.deepEqual(layout.yard.trees.map(placeOf).slice(-3), [[27, 3], [27, 9], [27, 14]]);
-    assert.deepEqual(layout.yard.trees.map(placeOf)[0], [-1.4, 19]);
+    assert.deepEqual(layout.yard.trees.map(placeOf).slice(-5), [[34.1, 3.4], [34.1, 9.4], [34.1, 14.4], [28.5, 19.8], [28.6, 25.6]]);
+    assert.deepEqual(layout.yard.trees.map(placeOf)[0], [-1, 19.2]);
   });
 });
 
@@ -211,10 +236,17 @@ describe("islands per project", () => {
     assert.deepEqual(occupantsOf(islandsOf(layoutHeadquarters(officeOf([project])), project.key)[0]).filter(Boolean), ["claude:gone", "claude:here"]);
   });
 
-  it("keeps the island of a project with nobody present", () => {
-    const layout = layoutHeadquarters(officeOf([projectOf("c:/quiet", [])]));
-    assert.equal(islandsOf(layout, "c:/quiet").length, 1);
-    assert.equal(layout.islands.length, 3);
+  it("gives no island to a project with nobody in it, and leaves the others where the creation order puts them", () => {
+    const busy = projectOf("c:/busy", [agentOf("claude:here")], { createdAt: NOW - MINUTE });
+    const quiet = projectOf("c:/quiet", [], { createdAt: NOW - 2 * MINUTE, team: ["code-reviewer"] });
+    const layout = layoutHeadquarters(officeOf([quiet, busy]));
+    assert.equal(islandsOf(layout, "c:/quiet").length, 0);
+    assert.deepEqual(layout.islands.map((island) => island.projectKey), ["c:/busy", null, null]);
+  });
+
+  it("keeps the island while the last one of the project walks out", () => {
+    const project = projectOf("c:/leaving", [agentOf("claude:gone", { endedAt: NOW - MINUTE })]);
+    assert.equal(islandsOf(layoutHeadquarters(officeOf([project])), project.key).length, 1);
   });
 
   it("puts the project roles nobody is playing only on chairs left empty, and drops the ones that do not fit", () => {

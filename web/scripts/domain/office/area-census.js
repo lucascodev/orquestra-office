@@ -1,7 +1,7 @@
 import { areaOfPoint } from "../headquarters/area-of-point.js";
 import { statusOf } from "./agent-status.js";
 
-export const COMMON_ROOMS = ["meeting", "pantry", "games", "lounge"];
+export const COMMON_ROOMS = ["meeting", "pantry", "games", "lounge", "servers", "director", "library"];
 export const STATUS_PRIORITY = ["needs_you", "blocked", "working", "waiting", "break", "idle"];
 const FOLDED_STATUS = { reviewing: "working" };
 

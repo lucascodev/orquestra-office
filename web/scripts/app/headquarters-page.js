@@ -244,7 +244,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   function receive(next) {
     collectorClock.observe(next, Date.now());
     state = { ...next, projects: withBuildingAgentNames(next.projects) };
-    headquarters?.show(state.projects, state.outbox);
+    headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
     render();
     pendingAlert.update(state);
     memoryScreen.update(state.memory);
@@ -488,6 +488,8 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   return {
     receive, awaitAgent, openAgentFromMap, showFollowing, showView: minimap.draw,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),
+    openServerFromMap: (projectKey) => memoryScreen.open({ projectKey }),
+    openBookcaseFromMap: (projectKey) => libraryDialog.show(projectKey),
     cameraMovedByHand, refitMap: fitMapBetweenPanels, clockNow, state: () => state,
     announce,
     officeProjects: () => Object.values(state.projects).map(({ key, name }) => ({ key, name })),

@@ -1,6 +1,8 @@
+import { dutyPlaces } from "./agent-duties.js";
 import {
   AT_DESK_WITH_NOTHING_TO_DO, busyReactionOf, freeTimePreferences, freeTimeReaction, HANDING_OVER, isHandingOver, isWindingDown, JUST_FINISHED,
 } from "./agent-reactions.js";
+import { PAIR_GAME, wishesWithGamePairs } from "./game-pairs.js";
 import { besideDeskStop } from "../room/room-spots.js";
 
 const NO_PREVIOUS = new Map();
@@ -75,6 +77,9 @@ function placeFreeTime(wishes, spots, previous) {
   return places;
 }
 
+const withMatchSince = (places, matchSince) =>
+  new Map([...places].map(([key, place]) => [key, place.stop?.activityId === PAIR_GAME ? { ...place, matchSince } : place]));
+
 function handoffPlace(parentPlace, ownDesk) {
   const parentDesk = parentPlace?.stop;
   if (!parentDesk?.isDesk) return null;
@@ -92,8 +97,10 @@ export function placeAgents({ agents, now, spots, freeSince, previous = NO_PREVI
     if (place) fixed.set(agent.key, place);
     else wishes.set(agent.key, freeTimePreferences(agent, now, freeSinceOf(agent, freeSince), spots.activities));
   }
-  const free = placeFreeTime(wishes, spots, previous);
-  const places = new Map(ordered.map((agent) => [agent.key, fixed.get(agent.key) ?? free.get(agent.key)]));
+  const paired = wishesWithGamePairs(wishes, { seatCount: spots.freeTime.get(PAIR_GAME)?.length ?? 0, previous, now });
+  const free = withMatchSince(placeFreeTime(paired.wishes, spots, previous), paired.matchSince);
+  const duties = dutyPlaces({ agents: ordered, now, spots });
+  const places = new Map(ordered.map((agent) => [agent.key, duties.get(agent.key) ?? fixed.get(agent.key) ?? free.get(agent.key)]));
   for (const agent of agents) {
     const handoff = isHandingOver(agent, now) ? handoffPlace(places.get(agent.parentKey), spots.desks.get(agent.key)) : null;
     if (handoff) places.set(agent.key, handoff);

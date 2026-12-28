@@ -1,13 +1,14 @@
 // Coordinates of the approved plan (Sede.dc.html). A "z" is measured from the back wall; "fromFront" is measured back from the
 // facade and "untilFront" stretches the piece up to it, because the facade moves forward with every new row of islands.
-export const HEADQUARTERS_WIDTH = 26;
+// The rooms east of x = 26 are listed in headquarters-east-wing.js; headquarters-plan.js joins the two.
+export const HEADQUARTERS_WIDTH = 33;
 
 export const AREAS = [
   { id: "meeting", name: "Sala de reuniões", x: 0, z: 0, w: 7, d: 6 },
   { id: "pantry", name: "Copa", x: 7, z: 0, w: 7, d: 6 },
   { id: "games", name: "Sala de jogos", x: 14, z: 0, w: 6, d: 6 },
   { id: "lounge", name: "Lounge", x: 20, z: 0, w: 6, d: 6 },
-  { id: "corridor", name: "Corredor", x: 0, z: 6, w: 26, d: 2 },
+  { id: "corridor", name: "Corredor", x: 0, z: 6, w: HEADQUARTERS_WIDTH, d: 2 },
   { id: "work", name: "Área de trabalho", x: 0, z: 8, w: 20, untilFront: true },
   { id: "reception", name: "Recepção", x: 20, z: 8, w: 6, untilFront: true },
 ];
@@ -23,9 +24,8 @@ const partition = (id, x, z, w, d) => ({ id, kind: "partition", x, z, w, d, heig
 const lowWall = (id, x, z, w, d) => ({ id, kind: "lowWall", x, z, w, d, height: LOW_WALL_HEIGHT });
 
 export const WALLS = [
-  { id: "back-wall", kind: "wall", x: 0, z: 0, w: 26, d: 0.2, height: OUTER_WALL_HEIGHT },
+  { id: "back-wall", kind: "wall", x: 0, z: 0, w: HEADQUARTERS_WIDTH, d: 0.2, height: OUTER_WALL_HEIGHT },
   { id: "left-wall", kind: "wall", x: 0, z: 0, w: 0.2, untilFront: true, height: OUTER_WALL_HEIGHT },
-  { id: "right-wall", kind: "lowWall", x: 25.9, z: 0, w: THIN, untilFront: true, height: LOW_WALL_HEIGHT },
   partition("meeting-pantry", 7, 0, THIN, 6),
   partition("pantry-games", 14, 0, THIN, 6),
   partition("games-lounge", 20, 0, THIN, 6),
@@ -68,6 +68,23 @@ export const DOORS = [
 
 const meetingChair = (index, x, z, faces) => ({ id: `meeting-chair-${index}`, kind: "chair", areaId: "meeting", x, z, w: 0.5, d: 0.5, height: 0.45, faces });
 
+// Hung on the tall walls, above everyone's head: the west wall faces east and the back wall faces the front.
+const WEST_WALL_FACE = 0.2;
+const BACK_WALL_FACE = 0.2;
+const onWestWall = (id, kind, areaId, z, d, y, height, extra = {}) => ({ id, kind, areaId, x: WEST_WALL_FACE, z, w: 0.06, d, y, height, faces: "east", ...extra });
+const onBackWall = (id, kind, areaId, x, w, y, height) => ({ id, kind, areaId, x, z: BACK_WALL_FACE, w, d: 0.06, y, height });
+
+const WALL_PIECES = [
+  onWestWall("meeting-screen", "wallScreen", "meeting", 2.1, 1.7, 1, 1),
+  onWestWall("kanban-board", "kanbanBoard", "work", 9, 2.6, 0.9, 1.2),
+  onWestWall("work-dashboard", "wallScreen", "work", 12.6, 1.9, 1.05, 1.05),
+  onWestWall("work-clock", "wallClock", "work", 15.3, 0.5, 1.6, 0.5),
+  onWestWall("work-poster-west", "poster", "work", 16.2, 0.7, 1, 0.95, { art: 0 }),
+  onWestWall("work-poster-east", "poster", "work", 17.05, 0.7, 1, 0.95, { art: 1 }),
+  onBackWall("pantry-clock", "wallClock", "pantry", 11.2, 0.5, 1.65, 0.5),
+  onBackWall("dartboard", "dartboard", "games", 17.9, 0.6, 1.25, 0.6),
+];
+
 export const FURNITURE = [
   { id: "meeting-table", kind: "meetingTable", areaId: "meeting", x: 1.4, z: 2, w: 4, d: 1.8, height: 0.75 },
   meetingChair(0, 1.8, 1.4, "front"),
@@ -92,9 +109,9 @@ export const FURNITURE = [
   { id: "reception-sign", kind: "sign", areaId: "reception", x: 21.4, z: 8.2, w: 3.4, d: 0.06, y: 1.1, height: 0.8, text: "ORQUESTRA" },
   { id: "waiting-bench", kind: "bench", areaId: "reception", x: 21, fromFront: 2.8, w: 2.6, d: 0.8, height: 0.45 },
   { id: "reception-plant", kind: "plant", areaId: "reception", x: 25, z: 9, w: 0.8, d: 0.8, height: 1.2 },
+  { id: "vending-machine", kind: "vendingMachine", areaId: "pantry", x: 7.15, z: 1.9, w: 0.75, d: 0.85, height: 1.85, faces: "east" },
+  ...WALL_PIECES,
 ];
-
-export const RECEPTIONIST = { x: 22.8, z: 11.1, faces: "front" };
 
 // Offsets from the corner of an island place left over on the last row: the first one gets the water cooler.
 export const CONVIVENCE_CORNERS = [
@@ -107,7 +124,7 @@ export const CONVIVENCE_CORNERS = [
 
 export const RECEPTION_WATER_COOLER = { id: "reception-water-cooler", kind: "waterCooler", areaId: "reception", x: 25, fromFront: 3, w: 0.8, d: 1.2, height: 1.1 };
 
-export const HEADQUARTERS_ACTIVITIES = ["coffee", "water", "window", "board", "meeting", "pingpong", "arcade", "puff", "sofa", "plant"];
+export const HEADQUARTERS_ACTIVITIES = ["coffee", "water", "window", "board", "meeting", "pingpong", "arcade", "puff", "sofa", "plant", "snack", "library", "shelf", "bench"];
 
 // "access" is where a spot leaves the walkways; "approach" lists the turns from there, walked backwards on the way out.
 const PANTRY_AISLE = { x: 10.7, z: 5.2 };
@@ -127,6 +144,7 @@ export const FREE_TIME_SPOTS = [
   { areaId: "pantry", activityId: "coffee", x: 11, z: 3.9, faces: "east", access: { x: 11, z: 5.2 } },
   { areaId: "pantry", activityId: "coffee", x: 12.8, z: 3.9, faces: "west", access: { x: 12.8, z: 5.2 } },
   { areaId: "pantry", activityId: "window", x: 9, z: 1.55, faces: "back", access: PANTRY_AISLE, approach: behindCounter(9) },
+  { areaId: "pantry", activityId: "snack", x: 8.4, z: 2.3, faces: "west", access: PANTRY_AISLE, approach: behindCounter(8.4) },
   { areaId: "meeting", activityId: "board", x: 3.4, z: 0.75, faces: "back", access: MEETING_AISLE, approach: behindMeetingTable(3.4) },
   { areaId: "meeting", activityId: "meeting", x: 2.05, z: 1.65, faces: "front", posture: "chair", access: MEETING_AISLE, approach: behindMeetingTable(2.05) },
   { areaId: "meeting", activityId: "meeting", x: 3.45, z: 1.65, faces: "front", posture: "chair", access: MEETING_AISLE, approach: behindMeetingTable(3.45) },
@@ -145,6 +163,11 @@ export const FREE_TIME_SPOTS = [
   { areaId: "reception", activityId: "plant", x: 25.4, z: 10.3, faces: "back", access: { x: 25.4, z: 14 } },
 ];
 
+const YARD_LANE = 5.7;
+const yardBench = (x) => ({ areaId: "yard", activityId: "bench", x, beyondFront: 6.55, faces: "back", posture: "chair", access: { x, beyondFront: YARD_LANE } });
+export const YARD_SPOTS = [yardBench(14.7), yardBench(17.7)];
+export const YARD_WALK_PATH = [{ x: 22.7, beyondFront: 3 }, { x: 22.7, beyondFront: YARD_LANE }, { x: 14.7, beyondFront: YARD_LANE }];
+
 // Offsets from the corner of the island place, like CONVIVENCE_CORNERS; access is on the walkway in front of the island.
 export const CONVIVENCE_SPOTS = [
   [
@@ -161,7 +184,7 @@ export const CORRIDOR_WALK_Z = 7;
 export const RECEPTION_WALK_X = 20.8;
 
 export const WALK_PATHS = [
-  [{ x: 0.6, z: 7 }, { x: 25.4, z: 7 }],
+  [{ x: 0.6, z: 7 }, { x: 32.4, z: 7 }],
   [{ x: 3.6, z: 7 }, { x: 3.6, z: 5.2 }],
   [{ x: 0.6, z: 5.2 }, { x: 6.4, z: 5.2 }],
   [{ x: 10.6, z: 7 }, { x: 10.6, z: 5.2 }],

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { HEADQUARTERS_ACTIVITIES as CATALOGED_ACTIVITIES } from "../scripts/data/headquarters-areas.js";
 import { FREE_TIME, freeTimePreferences } from "../scripts/domain/behavior/agent-reactions.js";
+import { dutyAt } from "../scripts/domain/behavior/staff-rounds.js";
 import { areaOfPoint } from "../scripts/domain/headquarters/area-of-point.js";
 import { layoutHeadquarters } from "../scripts/domain/headquarters/headquarters-layout.js";
 import { HEADQUARTERS_ACTIVITIES, headquartersSpots } from "../scripts/domain/headquarters/headquarters-spots.js";
@@ -35,15 +36,17 @@ const placeOf = ({ x, z }) => [round(x), round(z)];
 describe("headquarters free time spots", () => {
   it("offers the spots of the approved plan, with the water cooler and plants of the corner", () => {
     const { spots } = spotsOf(officeWith(4));
-    assert.deepEqual(countsOf(spots), { arcade: 1, board: 1, coffee: 7, meeting: 6, pingpong: 2, plant: 4, puff: 1, sofa: 3, water: 1, window: 1 });
-    assert.equal(allFreeTime(spots).length, 27);
+    assert.deepEqual(countsOf(spots), {
+      arcade: 1, bench: 2, board: 1, coffee: 7, library: 6, meeting: 6, pingpong: 2, plant: 4, puff: 1, shelf: 2, snack: 1, sofa: 3, water: 1, window: 1,
+    });
+    assert.equal(allFreeTime(spots).length, 38);
   });
 
   it("moves the water to the reception and loses the corner plants when no island place is left over", () => {
     const { spots } = spotsOf(officeWith(6));
     assert.deepEqual(spots.freeTime.get("water").map((spot) => spot.areaId), ["reception"]);
     assert.equal(spots.freeTime.get("plant").length, 2);
-    assert.equal(allFreeTime(spots).length, 25);
+    assert.equal(allFreeTime(spots).length, 36);
   });
 
   it("names every spot once, after its area and activity, and keeps the names between layouts", () => {
@@ -62,9 +65,9 @@ describe("headquarters free time spots", () => {
     }
   });
 
-  it("seats people on the meeting chairs, the sofa and the puff, and has them stand everywhere else", () => {
+  it("seats people on the meeting chairs, the sofa, the puff, the library seats and the yard benches, and has them stand everywhere else", () => {
     const { spots } = spotsOf(officeWith(4));
-    const seated = new Set(["meeting", "sofa", "puff"]);
+    const seated = new Set(["meeting", "sofa", "puff", "library", "bench"]);
     for (const spot of allFreeTime(spots)) {
       assert.equal(spot.isSeat, seated.has(spot.activityId), spot.id);
       assert.equal(spot.isDesk, false);
@@ -111,15 +114,58 @@ describe("headquarters desks, arrival and exit", () => {
   });
 });
 
-describe("headquarters receptionist", () => {
-  it("stands behind the reception counter, facing the main door, wherever the facade is", () => {
+describe("headquarters duties", () => {
+  it("lines people up in front of your desk and along the racks, each spot inside its room and named after it", () => {
+    const { layout, spots } = spotsOf(officeWith(4));
+    assert.deepEqual([...spots.duties].map(([duty, stops]) => [duty, stops.length]), [["yourRoom", 5], ["racks", 3]]);
+    for (const stop of [...spots.duties.values()].flat()) {
+      assert.equal(areaOfPoint(layout, stop), stop.areaId, stop.id);
+      assert.match(stop.id, new RegExp(`^${stop.areaId}:${stop.dutyId}:\\d+$`));
+      assert.deepEqual([stop.isSeat, stop.isDesk], [false, false]);
+    }
+    assert.deepEqual(placeOf(spots.duties.get("yourRoom")[0]), [31.4, 11]);
+  });
+});
+
+describe("headquarters staff", () => {
+  const postsOf = (spots, id) => spots.staff.find((member) => member.id === id).posts;
+
+  it("has the receptionist stand behind the reception counter, facing the main door, wherever the facade is", () => {
     for (const projectCount of [4, 9]) {
       const { spots } = spotsOf(officeWith(projectCount));
-      assert.deepEqual(placeOf(spots.receptionist), [22.8, 11.1]);
-      assert.equal(spots.receptionist.facing, 0);
-      assert.equal(spots.receptionist.isSeat, false);
-      assert.equal(spots.receptionist.hipY, STANDING_HIP);
+      const [{ stop }, ...others] = postsOf(spots, "receptionist");
+      assert.deepEqual(others, []);
+      assert.deepEqual(placeOf(stop), [22.8, 11.1]);
+      assert.equal(stop.facing, 0);
+      assert.equal(stop.isSeat, false);
+      assert.equal(stop.hipY, STANDING_HIP);
     }
+  });
+
+  it("seats you at your desk and gives the technician and the caretaker a round of posts, the library plants following the facade", () => {
+    for (const projectCount of [4, 9]) {
+      const { layout, spots } = spotsOf(officeWith(projectCount));
+      assert.deepEqual(spots.staff.map((member) => [member.id, member.tag, member.posts.length]), [
+        ["receptionist", "recepção", 1], ["you", "você", 1], ["technician", "TI", 3], ["caretaker", "zeladoria", 5], ["guard", "vigia", 5], ["librarian", "biblioteca", 10], ["gardener", "jardinagem", 11],
+      ]);
+      assert.deepEqual([placeOf(postsOf(spots, "you")[0].stop), postsOf(spots, "you")[0].stop.isSeat], [[31.4, 9], true]);
+      assert.deepEqual(postsOf(spots, "technician").map((post) => areaOfPoint(layout, post.stop)), ["servers", "servers", "servers"]);
+      assert.deepEqual(postsOf(spots, "caretaker").map((post) => areaOfPoint(layout, post.stop)), ["library", "library", "library", "corridor", "reception"]);
+      assert.deepEqual(placeOf(postsOf(spots, "caretaker")[0].stop), [27.5, round(layout.size.D - 0.7)]);
+    }
+  });
+});
+
+describe("staff rounds", () => {
+  const posts = [{ id: "desk", seconds: 50 }, { id: "racks", seconds: 18 }, { id: "cooling", seconds: 14 }];
+
+  it("moves someone from post to post as time passes and starts the round over", () => {
+    assert.deepEqual([0, 49, 50, 67, 68, 81, 82, 82 + 51].map((seconds) => dutyAt(posts, seconds).post.id), ["desk", "desk", "racks", "racks", "cooling", "cooling", "desk", "racks"]);
+  });
+
+  it("keeps someone at the first post with a single post, with no time to spend or when motion is reduced", () => {
+    assert.equal(dutyAt([{ id: "counter", seconds: 0 }], 1_000).post.id, "counter");
+    assert.equal(dutyAt(posts, null).post.id, "desk");
   });
 });
 

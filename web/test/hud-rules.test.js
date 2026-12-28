@@ -275,6 +275,9 @@ describe("area census", () => {
       { id: "pantry", name: "Copa", count: 2 },
       { id: "games", name: "Sala de jogos", count: 1 },
       { id: "lounge", name: "Lounge", count: 0 },
+      { id: "servers", name: "Sala de servidores", count: 0 },
+      { id: "director", name: "Sua sala", count: 0 },
+      { id: "library", name: "Sala de leitura", count: 0 },
     ]);
   });
 
@@ -285,11 +288,11 @@ describe("area census", () => {
     assert.deepEqual(areaCensus({ layout, projects, stops: new Map() }).projects.map((project) => project.key), islandOrder);
   });
 
-  it("lists an empty project with no counts", () => {
+  it("leaves out a project with nobody in it, which has no island", () => {
     const projects = { "c:/vazio": projectOf("c:/vazio", "vazio", []) };
     const census = areaCensus({ layout: layoutHeadquarters(projects), projects, stops: new Map() });
     assert.equal(census.total, 0);
-    assert.deepEqual(census.projects, [{ key: "c:/vazio", name: "vazio", themeId: "cafe", total: 0, byStatus: [] }]);
+    assert.deepEqual(census.projects, []);
   });
 });
 

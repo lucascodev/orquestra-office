@@ -1,7 +1,11 @@
 import { freshestThoughts, thoughtAt, thoughtSubjectOf } from "../../domain/behavior/agent-thoughts.js";
 import { createFreeTimeClock } from "../../domain/behavior/free-time-clock.js";
+import { ralliersAmong } from "../../domain/behavior/game-pairs.js";
 import { planMovement } from "../../domain/behavior/movement-plan.js";
 import { placeAgents } from "../../domain/behavior/room-places.js";
+import { staffActivityAt, workedSecondsAt } from "../../domain/behavior/staff-day.js";
+import { dutyAt } from "../../domain/behavior/staff-rounds.js";
+import { testOutcomeOf, testReactionAt } from "../../domain/behavior/test-reaction.js";
 import { createConversationTracker } from "../../domain/conversations/conversation-tracker.js";
 import { areaOfPoint } from "../../domain/headquarters/area-of-point.js";
 import { bubbleDetail, figureDetail } from "../../domain/headquarters/figure-detail.js";
@@ -17,9 +21,7 @@ import { createThoughtBubble } from "./thought-bubble.js";
 
 const HURRYING_THOUGHTS = "hurrying";
 const LEAVING = "leaving";
-const RECEPTIONIST_KEY = "headquarters:receptionist";
-const RECEPTIONIST_REACTION = "typing";
-const RECEPTIONIST_TAG = "recepção";
+const STAFF_KEY_PREFIX = "headquarters:";
 const FIGURANT_STATUS = "idle";
 const NEAR_FIGURES = "near";
 const HIDDEN_BUBBLE = "hidden";
@@ -32,16 +34,16 @@ function createFigurantTag(text) {
   return tag;
 }
 
-function createReceptionist(parent) {
-  const person = createPerson(parent, { key: RECEPTIONIST_KEY });
+// Someone of the staff is drawn like an agent but is nobody to click on: no key on the figure, a tag that takes no pointer.
+function createFigurant(parent, key) {
+  const person = createPerson(parent, { key }, { isStaff: true });
   delete person.root.userData.agentKey;
-  setReaction(person, RECEPTIONIST_REACTION);
   return person;
 }
 
 // Everyone in the building: one figure per agent, created when the agent shows up and kept until it is gone, so people walk
 // across the whole headquarters instead of being rebuilt with each island.
-export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStatus, isMotionReduced, clockNow }) {
+export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStatus, isMotionReduced, clockNow, localNow }) {
   const root = group(scene);
   const people = new Map();
   const reactionSince = new Map();
@@ -49,10 +51,7 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
   const freeTimeClock = createFreeTimeClock();
   const followConversations = createConversationTracker();
   const crowd = createCrowd(root);
-  const receptionist = createReceptionist(root);
-  crowd.join(RECEPTIONIST_KEY, receptionist.root);
-  const receptionistTag = createFigurantTag(RECEPTIONIST_TAG);
-  tagLayer.append(receptionistTag);
+  const staff = new Map();
   let agents = [];
   let places = new Map();
   let layout = null;
@@ -75,7 +74,7 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
   }
 
   function meet(agent) {
-    const entry = { person: createPerson(root, agent), tag: createNameTag(agent.key, onPick), bubble: createThoughtBubble(), signal: NO_WORK_SIGNAL };
+    const entry = { person: createPerson(root, agent), tag: createNameTag(agent.key, onPick), bubble: createThoughtBubble(), signal: NO_WORK_SIGNAL, testOutcome: null };
     // Sixty Tab stops on the map help nobody: the keyboard reaches each agent through the Ctrl K search instead.
     entry.tag.element.tabIndex = -1;
     tagLayer.append(entry.tag.element, entry.bubble.element);
@@ -127,8 +126,33 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
     reactionSince.set(person.key, { reactionId, since });
   }
 
+  function hire(member) {
+    const key = `${STAFF_KEY_PREFIX}${member.id}`;
+    const entry = { person: createFigurant(root, key), tag: createFigurantTag(member.tag) };
+    crowd.join(key, entry.person.root);
+    tagLayer.append(entry.tag);
+    staff.set(member.id, entry);
+    return entry;
+  }
+
+  function staffDutyAt(member, localSeconds) {
+    const activity = staffActivityAt(member, localSeconds);
+    if (activity === "onRound") return dutyAt(member.posts, isMotionReduced ? null : workedSecondsAt(member, localSeconds));
+    return { post: member.breaks[activity] ?? member.posts[0], workElapsed: null };
+  }
+
+  function sendStaffWhereTheyBelong() {
+    for (const member of spots.staff) {
+      const { person } = staff.get(member.id) ?? hire(member);
+      const { post } = staffDutyAt(member, localNow());
+      setReaction(person, post.reaction);
+      direct(person, { stop: post.stop, reaction: post.reaction, isUrgent: false });
+    }
+  }
+
   // Runs on every update and on a timer, because people with free time change activity as time passes.
   function arrange(seconds) {
+    sendStaffWhereTheyBelong();
     const freeSince = freeTimeClock(agents);
     places = placeAgents({ agents, now: isMotionReduced ? null : Date.now(), spots, freeSince, previous: places });
     gather();
@@ -155,13 +179,14 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
   function label(agent) {
     const entry = people.get(agent.key);
     const { tag } = entry;
+    entry.testOutcome = testOutcomeOf(agent);
     const queue = queuedText(queuedCountOf(outbox, agent.key));
     const signal = agentWorkSignalOf(agent, clockNow());
     showSignal(entry, signal);
     tag.element.dataset.status = agent.status;
     tag.name.textContent = agent.name;
     tag.title.textContent = [signal.kind ? "" : agent.label, queue].filter(Boolean).join(" · ");
-    tag.element.title = [agent.name, agent.label, describeStatus(agent.status), queue].filter(Boolean).join(" · ");
+    tag.element.setAttribute("aria-description", describeStatus(agent.status));
   }
 
   // Runs every second: the clock of a running test moves, and the passes and the writing go away after a minute. Only the
@@ -178,7 +203,6 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
   function show(next, seconds) {
     ({ layout, spots, routeFor, outbox } = next);
     agents = next.agents;
-    placeAt(receptionist, spots.receptionist);
     arrange(seconds);
     agents.filter((agent) => people.has(agent.key)).forEach(label);
     hasShownPeople = true;
@@ -194,10 +218,40 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
     for (const { person } of people.values()) person.conversation = roles.get(person.key) ?? null;
   }
 
+  function startRallies() {
+    const ralliers = ralliersAmong([...people.values()].map(({ person }) => ({ key: person.key, activityId: person.stop?.activityId, isStill: !isWalking(person) })));
+    for (const { person } of people.values()) person.hasOpponent = ralliers.has(person.key);
+  }
+
+  // Only at the desk, where the tests ran, and never over a conversation.
+  function reactToTests() {
+    const now = clockNow();
+    for (const { person, testOutcome } of people.values()) {
+      const canReact = !isMotionReduced && person.isSeated && Boolean(person.stop?.isDesk) && !person.conversation;
+      person.testReaction = canReact ? testReactionAt(testOutcome, now) : null;
+    }
+  }
+
+  const celebrations = () => [...people.values()].filter(({ person }) => person.testReaction?.id === "cheering").map(({ person }) => ({
+    id: `${person.key}|${person.testReaction.runAt}`, elapsedSeconds: person.testReaction.elapsedSeconds,
+    x: person.root.position.x, z: person.root.position.z,
+  }));
+
+  function giveStaffWork() {
+    for (const member of spots?.staff ?? []) {
+      const { post, workElapsed } = staffDutyAt(member, localNow());
+      staff.get(member.id).person.work = { elapsed: workElapsed, seconds: post.workSeconds };
+    }
+  }
+
   function step(dt, seconds) {
     converse(seconds);
-    for (const { person } of people.values()) stepPerson(person, dt, seconds);
-    stepPerson(receptionist, dt, seconds);
+    startRallies();
+    reactToTests();
+    giveStaffWork();
+    const isBlended = !isMotionReduced;
+    for (const { person } of people.values()) stepPerson(person, dt, seconds, { isBlended });
+    for (const { person } of staff.values()) stepPerson(person, dt, seconds, { isBlended });
   }
 
   function currentThought(person, agent, seconds) {
@@ -237,16 +291,17 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
 
   function drawFigures(scale) {
     const isNear = figureDetail(scale) === NEAR_FIGURES;
-    receptionist.emote.mute(!isNear);
-    for (const { person } of people.values()) person.emote.mute(!isNear);
+    for (const { person } of [...staff.values(), ...people.values()]) person.emote.mute(!isNear);
     crowd.draw({ hasFineParts: isNear, castsShadow: isNear });
   }
 
   // Only people on screen think out loud, and only the three freshest of them. From afar the tags shrink to their status dot,
   // thoughts give way to the dots and the figures lose their small parts and shadows.
   function follow(camera, seconds, scale) {
-    pinTag(receptionistTag, receptionist, camera);
-    showDetail(receptionistTag, tagDetail({ scale, status: FIGURANT_STATUS, isFollowed: false }));
+    for (const { person, tag } of staff.values()) {
+      pinTag(tag, person, camera);
+      showDetail(tag, tagDetail({ scale, status: FIGURANT_STATUS, isFollowed: false }));
+    }
     const byKey = new Map(agents.map((agent) => [agent.key, agent]));
     const thinking = [];
     const speeches = new Map();
@@ -276,8 +331,11 @@ export function createHeadquartersPeople({ scene, tagLayer, onPick, describeStat
 
   const destinations = () => new Map([...people.keys()].filter((key) => places.get(key)?.stop).map((key) => [key, places.get(key).stop]));
   const bodies = () => [...people.values()].map(({ person }) => person.root);
+  const passersby = () => [...people.values(), ...staff.values()].map(({ person }) => person).filter((person) => person.hasPosition && person.root.visible)
+    .map((person) => ({ x: person.root.position.x, z: person.root.position.z, isWalking: isWalking(person) }));
   const personOf = (key) => people.get(key)?.person ?? null;
+  const staffOf = (id) => staff.get(id)?.person ?? null;
   const tagOf = (key) => people.get(key)?.tag.element ?? null;
 
-  return { show, arrange, step, follow, highlight, refreshSignals, bodies, personOf, tagOf, destinations, hasPeople: () => people.size > 0 };
+  return { show, arrange, step, follow, highlight, refreshSignals, bodies, passersby, personOf, staffOf, tagOf, destinations, celebrations };
 }

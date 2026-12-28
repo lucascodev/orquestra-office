@@ -1,9 +1,9 @@
-import { THREE } from "../kit.js";
+import { litMaterial, THREE } from "../kit.js";
 
 // The parts of the figures live on a layer the camera does not draw; the crowd draws them instead. Picking still reads that layer.
 export const FIGURE_LAYER = 1;
 const FIRST_CAPACITY = 256;
-const CROWD_MATERIAL = new THREE.MeshLambertMaterial({ color: "#ffffff" });
+const CROWD_MATERIAL = litMaterial({ color: "#ffffff" });
 
 const hasFineAncestor = (node, root) => {
   for (let current = node; current && current !== root.parent; current = current.parent) if (current.userData.isFineDetail) return true;

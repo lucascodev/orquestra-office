@@ -17,6 +17,10 @@ export const FREE_TIME = [
   { id: "puff", reaction: "resting" },
   { id: "sofa", reaction: "resting" },
   { id: "plant", reaction: "watering" },
+  { id: "snack", reaction: "snacking" },
+  { id: "library", reaction: "studying" },
+  { id: "shelf", reaction: "browsingShelf" },
+  { id: "bench", reaction: "freshAir" },
 ];
 export const AT_DESK_WITH_NOTHING_TO_DO = "stretching";
 export const JUST_FINISHED = "unwinding";

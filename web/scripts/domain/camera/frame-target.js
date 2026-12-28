@@ -1,4 +1,4 @@
-const FRAMED_ROOMS = new Set(["meeting", "pantry", "games", "lounge", "reception"]);
+const FRAMED_ROOMS = new Set(["meeting", "pantry", "games", "lounge", "reception", "servers", "director", "library"]);
 const ROOM_HEIGHT = 2.4;
 const ISLAND_HEIGHT = 1.2;
 // The flag on top of the pole and the cap of the sign must fit when the whole headquarters is framed.

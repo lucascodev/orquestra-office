@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { areaLabelDetail, FULL_AREA_LABELS_FROM_SCALE, FULL_TAGS_FROM_SCALE, tagDetail } from "../scripts/domain/headquarters/label-detail.js";
+import { areaLabelDetail, FULL_AREA_LABELS_FROM_SCALE, FULL_TAGS_FROM_SCALE, SERVER_LABELS_FROM_SCALE, tagDetail } from "../scripts/domain/headquarters/label-detail.js";
 
 const FAR = FULL_TAGS_FROM_SCALE - 1;
 const NEAR = FULL_TAGS_FROM_SCALE;
@@ -33,6 +33,11 @@ describe("area label detail", () => {
   it("names every room and island in full only from up close", () => {
     assert.equal(areaLabelDetail(FULL_AREA_LABELS_FROM_SCALE), "full");
     assert.equal(areaLabelDetail(FULL_AREA_LABELS_FROM_SCALE - 0.1), "compact");
+  });
+
+  it("names the servers only from closer still, since the racks stand side by side", () => {
+    assert.equal(areaLabelDetail(SERVER_LABELS_FROM_SCALE), "close");
+    assert.equal(areaLabelDetail(SERVER_LABELS_FROM_SCALE - 0.1), "full");
   });
 
   it("starts showing whole tags only after the labels of the rooms are back, so the map never shows tags without rooms", () => {

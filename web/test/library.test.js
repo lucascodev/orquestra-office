@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createLibraryDialog } from "../scripts/app/library-dialog.js";
+import { layoutHeadquarters } from "../scripts/domain/headquarters/headquarters-layout.js";
+import { projectShelves } from "../scripts/domain/headquarters/project-shelves.js";
 import { docLinkTarget, headingSlug } from "../scripts/domain/library/doc-links.js";
 import { firstDocOf, libraryIndex } from "../scripts/domain/library/library-index.js";
 import { readableMarkdown } from "../scripts/domain/library/readable-markdown.js";
@@ -182,6 +184,24 @@ describe("library dialog", () => {
       await screen.show();
       assert.match(parts.status.textContent, message);
     }
+  });
+});
+
+describe("a bookcase for each project", () => {
+  const project = (key, order, agents = {}) => ({ key, name: key, template: "cafe", createdAt: order, updatedAt: order, agents });
+  const layout = layoutHeadquarters({});
+  const keysOf = (shelves) => shelves.map(({ projectKey }) => projectKey);
+
+  it("goes only to projects with documentation, and leaves the others with the room's own books", () => {
+    const projects = { a: project("a", 1), b: project("b", 2), c: project("c", 3) };
+    assert.deepEqual(keysOf(projectShelves(layout, projects, { a: 3, b: 0 })), ["a", null, null, null, null]);
+    assert.deepEqual(keysOf(projectShelves(layout, projects)), [null, null, null, null, null]);
+  });
+
+  it("stays with the projects in use and then the most recent when there are more than bookcases", () => {
+    const projects = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`p${i}`, project(`p${i}`, i, i === 0 ? { x: {} } : {})]));
+    const counts = Object.fromEntries(Object.keys(projects).map((key) => [key, 1]));
+    assert.deepEqual(keysOf(projectShelves(layout, projects, counts)), ["p0", "p4", "p5", "p6", "p7"]);
   });
 });
 

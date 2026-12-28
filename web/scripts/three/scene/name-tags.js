@@ -18,13 +18,14 @@ export function createNameTag(key, onPick) {
   const tag = document.createElement("button");
   tag.type = "button";
   tag.className = "name-tag";
+  tag.dataset.agentTag = key;
   const text = document.createElement("span");
   const name = document.createElement("b");
   const title = document.createElement("small");
   const signal = createSignalLine();
   text.append(name, signal.element, title);
   tag.append(document.createElement("i"), text);
-  tag.addEventListener("click", () => onPick(key));
+  tag.addEventListener("click", (event) => onPick(key, event));
   return { element: tag, name, title, signal };
 }
 
