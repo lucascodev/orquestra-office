@@ -15,6 +15,7 @@ import { createDockTabs } from "./dock-tabs.js";
 import { createMobileSheet } from "./mobile-sheet.js";
 import { createPageCamera } from "./page-camera.js";
 import { createPageDrawer } from "./page-drawer.js";
+import { createPageNotices } from "./page-notices.js";
 import { createPagePanels } from "./page-panels.js";
 import { createPageSearch } from "./page-search.js";
 import { EMPTY_STATE, UNPAIRED_MODE } from "./page-state.js";
@@ -25,7 +26,7 @@ const ANNOUNCE_DELAY_MS = 100;
 const PHONE_QUERY = "(max-width: 719px)";
 
 /** Puts the page together: the map, the panels over it, the drawer, the camera, the search and the keys, all reading one state. */
-export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine }) {
+export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, noticesDialog, shortcutsDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const phoneQuery = window.matchMedia(PHONE_QUERY);
   const collectorClock = createCollectorClock();
@@ -127,6 +128,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     plugins: () => pluginsDialog.show(),
     toolbox: () => toolboxDialog.show(drawer.focusedProject()),
     library: () => libraryDialog.show(drawer.focusedProject()),
+    notices: () => noticesDialog.show(),
   };
 
   const palette = createPageSearch({
@@ -162,19 +164,24 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     onWrite: (agentKey) => openAgentFromMap(agentKey, "message"),
   });
 
+  const notices = createPageNotices({
+    settings: noticesDialog, clockNow, onOpenAgent: (agentKey) => openAgentFromPanel(agentKey, headquarters?.tagOf(agentKey)),
+  });
+
   function receive(next) {
     collectorClock.observe(next, Date.now());
     state = { ...next, projects: withBuildingAgentNames(next.projects) };
     headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
     panels.render();
     pendingAlert.update(state);
+    notices.update(state);
     memoryScreen.update(state.memory);
     drawer.update();
     palette.refresh();
   }
 
   hud.querySelector("[data-new-session]").addEventListener("click", openings["new-session"]);
-  for (const name of ["memory", "plugins", "toolbox", "library"]) hud.querySelector(`[data-open-${name}]`).addEventListener("click", openings[name]);
+  for (const name of ["memory", "plugins", "toolbox", "library", "notices"]) hud.querySelector(`[data-open-${name}]`).addEventListener("click", openings[name]);
   hud.querySelector("[data-open-devices]").addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-requests]").addEventListener("click", goToRequest);
 

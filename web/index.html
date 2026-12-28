@@ -56,6 +56,7 @@
       <div data-slot="accounts"></div>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-library>Documentação</button>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-toolbox>Agentes e skills</button>
+      <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-notices>Avisos</button>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-plugins hidden>Plugins</button>
       <button class="btn btn-sm btn-primary" type="button" data-new-session hidden>Nova sessão</button>
       <span class="badge" data-runner-off title="Rode node orquestra.mjs runner na pasta do escritório para abrir sessões pela Sede. Com node orquestra.mjs autostart, ele liga junto com o computador." hidden>executor desligado</span>
@@ -214,6 +215,13 @@
     <div class="dialog-foot">
       <button class="btn btn-secondary" type="button" data-shortcuts-close>Fechar</button>
     </div>
+  </div>
+</dialog>
+<dialog class="dialog notices-dialog" id="notices" aria-labelledby="notices-title">
+  <div class="dialog-form">
+    <h2 class="dialog-title" id="notices-title"></h2>
+    <div class="dialog-body" data-notices-body></div>
+    <div class="dialog-foot"><button class="btn btn-secondary" type="button" data-notices-close></button></div>
   </div>
 </dialog>
 <script type="module" src="scripts/app/main.js"></script>

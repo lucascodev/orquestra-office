@@ -200,6 +200,11 @@
 .shortcut-list dd { margin: 0; color: var(--muted); }
 .shortcut-list kbd { white-space: normal; }
 .shortcuts-switch { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; }
+.notices-dialog .dialog-body { max-height: min(72dvh, 640px); overflow: auto; }
+.notices-dialog :is(p, h3) { margin: 0; }
+.notices-dialog section { display: grid; gap: var(--space-4); }
+.notice-channel { display: grid; gap: var(--space-2); }
+.notice-channel p { padding-left: 22px; font-size: 12px; line-height: 1.45; }
 
 /* Who needs you: the most urgent request, centered on top as in the mock-up. */
 .hq-alert { position: absolute; z-index: 1; left: 50%; top: var(--hq-gap); translate: -50% 0; width: min(560px, calc(100vw - var(--hq-gap) * 2)); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); padding: 10px var(--space-5); border: 1px solid var(--warning-edge); border-radius: var(--radius-lg); background: var(--warning-surface); box-shadow: var(--shadow-popover); }

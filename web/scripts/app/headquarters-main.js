@@ -10,6 +10,7 @@ import { createDataSource } from "./data-source.js";
 import { createDevicesDialog } from "./devices-dialog.js";
 import { createLibraryDialog } from "./library-dialog.js";
 import { createMemoryScreen } from "./memory-screen.js";
+import { createNoticesDialog } from "./notices-dialog.js";
 import { createPluginsDialog } from "./plugins-dialog.js";
 import { createFrameMeter } from "./frame-meter.js";
 import { createHeadquartersPage } from "./headquarters-page.js";
@@ -65,7 +66,8 @@ const pluginsDialog = createPluginsDialog({
 });
 const libraryDialog = createLibraryDialog({ dialog: document.getElementById("library"), control: source });
 const shortcutsDialog = createShortcutsDialog({ dialog: document.getElementById("shortcuts") });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+const noticesDialog = createNoticesDialog({ dialog: document.getElementById("notices") });
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, noticesDialog, shortcutsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });
