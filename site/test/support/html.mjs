@@ -27,3 +27,15 @@ export const contentSecurityPoliciesIn = (html) => startTags(html).filter((tag) 
 export const withoutTemplates = (html) => html.replace(TEMPLATE, "");
 
 export const templatesOf = (html) => html.match(TEMPLATE)?.join("\n") ?? "";
+
+const COMMAND = /<span data-command>([\s\S]*?)<\/span>/g;
+const TAG = /<[^>]+>/g;
+const ENTITIES = [["&lt;", "<"], ["&gt;", ">"], ["&amp;", "&"]];
+
+const textOf = (html) => ENTITIES.reduce((text, [entity, character]) => text.replaceAll(entity, character), html.replace(TAG, ""));
+
+// The commands the copy button takes from the panel of one way to install.
+export function commandsOfWay(html, way) {
+  const panel = new RegExp(`<div class="install-panel"[^>]*data-install-way="${way}">([\\s\\S]*?)</div>`).exec(html)?.[1] ?? "";
+  return [...panel.matchAll(COMMAND)].map(([, command]) => textOf(command));
+}

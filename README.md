@@ -82,7 +82,7 @@ flowchart LR
 - **Collector.** A small Node server with no dependencies, running in Docker on `http://127.0.0.1:8420`. It receives the events, keeps the state and serves the page.
 - **Claude Code hooks.** The installer writes them to `~/.claude/settings.json`, so they apply to every project. Activity goes through the system `curl` in the background, without slowing tools down. Permission requests, questions and the end of a turn go through `hooks/office-decision.mjs`, which signs the request and only accepts a reply signed by the collector. The office status line (`hooks/office-statusline.mjs`) passes plan usage, tokens and cost on to the collector.
 - **Codex notify hook.** Codex reports the end of each turn through `notify` in `~/.codex/config.toml`. That is all Codex reports, so it shows less detail than Claude Code.
-- **Runner.** Optional. A small Node process that runs on your machine, outside Docker, and opens Claude Code sessions from the office. Only those sessions get the live terminal, instant messages, Interrupt (Interromper) and End session (Encerrar sessão). Start it with `node runner/src/main.js`.
+- **Runner.** Optional. A small Node process that runs on your machine, outside Docker, and opens Claude Code sessions from the office. Only those sessions get the live terminal, instant messages, Interrupt (Interromper) and End session (Encerrar sessão). `node orquestra.mjs` already starts it.
 - **Page.** The Sede, plain HTML, CSS and ES modules with no build step. Every browser that opens it must be [paired](#pair-your-browser).
 
 Hooks, collector and runner trust each other through a secret that the installer creates in `~/.orquestra-office/secret`.
@@ -100,25 +100,53 @@ You need:
 - the system `curl` (Windows 10 1803 or newer ships `C:\Windows\System32\curl.exe`; on macOS it is `/usr/bin/curl`);
 - Claude Code, Codex or both.
 
+### Ask your agent
+
+Paste this into Claude Code or Codex. It checks what is missing, asks before touching your configuration and stops if something goes wrong:
+
+```text
+Install Orquestra Office on this machine: https://github.com/lucascodev/orquestra-office
+
+1. Check that Git, Node 22 or newer, curl and Docker with Compose are here, and that Docker is running. If anything is missing, tell me what and stop. Do not install programs on your own.
+2. Ask me which folder to clone into, clone it and read the "Install" section of README.md.
+3. The installer changes ~/.claude/settings.json (Claude Code) and ~/.codex/config.toml (Codex), with a backup, and only for the tools I use. Tell me what will change and wait for my confirmation.
+4. In the cloned folder, run node orquestra.mjs. It installs the hooks, starts the collector in Docker, starts the runner and opens the office in my browser, already paired.
+5. Ask me if I want the runner to start with the computer. If I do, run node orquestra.mjs autostart.
+6. At the end, run node orquestra.mjs status, tell me what was installed and how to remove it (node orquestra.mjs uninstall), and remind me that only new sessions show up in the office.
+
+If a command fails, stop and show me the error. Do not read or show the files in ~/.orquestra-office.
+```
+
+### Install from the terminal
+
 The commands are the same in PowerShell and bash:
 
 ```bash
 git clone https://github.com/lucascodev/orquestra-office.git
 cd orquestra-office
-node hooks/install-claude-hooks.mjs
-node hooks/install-codex-notify.mjs
-docker compose up -d --build
-node hooks/open-office.mjs
+node orquestra.mjs
 ```
 
-- Skip the installer of the tool you do not use. Either one creates the secret.
-- The installers come first because they create `~/.orquestra-office/secret`, which `compose.yaml` mounts into the container.
-- The last command opens the office, already paired, in your default browser.
+The last command does everything: it installs the Claude Code and Codex hooks, only for what you use, starts the collector in Docker, starts the runner in the background and opens the office, already paired, at `http://orquestra.localhost:8420`. If Docker is off, it says so and changes nothing.
+
+| Command | What it does |
+|---|---|
+| `node orquestra.mjs` | installs, starts everything and opens the office; run it again whenever you like |
+| `node orquestra.mjs autostart` | makes the runner start with the computer; `autostart off` undoes it |
+| `node orquestra.mjs status` | says what is on |
+| `node orquestra.mjs runner` | starts only the runner |
+| `node orquestra.mjs stop` | stops the collector and the runner |
+| `node orquestra.mjs uninstall` | [uninstalls](#uninstall) |
+
 - Claude Code and Codex sessions opened **after** the install show up on their own.
-- For the live terminal and instant messages, also start the runner: `node runner/src/main.js`.
+- **After a reboot** the collector comes back with Docker. The runner only comes back by itself with `autostart`, which adds it to your user's login items, with no administrator needed.
+- **Why is the runner outside Docker?** It opens Claude Code in your folders and with your login, and a container reaches neither. The office works without it, but with no live terminal, instant messages or New session (Nova sessão).
+- The runner's log is in `~/.orquestra-office/runner.log`.
 - The container only watches: it runs as an unprivileged user on a read-only file system, with no Linux capabilities and no way to gain privileges. It can write only to its `office-data` volume and to `~/.orquestra-office/attachments`; it reads `~/.claude/projects` and nothing else of yours. Its health check (`/health`) makes `docker ps` show it as unhealthy when it stops answering.
 
-After you pull a new version, run both installers again and `docker compose up -d --build`.
+To update, run `git pull`, `node orquestra.mjs stop` and `node orquestra.mjs`. `stop` ends the sessions the office opened; the ones in your terminal go on.
+
+Each part also runs on its own: `node hooks/install-claude-hooks.mjs`, `node hooks/install-codex-notify.mjs`, `docker compose up -d --build`, `node runner/src/main.js` and `node hooks/open-office.mjs`, in that order. The installers come first because they create `~/.orquestra-office/secret`, which `compose.yaml` mounts into the container.
 
 The installers only change what the office wrote and record it in `orquestra-office.json`, next to the configuration file. They can run again without duplicating anything. Before writing, they back up the file and keep the three latest backups. A backup is a full copy, so if the `env` block of your `settings.json` has tokens or passwords, the backup has them too. The [guide](docs/guide.md#how-the-installers-change-your-configuration) has the details: backups, atomic writes, the office address and the secret.
 
@@ -126,8 +154,10 @@ The installers only change what the office wrote and record it in `orquestra-off
 
 Every browser needs a pairing cookie to see or decide anything. The cookie lasts 90 days and is renewed every time the page loads. Without it, the page shows "This browser is not paired" (Este navegador não está pareado).
 
-- **On this computer.** Run `node hooks/open-office.mjs` in the office folder. It asks the collector for a single-use challenge, valid for 30 seconds, then for a pairing code, with a request signed with the secret. Then it opens the paired office in your default browser at `http://127.0.0.1:8420`. For another browser, copy the address the command prints; it works once, for 2 minutes.
-- **Use `127.0.0.1`, not `localhost`.** The cookie only applies to the address it was received on. On Windows, `localhost` resolves to `::1` first, where another process could be listening and would receive the pairing code and the cookie.
+- **On this computer.** Run `node hooks/open-office.mjs` in the office folder. It asks the collector for a single-use challenge, valid for 30 seconds, then for a pairing code, with a request signed with the secret. Then it opens the paired office in your default browser at `http://orquestra.localhost:8420`. For another browser, copy the address the command prints; it works once, for 2 minutes.
+- **The address.** `orquestra.localhost` is always this machine: Chrome, Edge and Firefox already know the name, with no change to the `hosts` file. The browser may look for it at `127.0.0.1` or at `::1`, so Compose publishes the port on both, and no other process can answer on either. The command only uses the name when your office answers on both; otherwise it opens `http://127.0.0.1:8420`, which keeps working. That is also what happens with Safari on a macOS that does not know the name.
+- **One pairing per address.** The cookie and the page's preferences only apply to the address they were saved on. If you already used `127.0.0.1`, it stays paired, and the name needs its own pairing.
+- **Without IPv6.** If Docker cannot publish on `::1`, write `OFFICE_IPV6_LOOPBACK=127.0.0.2` in the `.env` of the office folder and start it again. The office then opens at `127.0.0.1`.
 - **On another device.** In a paired browser, click Devices (Aparelhos), then Pair device (Parear aparelho). Scan the QR code with the other device or open the link on it. It also works once, for 2 minutes.
 - **Revoke.** In Devices (Aparelhos), Revoke (Revogar) disconnects a device right away, and Sign out this one (Sair deste) disconnects the current browser.
 - **Rotate the secret.** `node hooks/install-claude-hooks.mjs --rotate-secret` is the panic button: it invalidates every paired device, every runner token and every hook that still has the old secret. Then run `docker compose restart office`, because the mounted file does not change inside a running container.
@@ -148,12 +178,10 @@ Run the installer again after updating the repository: it updates the marketplac
 ## Uninstall
 
 ```bash
-node hooks/install-claude-hooks.mjs --remove
-node hooks/install-codex-notify.mjs --remove
-docker compose down
+node orquestra.mjs uninstall
 ```
 
-`--remove` only takes out what the office wrote, and creates nothing if the configuration file does not exist. In `orquestra-office.json`, the Codex record is deleted and the Claude record is left empty, so a later install does not mistake a script or `curl` of yours for an old office hook. `docker compose down -v` also deletes the `office-data` volume.
+The command stops the runner, takes it out of your login items, removes the hooks and takes the collector down. On your settings, it only takes out what the office wrote, and creates nothing if the configuration file does not exist. In `orquestra-office.json`, the Codex record is deleted and the Claude record is left empty, so a later install does not mistake a script or `curl` of yours for an old office hook. `docker compose down -v` also deletes the `office-data` volume.
 
 The secret stays where it is. To delete it, remove the `~/.orquestra-office` folder:
 
@@ -174,7 +202,7 @@ Earlier versions used hooks of type `http`. They no longer work: the new collect
 1. Run `node hooks/install-claude-hooks.mjs` once for each Claude Code configuration folder you use (with `CLAUDE_CONFIG_DIR` pointing to it), and `node hooks/install-codex-notify.mjs`. The installer replaces the `http` entries with the new ones, creates the secret and says it migrated. If a `~/.orquestra-office/secret` already exists and you did not create it with the installer, or you are not sure where it came from, run the first installer with `--rotate-secret`: it replaces the key before the collector starts using it.
 2. Rebuild the collector with `docker compose up -d --build`. It reads the secret from `~/.orquestra-office/secret`; if the file does not exist, run the installer first.
 3. Run `node hooks/open-office.mjs` to pair your browser. Pair your phone with the QR code in Devices (Aparelhos).
-4. Restart the runner, if you use it: `node runner/src/main.js`.
+4. Restart the runner, if you use it: stop the one that is running and start it again with `node orquestra.mjs runner`.
 
 Sessions that are already open keep the old hooks until they are closed.
 
@@ -182,7 +210,11 @@ Sessions that are already open keep the old hooks until they are closed.
 
 **On disk** (the `office-data` volume), only what is needed to draw the office: project folder, session id, subagent name, tool name, file name (without the path), the first word of a command (for example `cargo`, never the arguments) and the token and cost totals. For tests, it also keeps the counts of each run (passed, failed and skipped), the framework and the test files' paths relative to the project, never the test command. For the plan, only its version, state and times. For the day's timeline, only totals per hour: time worked, time waiting for you, how many times you were asked and the cost, with no text, kept for 48 hours.
 
-**Project memory** (`memory.json`, in the same volume): each note's title, text, tags and dates, whether an agent or a person wrote it, and the project folder. The text goes through the same secret masking as the rest of the collector. Forget a note on the Memory screen.
+**Project memory** (`memory.json`, in the same volume): each note's title, text, tags and dates, whether an agent or a person wrote it, and the project folder. The text goes through the same secret masking as the rest of the collector. Forget a note on the Memory screen. The notes Claude Code itself keeps in `~/.claude/projects/<project>/memory` show on the screen too, with secrets masked; the office only reads them and makes no copy on disk.
+
+**Agents and skills** (`toolbox.json`, in the same volume): the name and the description of each agent and skill a session has at hand, whether it comes from the project, from your user folder or from a plugin, and the folder or plugin it sits in. The instructions inside those files are never read. Closing a room deletes its list.
+
+**Project documentation** (`library.json`, in the same volume): the path, the title and the text of the Markdown files at the root of each project and in its `docs`, `doc` and `documentation` folders, including files git ignores. The text goes through the same secret masking. The limits are 300 documents and 1.5 MB per project, 200 KB per document and 12 million characters overall. Closing a room deletes its documents from the office.
 
 **Paired devices** (`devices.json`, in the same volume): the browser name, the address it was opened from, the dates and the SHA-256 hash of the cookie, never the cookie itself. A device unused for 30 days drops off the list.
 
@@ -194,7 +226,7 @@ Sessions that are already open keep the old hooks until they are closed.
 
 **In your home folder** (`~/.orquestra-office`, created by the installer and readable only by your user): `secret`, the key shared by hooks, collector and runner, and `activity.header`, the header with the activity token that `curl` reads. The `attachments` folder holds the files you attach to a message (images, PDFs and text files up to 8 MB); the message gives the agent each file's path, the agent opens it from there, and the collector deletes files older than three days. The token lives in a file, not on the command line, because on macOS and Linux any user can see the command line of running processes.
 
-By default the collector only accepts connections from your machine (`127.0.0.1`). Every `/api/*` route requires a paired browser, and control actions refuse requests that come from another site open in the browser or that lack the page's own origin.
+By default the collector only accepts connections from your machine (`127.0.0.1` and `::1`). Every `/api/*` route requires a paired browser, and control actions refuse requests that come from another site open in the browser or that lack the page's own origin.
 
 ## Open on your local network
 
@@ -207,10 +239,10 @@ OFFICE_LAN_IP=192.168.0.10
 Then start the collector with `compose.lan.yaml`, which adds the port and allows that address in the collector:
 
 ```bash
-docker compose -f compose.yaml -f compose.lan.yaml up -d --build
+node orquestra.mjs --lan
 ```
 
-Pair the phone with the QR code (Devices (Aparelhos), then Pair device (Parear aparelho), in a paired browser). The QR link already points to `http://<OFFICE_LAN_IP>:8420`. To go back to local only, run `docker compose up -d` without the second file.
+Pair the phone with the QR code (Devices (Aparelhos), then Pair device (Parear aparelho), in a paired browser). The QR link already points to `http://<OFFICE_LAN_IP>:8420`. To go back to local only, run `node orquestra.mjs` without `--lan`.
 
 - A device on the network that was not paired sees nothing: every `/api/*` route answers `401`, also for requests that send `Host: localhost`. Hook routes require the token or the signature.
 - A paired device has full control: it sees the sessions, approves permissions and sends messages. Revoke a lost device in Devices (Aparelhos).
@@ -221,7 +253,7 @@ Pair the phone with the QR code (Devices (Aparelhos), then Pair device (Parear a
 
 ## Development
 
-The project has no npm dependencies and the page has no build step. There are five test suites, and CI runs all of them on Node 22 for every pull request and every push to `main`:
+The project has no npm dependencies and the page has no build step. There are six test suites, and CI runs all of them on Node 22 for every pull request and every push to `main`:
 
 ```bash
 node --test site/test/*.test.mjs
@@ -232,6 +264,7 @@ cd ../runner
 npm test
 cd ..
 node --test hooks/test/*.test.mjs
+node --test cli/test/*.test.mjs
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the office locally with sample data, the layered architecture, the code rules and the commit format.
@@ -254,7 +287,7 @@ The signed protocol has two copies, `collector/src/shared/auth/signed-message.js
 
 The landing page lives in `site/`: Portuguese in `site/index.html`, English in `site/en/index.html`. `node site/assemble.mjs _site` builds the published site, with the landing page at the root and the office in demo mode under `demo/`. The `Pages` workflow runs the tests, builds the site and publishes it on every push to `main`.
 
-In a fork, replace the repository and the `https://lucascodev.github.io/orquestra-office/` address in both pages. If an `OWNER` placeholder is left in a page, the build fails and nothing is deployed.
+In a fork, replace the repository and the `https://lucascodev.github.io/orquestra-office/` address in both pages and in `web/index.html`. If an `OWNER` placeholder is left in a page, the build fails and nothing is deployed.
 
 ## Security
 

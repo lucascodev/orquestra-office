@@ -7,15 +7,16 @@ import { fileURLToPath } from "node:url";
 import { assembleSite } from "../assemble.mjs";
 import { LANDING_CONTENT_SECURITY_POLICY } from "../content-security-policy.mjs";
 import { isShownForWay } from "../scripts/install-way.js";
-import { contentSecurityPoliciesIn, hasInlineScript, headOf, startTags, templatesOf, withoutTemplates } from "./support/html.mjs";
+import { commandsOfWay, contentSecurityPoliciesIn, hasInlineScript, headOf, startTags, templatesOf, withoutTemplates } from "./support/html.mjs";
 import { skeletonOf } from "./support/skeleton.mjs";
 
 const SITE_DIR = fileURLToPath(new URL("..", import.meta.url));
 const PUBLISHED_ORIGIN = "https://pages.example";
 const PUBLISHED_BASE = `${PUBLISHED_ORIGIN}/orquestra-office/`;
+const REPOSITORY_DIR = join(SITE_DIR, "..");
 const PAGES = [
-  { path: "index.html", lang: "pt-BR", url: PUBLISHED_BASE },
-  { path: "en/index.html", lang: "en", url: `${PUBLISHED_BASE}en/` },
+  { path: "index.html", lang: "pt-BR", url: PUBLISHED_BASE, readme: "README.pt-BR.md" },
+  { path: "en/index.html", lang: "en", url: `${PUBLISHED_BASE}en/`, readme: "README.md" },
 ];
 const ALTERNATE_LANGUAGES = ["en", "pt-BR", "x-default"];
 const REFERENCE_ATTRIBUTES = ["href", "src"];
@@ -25,12 +26,17 @@ const EVENT_HANDLER = /^on/;
 const INSTALL_SECTION = /<section [^>]*id="([^"]+)" aria-labelledby="([^"]+)">\s*<div [^>]*data-install>/;
 const MIN_INSTALL_LINKS = 2;
 const DEFAULT_INSTALL_WAY = "docker";
+const AGENT_INSTALL_WAY = "agent";
 const UPCOMING_INSTALL_WAY = "npx";
 const UPCOMING_COMMAND = /npx orquestra-office/;
 const UPCOMING_COPYABLE_COMMAND = /<span data-command>npx orquestra-office<\/span>/;
 const DEMO_SOURCE = "data-demo-src";
 const WIDE_SCREEN_ONLY = "data-demo-live";
 
+const README_PROMPT = /```text\n([\s\S]*?)\n```/;
+const README_COMMANDS = /```bash\n(git clone[\s\S]*?)\n```/;
+
+const readmeBlock = (page, pattern) => pattern.exec(readFileSync(join(REPOSITORY_DIR, page.readme), "utf8").replaceAll("\r\n", "\n"))[1];
 const readPage = (page) => readFileSync(join(SITE_DIR, page.path), "utf8");
 const attribute = (tags, name, value) => tags.filter((tag) => tag.attributes.get(name) === value);
 
@@ -113,6 +119,14 @@ describe("landing pages", () => {
       const selectedWays = startTags(readPage(page)).filter((tag) => tag.attributes.get("role") === "tab" && tag.attributes.get("aria-selected") === "true").map((tag) => tag.attributes.get("data-install-tab"));
       assert.deepEqual(selectedWays, [DEFAULT_INSTALL_WAY], page.path);
     }
+  });
+
+  it("gives the same commands, in the same order, as the README", () => {
+    for (const page of PAGES) assert.equal(commandsOfWay(readPage(page), DEFAULT_INSTALL_WAY).join("\n"), readmeBlock(page, README_COMMANDS), page.path);
+  });
+
+  it("gives the same prompt for the agent as the README", () => {
+    for (const page of PAGES) assert.deepEqual(commandsOfWay(readPage(page), AGENT_INSTALL_WAY), [readmeBlock(page, README_PROMPT)], page.path);
   });
 
   it("shows no npx command and no copy button on the npx tab until the package is published", () => {

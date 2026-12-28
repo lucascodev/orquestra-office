@@ -128,6 +128,21 @@
         <h3 class="card-title">Um escritório por projeto</h3>
         <p class="card-text">Sete temas: Laboratório, Café, Biblioteca, Garagem, Estação espacial, Jardim e Fliperama. Cada projeto ganha a sua sala.</p>
       </article>
+      <article class="card">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+        <h3 class="card-title">Memória por projeto</h3>
+        <p class="card-text">Decisões e armadilhas viram notas que cada sessão nova do Claude Code recebe ao abrir. O que o próprio Claude Code lembra do projeto aparece na mesma tela.</p>
+      </article>
+      <article class="card">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14"></path></svg>
+        <h3 class="card-title">Biblioteca de documentos</h3>
+        <p class="card-text">Os arquivos Markdown de cada projeto viram livros numa estante. Clique num livro para ler sem sair do escritório.</p>
+      </article>
+      <article class="card">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"></path></svg>
+        <h3 class="card-title">Agents e skills à vista</h3>
+        <p class="card-text">Uma tela lista os agents e as skills que cada projeto tem à mão: os do projeto, os seus e os de cada plugin.</p>
+      </article>
       <article class="card card-wide">
         <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
         <h3 class="card-title">Checklist, plano e testes</h3>
@@ -155,7 +170,7 @@
       <li class="step">
         <div class="step-card">
           <span class="step-number" aria-hidden="true">02</span>
-          <strong class="step-title">Hooks HTTP</strong>
+          <strong class="step-title">Hooks assinados</strong>
           <span class="step-text">Instalados no seu settings.json, sem apagar os hooks que você já tem.</span>
         </div>
         <span class="step-arrow" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
@@ -164,7 +179,7 @@
         <div class="step-card">
           <span class="step-number" aria-hidden="true">03</span>
           <strong class="step-title">Coletor no Docker</strong>
-          <span class="step-text">Um servidor Node sem dependências em localhost:8420.</span>
+          <span class="step-text">Um servidor Node sem dependências, em orquestra.localhost:8420.</span>
         </div>
         <span class="step-arrow" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
       </li>
@@ -204,46 +219,56 @@
       <p class="lead">Depois de instalar, as sessões que você abrir aparecem sozinhas no escritório.</p>
       <h3 class="install-subtitle">Requisitos</h3>
       <ul class="requirements">
-        <li data-install-way="docker">Docker</li>
+        <li data-install-way="docker agent">Docker com Compose</li>
         <li>Node.js 22+</li>
         <li>Claude Code ou Codex</li>
       </ul>
       <template data-upcoming-install-way="npx">
         <p class="install-note" data-install-way="npx">Para tirar, rode <code>npx orquestra-office uninstall</code>: os hooks saem e os seus continuam.</p>
       </template>
-      <p class="install-note" data-install-way="docker">Para tirar, rode <code>node hooks/install-claude-hooks.mjs --remove</code>, <code>node hooks/install-codex-notify.mjs --remove</code> e <code>docker compose down</code>: os hooks do escritório saem e os seus continuam.</p>
+      <p class="install-note" data-install-way="docker agent">Depois de reiniciar o computador, o coletor volta com o Docker. Para o executor voltar também, rode <code>node orquestra.mjs autostart</code>. Para tirar tudo, rode <code>node orquestra.mjs uninstall</code>: os hooks do escritório saem e os seus continuam.</p>
     </div>
     <div class="install-ways">
       <div class="install-tabs" role="tablist" aria-label="Formas de instalar" hidden data-install-tabs>
         <button class="install-tab" type="button" role="tab" id="aba-docker" aria-controls="painel-docker" aria-selected="true" data-install-tab="docker">Docker</button>
+        <button class="install-tab" type="button" role="tab" id="aba-agent" aria-controls="painel-agent" aria-selected="false" tabindex="-1" data-install-tab="agent">Pedir ao agente</button>
         <button class="install-tab" type="button" role="tab" id="aba-npx" aria-controls="painel-npx" aria-selected="false" tabindex="-1" data-install-tab="npx">npx <span class="tab-badge">em breve</span></button>
       </div>
       <div class="terminal-card">
         <div class="terminal-head">
-          <span>Terminal · Windows, macOS e Linux</span>
-          <button class="copy-button" type="button" data-install-way="docker" data-copy-commands data-done-label="copiado" data-done-status="Comandos copiados para a área de transferência." data-failed-status="Não deu para copiar. Os comandos ficaram selecionados: copie com o teclado." hidden><span data-copy-label>copiar</span><span class="visually-hidden"> os comandos</span></button>
+          <span>Windows, macOS e Linux</span>
+          <button class="copy-button" type="button" data-install-way="docker agent" data-copy-commands data-done-label="copiado" data-done-status="Copiado para a área de transferência." data-failed-status="Não deu para copiar. O texto ficou selecionado: copie com o teclado." hidden><span data-copy-label>copiar</span><span class="visually-hidden"> as instruções de instalação</span></button>
         </div>
         <div class="install-panel" role="tabpanel" id="painel-docker" aria-labelledby="aba-docker" tabindex="0" data-install-way="docker">
 <pre class="shell"><span class="shell-comment"># 1. baixe o projeto</span>
-<span data-command>git clone https://github.com/<wbr>Lucascodev/<wbr>orquestra-office</span>
+<span data-command>git clone https://github.com/<wbr>lucascodev/<wbr>orquestra-office.git</span>
 <span data-command>cd orquestra-office</span>
 
-<span class="shell-comment"># 2. suba o coletor e instale os hooks</span>
-<span data-command>docker compose up -d --build</span>
-<span data-command>node hooks/install-claude-hooks.mjs</span>
-<span data-command>node hooks/install-codex-notify.mjs</span>
+<span class="shell-comment"># 2. instale, ligue tudo e abra o escritório</span>
+<span data-command>node orquestra.mjs</span>
+<span class="shell-url">http://orquestra.localhost:8420</span></pre>
+        </div>
+        <div class="install-panel" role="tabpanel" id="painel-agent" aria-labelledby="aba-agent" tabindex="0" data-install-way="agent">
+          <p class="install-soon">Cole este texto no Claude Code ou no Codex. Ele pergunta antes de mexer na sua configuração.</p>
+<pre class="shell shell-prose"><span data-command>Instale o Orquestra Office nesta máquina: https://github.com/lucascodev/orquestra-office
 
-<span class="shell-comment"># 3. abra o escritório</span>
-<span class="shell-url">http://localhost:8420</span></pre>
+1. Confira se há Git, Node 22 ou mais novo, curl e Docker com Compose, e se o Docker está ligado. Se faltar algo, diga o que falta e pare. Não instale programas por conta própria.
+2. Pergunte em que pasta clonar, clone e leia a seção "Instalar" do README.pt-BR.md.
+3. O instalador muda ~/.claude/settings.json (Claude Code) e ~/.codex/config.toml (Codex), com backup, e só os das ferramentas que eu uso. Diga o que vai mudar e espere a minha confirmação.
+4. Na pasta clonada, rode node orquestra.mjs. Ele instala os hooks, sobe o coletor no Docker, liga o executor e abre o escritório já pareado no meu navegador.
+5. Pergunte se quero que o executor ligue junto com o computador. Se eu quiser, rode node orquestra.mjs autostart.
+6. No fim, rode node orquestra.mjs status, diga o que foi instalado e como remover (node orquestra.mjs uninstall), e lembre que só as sessões novas aparecem no escritório.
+
+Se um comando falhar, pare e mostre o erro. Não leia nem mostre os arquivos de ~/.orquestra-office.</span></pre>
         </div>
         <div class="install-panel" role="tabpanel" id="painel-npx" aria-labelledby="aba-npx" tabindex="0" data-install-way="npx">
-          <p class="install-soon">Em breve, um comando só vai fazer tudo isto. Por enquanto, instale pela aba Docker.</p>
+          <p class="install-soon">Em breve, sem precisar clonar o projeto. Por enquanto, instale pela aba Docker.</p>
           <template data-upcoming-install-way="npx">
             <pre class="shell shell-large"><span class="shell-prompt" aria-hidden="true">$ </span><span data-command>npx orquestra-office</span></pre>
           </template>
           <ol class="install-steps">
             <li>instala os hooks do Claude Code e o notify do Codex, com backup das suas configurações</li>
-            <li>sobe o coletor só na sua máquina, em localhost:8420</li>
+            <li>sobe o coletor só na sua máquina, em orquestra.localhost:8420</li>
             <li>abre o escritório no navegador</li>
           </ol>
         </div>
@@ -262,15 +287,15 @@
     <div class="card-grid">
       <div class="card privacy-card">
         <h3 class="card-title">No disco</h3>
-        <p class="card-text">Pasta do projeto, id da sessão, nome da ferramenta, nome do arquivo sem o caminho, o primeiro termo do comando e os totais de tokens e custo. Dos testes, o framework, os arquivos de teste e os números de cada rodada, nunca o comando nem a saída.</p>
+        <p class="card-text">Pasta do projeto, id da sessão, nome da ferramenta, nome do arquivo sem o caminho, o primeiro termo do comando e os totais de tokens e custo. Dos testes, o framework, os arquivos de teste e os números de cada rodada, nunca o comando nem a saída. Ficam também as notas da memória de cada projeto, a lista de agentes e skills e os documentos Markdown que a biblioteca mostra, com os segredos mascarados.</p>
       </div>
       <div class="card privacy-card">
         <h3 class="card-title">Só na memória</h3>
-        <p class="card-text">O texto dos seus pedidos, os comandos completos, as respostas, a checklist e o plano do agente e até 10 falhas de teste. Nada disso vai para o disco, e tudo some quando o container reinicia. Segredos no plano, na checklist e nos testes aparecem mascarados.</p>
+        <p class="card-text">O texto dos seus pedidos, os comandos completos, as respostas, a checklist e o plano do agente e até 10 falhas de teste. Nada disso vai para o disco. Quando o container reinicia, a ficha lê o histórico de novo no registro da sessão, na sua máquina. Segredos no plano, na checklist e nos testes aparecem mascarados.</p>
       </div>
       <div class="card privacy-card">
-        <h3 class="card-title">Só no localhost</h3>
-        <p class="card-text">Escuta em 127.0.0.1. Abrir na rede local, para usar no celular, é opcional e explícito.</p>
+        <h3 class="card-title">Só na sua máquina</h3>
+        <p class="card-text">O endereço orquestra.localhost só existe no seu computador, e cada navegador precisa ser pareado. Abrir na rede local, para usar no celular, é opcional e explícito.</p>
       </div>
     </div>
   </div>
