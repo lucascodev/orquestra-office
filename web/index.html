@@ -53,6 +53,7 @@
     </section>
     <section class="hq-accounts hq-panel" aria-label="Contas e uso do plano">
       <div data-slot="accounts"></div>
+      <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-toolbox>Agentes e skills</button>
       <button class="btn btn-sm btn-secondary" type="button" aria-haspopup="dialog" data-open-plugins hidden>Plugins</button>
       <button class="btn btn-sm btn-primary" type="button" data-new-session hidden>Nova sessão</button>
       <span class="badge" data-runner-off title="Rode node runner/src/main.js nesta máquina para abrir sessões pela Sede." hidden>executor desligado</span>
@@ -135,31 +136,41 @@
     </div>
   </div>
 </dialog>
-<dialog class="dialog plugins-dialog" id="plugins" aria-labelledby="plugins-title">
-  <div class="dialog-form">
-    <h2 class="dialog-title" id="plugins-title">Skills e plugins</h2>
-    <div class="dialog-body">
-      <p class="hq-muted">Toda sessão do Claude Code, aberta aqui ou no terminal, carrega as skills e os plugins abaixo. O que você instalar vale a partir da próxima sessão.</p>
-      <p class="plugins-status" role="status" data-plugins-status hidden></p>
-      <section class="plugins-section" aria-labelledby="plugins-office-title"><h3 id="plugins-office-title">Do escritório</h3><div data-plugins="office"></div></section>
-      <section class="plugins-section" aria-labelledby="plugins-installed-title"><h3 id="plugins-installed-title">Instalados</h3><div data-plugins="installed"></div></section>
-      <section class="plugins-section" aria-labelledby="plugins-search-title">
-        <h3 id="plugins-search-title">Instalar dos marketplaces</h3>
+<dialog class="dialog browse-dialog" id="plugins" aria-labelledby="plugins-title">
+  <div class="browse-layout">
+    <header class="browse-head"><h2 class="dialog-title" id="plugins-title">Plugins</h2><p class="browse-status" role="status" data-plugins-status></p><button class="btn btn-sm btn-secondary" type="button" data-plugins-close>Fechar</button></header>
+    <div class="plugins-panes">
+      <section class="plugins-pane" aria-labelledby="plugins-installed-title">
+        <h3 id="plugins-installed-title">Instalados</h3>
+        <p class="hq-muted">Toda sessão do Claude Code, aberta aqui ou no terminal, carrega os que estão ligados.</p>
+        <div data-plugins="installed"></div>
+      </section>
+      <section class="plugins-pane" aria-labelledby="plugins-search-title">
+        <h3 id="plugins-search-title">Descobrir</h3>
+        <div class="field"><label for="plugins-search">Buscar nos seus marketplaces</label><input class="input" id="plugins-search" type="search" autocomplete="off" placeholder="Ex.: figma, security, testes" data-plugins-search></div>
         <p class="plugins-warning">Um plugin roda código na sua máquina com as suas permissões. Instale só de quem você confia.</p>
-        <div class="field"><label for="plugins-search">Buscar plugin</label><input class="input" id="plugins-search" type="search" autocomplete="off" placeholder="Ex.: figma, segurança, testes" data-plugins-search></div>
         <div data-plugins="available"></div>
+        <details class="plugins-marketplace"><summary>Adicionar outro marketplace</summary>
+          <form data-plugins-marketplace>
+            <div class="field"><label for="plugins-marketplace">Repositório do GitHub (dono/repo) ou endereço https</label><input class="input" id="plugins-marketplace" required autocomplete="off" spellcheck="false" placeholder="dono/repo"></div>
+            <button class="btn btn-secondary" type="submit">Adicionar</button>
+          </form>
+        </details>
       </section>
-      <section class="plugins-section" aria-labelledby="plugins-marketplace-title">
-        <h3 id="plugins-marketplace-title">Adicionar marketplace</h3>
-        <form class="plugins-marketplace" data-plugins-marketplace>
-          <div class="field"><label for="plugins-marketplace">Repositório do GitHub (dono/repo) ou endereço https</label><input class="input" id="plugins-marketplace" required autocomplete="off" spellcheck="false" placeholder="dono/repo"></div>
-          <button class="btn btn-secondary" type="submit">Adicionar</button>
-        </form>
-      </section>
-      <section class="plugins-section" aria-labelledby="plugins-skills-title"><h3 id="plugins-skills-title">Suas skills</h3><p class="hq-muted">As skills da sua pasta do Claude Code também chegam a toda sessão.</p><div data-plugins="skills"></div></section>
     </div>
-    <div class="dialog-foot">
-      <button class="btn btn-secondary" type="button" data-plugins-close>Fechar</button>
+  </div>
+</dialog>
+<dialog class="dialog browse-dialog" id="toolbox" aria-labelledby="toolbox-title">
+  <div class="browse-layout">
+    <header class="browse-head"><h2 class="dialog-title" id="toolbox-title">Agentes e skills</h2><p class="browse-status" role="status" data-toolbox-status></p><button class="btn btn-sm btn-secondary" type="button" data-toolbox-close>Fechar</button></header>
+    <div class="browse-tools">
+      <div class="field"><label for="toolbox-project">Projeto</label><select class="input" id="toolbox-project" data-toolbox-project></select></div>
+      <div class="field"><label for="toolbox-search">Buscar por nome, descrição ou pasta</label><input class="input" id="toolbox-search" type="search" autocomplete="off" placeholder="Ex.: review, testes, figma" data-toolbox-search></div>
+      <div class="browse-filters" data-toolbox-filters></div>
+    </div>
+    <div class="browse-panes" data-side="list" data-toolbox-panes>
+      <nav class="browse-list" aria-label="Agentes e skills do projeto" data-toolbox-list></nav>
+      <article class="browse-page" aria-label="Item escolhido" tabindex="0" data-toolbox-page></article>
     </div>
   </div>
 </dialog>

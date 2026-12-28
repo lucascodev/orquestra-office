@@ -93,6 +93,7 @@ export function createLiveBackend({ pairingCode = null, deviceLabel = "" } = {})
     loadMemory: () => officeApi.loadMemory(),
     saveNote: (projectKey, note) => officeApi.saveNote(projectKey, note),
     forgetNote: (projectKey, id) => officeApi.forgetNote(projectKey, id),
+    loadToolbox: () => officeApi.loadToolbox(),
     listPlugins: (query) => runnerClient.listPlugins(query),
     installPlugin: (pluginId) => runnerClient.changePlugins("/plugins/install", { pluginId }),
     setPluginEnabled: (pluginId, isEnabled) => runnerClient.changePlugins(isEnabled ? "/plugins/enable" : "/plugins/disable", { pluginId }),

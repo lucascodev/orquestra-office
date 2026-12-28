@@ -80,7 +80,7 @@ function roomOfButton(button) {
 }
 
 // The floating panels around the full-window map: they read the state and tell the map where it is free to frame.
-export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, isOnThisMachine }) {
+export function createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, isOnThisMachine }) {
   const slot = (name) => hud.querySelector(`[data-slot="${name}"]`);
   const rooms = slot("rooms");
   const agentsCard = slot("agents");
@@ -321,6 +321,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
     "new-session": () => newSessionDialog.show(suggestedFolder()),
     memory: () => memoryScreen.open(),
     plugins: () => pluginsDialog.show(),
+    toolbox: () => toolboxDialog.show(focusedProjectKey),
     "frame-whole": () => {
       goToRoom(WHOLE_ROOM);
       headquarters?.element.focus();
@@ -460,6 +461,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
   });
   newSessionButton.addEventListener("click", () => newSessionDialog.show(suggestedFolder()));
   pluginsButton.addEventListener("click", () => pluginsDialog.show());
+  hud.querySelector("[data-open-toolbox]").addEventListener("click", () => toolboxDialog.show(focusedProjectKey));
   hud.querySelector("[data-open-memory]").addEventListener("click", () => memoryScreen.open());
   devicesButton.addEventListener("click", () => devicesDialog.show());
   hud.querySelector("[data-open-search]").addEventListener("click", palette.open);

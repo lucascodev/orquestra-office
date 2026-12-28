@@ -1,5 +1,6 @@
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const UNPAIRED_STATUS = 401;
+const HTTP_NOT_FOUND = 404;
 
 export class UnpairedError extends Error {
   constructor(isSecretMissing) {
@@ -18,6 +19,13 @@ async function postJson(url, body) {
 async function unpairedErrorOf(response) {
   const body = await response.json().catch(() => ({}));
   return new UnpairedError(body?.isSecretMissing === true);
+}
+
+// A route the collector does not have means it is older than the page.
+async function loadNewerList(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (response.status === HTTP_NOT_FOUND) return { isCollectorOutdated: true };
+  return response.ok ? response.json() : null;
 }
 
 export const officeApi = {
@@ -55,6 +63,7 @@ export const officeApi = {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   },
+  loadToolbox: () => loadNewerList("/api/toolbox"),
   // The answer says why a note was refused: no title or text, a full memory, or a note that is gone.
   async saveNote(projectKey, note) {
     const response = await post(`/api/projects/${encodeURIComponent(projectKey)}/memory`, note);

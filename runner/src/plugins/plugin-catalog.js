@@ -8,10 +8,10 @@ const CATALOG_TTL_MS = 10 * 60_000;
 export const PLUGIN_OUTCOME = Object.freeze({ DONE: "done", INVALID: "invalid", UNKNOWN: "unknown", FAILED: "failed" });
 
 /**
- * The plugins the page can see and change: the installed ones, a search over what the user's marketplaces offer, and the
- * user's own skills. Only a plugin the catalog lists can be installed, and changes run one at a time.
+ * The plugins the page can see and change: the installed ones and a search over what the user's marketplaces offer. Only a
+ * plugin the catalog lists can be installed, and changes run one at a time.
  */
-export function createPluginCatalog({ cli, pluginDir = "", userSkills = () => [], now = Date.now }) {
+export function createPluginCatalog({ cli, pluginDir = "", now = Date.now }) {
   let installed = [];
   let installedIds = new Set();
   let catalog = null;
@@ -49,7 +49,7 @@ export function createPluginCatalog({ cli, pluginDir = "", userSkills = () => []
     async overview(query) {
       await refreshInstalled();
       const available = (await catalogEntries()).map((entry) => availablePluginOf(entry, installedIds)).filter(Boolean);
-      return { installed, available: searchPlugins(available, query), skills: userSkills(), office: { isInstalled: installedIds.has(OFFICE_PLUGIN_ID) } };
+      return { installed, available: searchPlugins(available, query), office: { isInstalled: installedIds.has(OFFICE_PLUGIN_ID) } };
     },
 
     install: (pluginId) => change(async () => {

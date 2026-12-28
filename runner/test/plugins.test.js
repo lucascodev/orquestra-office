@@ -1,11 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createPluginCli } from "../src/claude/plugin-cli.js";
 import { createRunner } from "../src/composition.js";
-import { readUserSkills } from "../src/infra/user-skills.js";
 import { PLUGIN_OUTCOME, createPluginCatalog } from "../src/plugins/plugin-catalog.js";
 import { OFFICE_PLUGIN_ID, isMarketplaceSource, isPluginId, officePluginArgsFor, searchPlugins } from "../src/plugins/plugin-rules.js";
 import { fakeClaudeLauncher } from "./support/fake-claude-process.js";
@@ -78,12 +74,12 @@ test("the search matches every word asked, the most installed first", () => {
   assert.deepEqual(searchPlugins(plugins, "").map(({ name }) => name), ["c", "b", "a"]);
 });
 
-test("the overview lists what is installed, what can be installed, the user's skills and whether the office's plugin is in", async () => {
-  const catalog = createPluginCatalog({ cli: fakeCli({ installed: [{ id: OFFICE_PLUGIN_ID, version: "0.2.0", scope: "user", enabled: true }] }), userSkills: () => [{ name: "log-session", description: "x" }] });
+test("the overview lists what is installed, what can be installed and whether the office's plugin is in", async () => {
+  const catalog = createPluginCatalog({ cli: fakeCli({ installed: [{ id: OFFICE_PLUGIN_ID, version: "0.2.0", scope: "user", enabled: true }] }) });
   const overview = await catalog.overview("pixel");
   assert.deepEqual(overview.installed.map(({ id, isEnabled }) => [id, isEnabled]), [[OFFICE_PLUGIN_ID, true]]);
   assert.deepEqual(overview.available.map(({ id }) => id), ["aseprite@art"]);
-  assert.deepEqual([overview.office.isInstalled, overview.skills[0].name], [true, "log-session"]);
+  assert.equal(overview.office.isInstalled, true);
 });
 
 test("only a plugin the catalog lists is installed, once installed it changes the next session, and a failure is reported", async () => {
@@ -112,16 +108,6 @@ test("turning a plugin on or off needs it installed, and adding a marketplace re
   assert.equal((await catalog.addMarketplace("someone/plugins")).outcome, PLUGIN_OUTCOME.DONE);
   await catalog.overview("");
   assert.equal(cli.calls.filter(([kind]) => kind === "catalog").length, 2);
-});
-
-test("the user's skills are read by name and description from their folders, and a missing folder means none", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "runner-skills-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  mkdirSync(join(dir, "log-session"));
-  writeFileSync(join(dir, "log-session", "SKILL.md"), "---\nname: log-session\ndescription: \"Registra a sessão\"\n---\n# corpo");
-  mkdirSync(join(dir, "sem-arquivo"));
-  assert.deepEqual(readUserSkills(dir), [{ name: "log-session", description: "Registra a sessão" }]);
-  assert.deepEqual(readUserSkills(join(dir, "nada")), []);
 });
 
 test("the plugin routes need the runner's token and answer with the catalog", async () => {

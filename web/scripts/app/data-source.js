@@ -59,6 +59,7 @@ export function createDataSource(onState) {
     loadMemory: async () => backend.loadMemory(),
     saveNote: async (projectKey, note) => backend.saveNote(projectKey, note),
     forgetNote: async (projectKey, id) => backend.forgetNote(projectKey, id),
+    loadToolbox: async () => backend.loadToolbox(),
     listPlugins: async (query) => backend.listPlugins(query),
     installPlugin: async (pluginId) => backend.installPlugin(pluginId),
     setPluginEnabled: async (pluginId, isEnabled) => backend.setPluginEnabled(pluginId, isEnabled),

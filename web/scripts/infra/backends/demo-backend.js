@@ -8,6 +8,7 @@ import { createDemoAsker } from "../demo/demo-requests.js";
 import { demoStressState } from "../demo/demo-stress.js";
 import { demoHistory, demoTerminal } from "../demo/demo-terminal.js";
 import { demoThemesState } from "../demo/demo-themes.js";
+import { demoToolbox } from "../demo/demo-toolbox.js";
 import { demoState, queueDemoMessage, resolveDemoRequest, tickDemo } from "../demo/demo-world.js";
 
 const DEMO_TICK_MS = 4_000;
@@ -108,7 +109,8 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
       publish();
       return isForgotten;
     },
-    listPlugins: async () => demoPlugins(),
+    loadToolbox: async () => demoToolbox(world.projects, Date.now()),
+    listPlugins: async (query) => demoPlugins(query),
     installPlugin: demoPluginChange,
     setPluginEnabled: demoPluginChange,
     addMarketplace: demoPluginChange,

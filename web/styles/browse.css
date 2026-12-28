@@ -1,4 +1,4 @@
-/* The screens that list what a project has: its notes, in a list beside the page of the one open. Colors come from the tokens only. */
+/* The screens that list what a project has: agents and skills, and plugins. Colors come from the tokens only. */
 .browse-dialog { width: min(1180px, calc(100vw - 32px)); height: min(88dvh, 880px); }
 .browse-layout { display: flex; flex-direction: column; height: 100%; }
 .browse-head { display: flex; align-items: baseline; gap: var(--space-5); padding: var(--space-6); }
@@ -35,6 +35,19 @@
 .browse-dialog mark { border-radius: 2px; background: color-mix(in srgb, var(--warning) 32%, transparent); color: inherit; }
 .browse-back { display: none; margin-bottom: var(--space-5); }
 
+/* One agent or skill: what it does, when it applies and how to call it. */
+.kind-mark { flex: none; font-size: 11px; font-weight: 400; color: var(--info); }
+.kind-mark[data-kind="skill"] { color: var(--success); }
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-bottom: var(--space-6); }
+.guide-head h3 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.guide-head .kind-mark { font-size: 12px; }
+.browse-page > p, .guide-part p { max-width: 68ch; font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+.guide-part { margin-bottom: var(--space-6); }
+.guide-part h4 { margin: 0 0 var(--space-2); color: var(--muted); font-size: 12px; font-weight: 600; }
+.guide-part .browse-place, .guide-part .hq-muted { font-size: 13px; }
+.guide-call { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); max-width: 68ch; margin-bottom: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-canvas); }
+.guide-call code { font: 13px var(--font-mono); overflow-wrap: anywhere; }
+
 /* One text, set to be read: a measure that does not tire, and headings that stand apart. */
 .doc-text.md { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 .doc-text.md > :not(table, pre) { max-width: 74ch; }
@@ -53,6 +66,35 @@
 .doc-text.md :is(th, td) { padding: var(--space-3) var(--space-5); vertical-align: top; }
 .doc-text.md th { font-weight: 600; }
 
+.plugins-panes { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.9fr); flex: 1; min-height: 0; border-top: 1px solid var(--border-strong); }
+.plugins-pane { display: flex; flex-direction: column; gap: var(--space-5); overflow: auto; padding: var(--space-6); }
+.plugins-pane + .plugins-pane { border-left: 1px solid var(--border-strong); background: var(--bg-surface); }
+.plugins-pane h3 { font-size: 14px; font-weight: 600; }
+.plugins-warning { padding: var(--space-4) var(--space-5); border: 1px solid var(--warning-border); border-radius: var(--radius-md); background: var(--warning-bg); font-size: 12px; }
+.plugin-list, .plugin-cards, .plugin-more ul { margin: 0; padding: 0; list-style: none; }
+.plugin-row { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--border-strong); }
+.plugin-row:first-child { border-top: 0; padding-top: 0; }
+.plugin-head { display: flex; align-items: center; gap: var(--space-4); overflow-wrap: anywhere; }
+.plugin-head b, .plugin-card b { font-weight: 600; }
+.plugin-row.is-off b { color: var(--muted); }
+.plugin-about { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.plugin-more { font-size: 12px; }
+.plugin-more summary, .plugins-marketplace summary { color: var(--muted); cursor: pointer; }
+.plugin-more summary:hover, .plugins-marketplace summary:hover { color: var(--text); }
+.plugin-more ul { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) 0 0 var(--space-5); }
+.text-link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.switch { position: relative; flex: none; width: 34px; height: 20px; margin-left: auto; padding: 0; border: 1px solid var(--border-control); border-radius: var(--radius-full); background: var(--bg-raised); transition: background var(--duration-fast) var(--easing-standard); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: translate var(--duration-fast) var(--easing-standard); }
+.switch[aria-checked="true"] { border-color: var(--accent); background: var(--accent); }
+.switch[aria-checked="true"]::after { background: var(--on-accent); translate: 14px 0; }
+.switch[aria-busy] { opacity: 0.5; }
+.plugin-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-5); margin-top: var(--space-4); }
+.plugin-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.plugin-description { flex: 1; font-size: 13px; }
+.plugin-card-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); }
+.plugins-marketplace form { display: flex; align-items: flex-end; gap: var(--space-4); margin-top: var(--space-4); }
+.plugins-marketplace .field { flex: 1; }
+
 @media (max-width: 719px) {
   .browse-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
   .browse-head { padding: var(--space-5); }
@@ -63,5 +105,8 @@
   .browse-layout:has(.browse-panes[data-side="page"]) .browse-tools { display: none; }
   .browse-page { padding: var(--space-6) var(--space-5); }
   .browse-back { display: inline-flex; }
-  .chip, .browse-head .btn { height: 36px; }
+  .chip, .browse-head .btn, .plugin-card .btn { height: 36px; }
+  .plugins-panes { display: block; overflow: auto; }
+  .plugins-pane { overflow: visible; padding: var(--space-5); }
+  .plugins-pane + .plugins-pane { border-left: 0; border-top: 1px solid var(--border-strong); }
 }

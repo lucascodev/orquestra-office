@@ -13,6 +13,7 @@ import { createFrameMeter } from "./frame-meter.js";
 import { createHeadquartersPage } from "./headquarters-page.js";
 import { createNewSessionDialog } from "./new-session-dialog.js";
 import { reloadOnPairingLink, takePairingCode } from "./pairing-code.js";
+import { createToolboxDialog } from "./toolbox-dialog.js";
 
 const MODE_PARAM = "modo";
 const DEMO_MODE = "demo";
@@ -51,8 +52,11 @@ const devicesDialog = createDevicesDialog({ dialog: document.getElementById("dev
 // The memory and plugins screens announce through the page, which exists only once they are built: page is read when they speak.
 const announce = (text) => page.announce(text);
 const memoryScreen = createMemoryScreen({ dialog: document.getElementById("memory"), control: source, announce, officeProjects: () => page.officeProjects() });
-const pluginsDialog = createPluginsDialog({ dialog: document.getElementById("plugins"), control: source, announce });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+const toolboxDialog = createToolboxDialog({ dialog: document.getElementById("toolbox"), control: source });
+const pluginsDialog = createPluginsDialog({
+  dialog: document.getElementById("plugins"), control: source, announce, onSeeContents: (pluginName) => toolboxDialog.show(null, { pluginName }),
+});
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });
