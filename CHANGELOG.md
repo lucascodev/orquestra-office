@@ -63,6 +63,7 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Fixed
 
+- **Names piled up at the corner of the map.** When the map opened, a new agent arrived or the room names changed, the names showed at the top left of the screen before jumping to their place.
 - **The tabs of the agent sheet disappeared under a long plan.** With a plan taller than the sheet, the row of tabs was squeezed until none could be clicked.
 - **The Today tab ran off the side on a phone.** The hidden table that describes the chart to screen readers widened the page.
 - **The office page has its icon.** The browser asked for one that did not exist.

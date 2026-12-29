@@ -66,6 +66,16 @@ function useWiderLetters() {
   });
 }
 
+// Runs before the page: keeps the names of the map that could be seen before having a place, which is the corner of the screen.
+function noteNamesWithoutPlace() {
+  window.namesWithoutPlace = [];
+  const isName = (node) => node.matches?.(".name-tag, .area-label");
+  new MutationObserver((changes) => {
+    const added = changes.flatMap(({ addedNodes }) => [...addedNodes]);
+    window.namesWithoutPlace.push(...added.filter((node) => isName(node) && !node.hidden && !node.style.left).map((node) => node.textContent));
+  }).observe(document, { childList: true, subtree: true });
+}
+
 describe("the office page in a real browser", { skip }, () => {
   let office;
   let browser;
@@ -93,6 +103,11 @@ describe("the office page in a real browser", { skip }, () => {
     const colors = await countMapColors(page);
     assert.ok(colors >= MIN_MAP_COLORS, `the map has only ${colors} colours`);
   }));
+
+  test("no name of the map shows at the corner before having its place", () => withPage(undefined, async (page) => {
+    await page.waitFor("the names in place", () => document.querySelector(".name-tag:not([hidden])")?.style.left && document.querySelector(".area-label:not([hidden])")?.style.left);
+    assert.deepEqual(await page.evaluate(() => window.namesWithoutPlace), []);
+  }, { beforeLoad: noteNamesWithoutPlace }));
 
   test("opens an agent's sheet and closes it with Esc", () => withPage(undefined, async (page) => {
     await page.click(FIRST_AGENT);

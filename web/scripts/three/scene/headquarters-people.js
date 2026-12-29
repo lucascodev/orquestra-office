@@ -30,6 +30,7 @@ const COMPACT_BUBBLE = "compact";
 function createFigurantTag(text) {
   const tag = document.createElement("span");
   tag.className = "name-tag is-figurant";
+  tag.hidden = true;
   tag.textContent = text;
   return tag;
 }
