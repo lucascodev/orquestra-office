@@ -13,7 +13,7 @@ const OFFICE_PAGE = "index.html";
 const CHARSET_META = /<meta charset="utf-8">/i;
 
 const PUBLISHED_SITE_ENTRIES = ["index.html", "en", "styles", "scripts", "assets"];
-const PUBLISHED_WEB_ENTRIES = ["index.html", "scripts", "styles", "vendor"];
+const PUBLISHED_WEB_ENTRIES = ["index.html", "favicon.svg", "scripts", "styles", "vendor"];
 const TEXT_EXTENSIONS = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".txt", ".xml"]);
 
 const UNRESOLVED_PLACEHOLDERS = ["OWNER"];

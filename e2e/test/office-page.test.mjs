@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { after, before, describe, test } from "node:test";
+import { launchBrowser } from "../support/browser.mjs";
+import { findChrome } from "../support/chrome-path.mjs";
+import { countMapColors, findOverflow, openDemoOffice, PHONE, waitUntilClosed, waitUntilOpen } from "../support/office-page.mjs";
+import { startOffice } from "../support/office-server.mjs";
+
+const MIN_MAP_COLORS = 500;
+const DIALOGS = [
+  { name: "search", dialog: '[data-slot="search"]', opener: "[data-open-search]" },
+  { name: "memory", dialog: "#memory", opener: "[data-open-memory]", closer: "[data-memory-close]" },
+  { name: "documentation", dialog: "#library", opener: "[data-open-library]", closer: "[data-library-close]" },
+  { name: "agents and skills", dialog: "#toolbox", opener: "[data-open-toolbox]", closer: "[data-toolbox-close]" },
+  { name: "shortcuts", dialog: "#shortcuts", opener: '[data-camera="shortcuts"]', closer: "[data-shortcuts-close]" },
+];
+const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
+const PHONE_DIALOGS = DIALOGS.filter(({ name }) => name === "documentation" || name === "agents and skills");
+const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
+
+const chromePath = findChrome();
+const isOptional = !process.env.CI;
+const skip = !chromePath && isOptional ? "Chrome not found: set CHROME_PATH to run the browser tests" : false;
+
+describe("the office page in a real browser", { skip }, () => {
+  let office;
+  let browser;
+
+  before(async () => {
+    assert.ok(chromePath, "Chrome not found: on CI the browser tests must run");
+    office = await startOffice();
+    browser = await launchBrowser(chromePath);
+  });
+
+  after(() => Promise.all([browser?.close(), office?.stop()]));
+
+  async function withPage(viewport, check) {
+    const page = await openDemoOffice({ browser, office, viewport });
+    try {
+      await check(page);
+      assert.deepEqual(page.problems(), [], "the page had errors");
+    } finally {
+      await page.close();
+    }
+  }
+
+  test("draws the 3D map", () => withPage(undefined, async (page) => {
+    await page.waitFor("the map canvas", () => document.querySelector("#office canvas") !== null);
+    const colors = await countMapColors(page);
+    assert.ok(colors >= MIN_MAP_COLORS, `the map has only ${colors} colours`);
+  }));
+
+  test("opens an agent's sheet and closes it with Esc", () => withPage(undefined, async (page) => {
+    await page.click(FIRST_AGENT);
+    const title = await page.waitFor("the agent's sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
+    const agentText = await page.evaluate((selector) => document.querySelector(selector).textContent, FIRST_AGENT);
+    assert.ok(agentText.includes(title), `the sheet shows "${title}", the button says "${agentText}"`);
+    await page.press("Escape");
+    await page.waitFor("the drawer to close", () => document.querySelector('[data-slot="drawer"]').hidden);
+  }));
+
+  test("opens and closes every dialog", () => withPage(undefined, async (page) => {
+    for (const { dialog, opener, closer } of DIALOGS) {
+      await page.click(opener);
+      await waitUntilOpen(page, dialog);
+      if (closer) await page.click(closer);
+      else await page.press("Escape");
+      await waitUntilClosed(page, dialog);
+    }
+  }));
+
+  test("fits a phone without going over the sides", () => withPage(PHONE, async (page) => {
+    assert.deepEqual(await findOverflow(page), [], "the map screen");
+    await page.click("[data-sheet-toggle]");
+    for (const tab of PHONE_TABS) {
+      await page.click(`[data-tab="${tab}"]`);
+      assert.deepEqual(await findOverflow(page), [], `the ${tab} tab`);
+    }
+    await page.click('[data-tab="accounts"]');
+    for (const { name, dialog, opener, closer } of PHONE_DIALOGS) {
+      await page.click(opener);
+      await waitUntilOpen(page, dialog);
+      assert.deepEqual(await findOverflow(page), [], `the ${name} dialog`);
+      await page.click(closer);
+      await waitUntilClosed(page, dialog);
+    }
+    await page.click('[data-tab="agents"]');
+    await page.click(FIRST_AGENT);
+    await page.waitFor("the agent's sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title') !== null);
+    assert.deepEqual(await findOverflow(page), [], "the agent's sheet");
+  }));
+});

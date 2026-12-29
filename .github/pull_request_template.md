@@ -25,6 +25,9 @@ Tests for the packages you touched, run locally and passing:
 - [ ] `npm test` in `collector/` (collector)
 - [ ] `npm test` in `runner/` (runner)
 - [ ] `node --test hooks/test/*.test.mjs` (hooks)
+- [ ] `node --test cli/test/*.test.mjs` (command)
+- [ ] `node --test mod/orquestra-office/test/*.test.mjs` (Claude Code plugin)
+- [ ] `node --test e2e/test/*.test.mjs` (office page in Chrome)
 
 Project rules:
 

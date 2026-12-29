@@ -102,7 +102,7 @@ README images live in `docs/images/`. Always take them with `?modo=demo`, which 
 
 ## Tests
 
-There are six packages, each with its own suite. Run the suite of the package you changed and, before opening the pull request, all of them:
+There are eight packages, each with its own suite. Run the suite of the package you changed and, before opening the pull request, all of them:
 
 ```powershell
 node --test site/test/*.test.mjs
@@ -114,14 +114,18 @@ npm test
 cd ..
 node --test hooks/test/*.test.mjs
 node --test cli/test/*.test.mjs
+node --test mod/orquestra-office/test/*.test.mjs
+node --test e2e/test/*.test.mjs
 ```
 
-The commands are the same in PowerShell and bash. The CI workflow (`.github/workflows/ci.yml`) runs the six suites on Node 22 for every pull request and every push to `main`.
+The commands are the same in PowerShell and bash. The CI workflow (`.github/workflows/ci.yml`) runs the eight suites on Node 22 for every pull request and every push to `main`.
 
 - `web/test` covers the behavior rules of the characters, the Sede (HQ), terminal formatting and the contract between the live backend and the demo backend, without a browser.
 - `hooks/test` runs the installers with `CLAUDE_CONFIG_DIR` and `CODEX_HOME` in a temporary folder, and the hooks against a fake office on `127.0.0.1`. It does not touch your configuration.
 - `cli/test` covers `node orquestra.mjs` without running Docker or an installer: stand-ins take the place of the programs, in temporary folders.
 - `collector/test` and `runner/test` start servers on free `127.0.0.1` ports.
+- `mod/orquestra-office/test` covers the office plugin, against a fake office.
+- `e2e/test` opens the demo office in a real Chrome, without a window, served by the collector: the 3D map, the agent sheet, every dialog, the phone width and no error in the console. It needs Google Chrome installed, or `CHROME_PATH` with its path. Without it the suite is skipped on your machine and fails on CI.
 
 ## Code rules
 

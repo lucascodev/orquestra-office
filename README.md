@@ -253,7 +253,7 @@ Pair the phone with the QR code (Devices (Aparelhos), then Pair device (Parear a
 
 ## Development
 
-The project has no npm dependencies and the page has no build step. There are six test suites, and CI runs all of them on Node 22 for every pull request and every push to `main`:
+The project has no npm dependencies and the page has no build step. There are eight test suites, and CI runs all of them on Node 22 for every pull request and every push to `main`:
 
 ```bash
 node --test site/test/*.test.mjs
@@ -265,6 +265,8 @@ npm test
 cd ..
 node --test hooks/test/*.test.mjs
 node --test cli/test/*.test.mjs
+node --test mod/orquestra-office/test/*.test.mjs
+node --test e2e/test/*.test.mjs
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the office locally with sample data, the layered architecture, the code rules and the commit format.

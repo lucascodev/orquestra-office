@@ -1,0 +1,57 @@
+export const PHONE = Object.freeze({ width: 390, height: 844, isPhone: true });
+
+const DEMO_PATH = "/?modo=demo";
+
+/** The office in demo mode, once the agents are listed. */
+export async function openDemoOffice({ browser, office, viewport }) {
+  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport });
+  await page.waitFor("the demo agents", () => document.querySelector('[data-slot="agents"] [data-agent]') !== null);
+  return page;
+}
+
+export const waitUntilOpen = (page, dialog) =>
+  page.waitFor(`${dialog} to open`, (selector) => document.querySelector(selector).open, dialog);
+export const waitUntilClosed = (page, dialog) =>
+  page.waitFor(`${dialog} to close`, (selector) => !document.querySelector(selector).open, dialog);
+
+/** How many different colours the map has, without the panels over it. A map that was not drawn has one or two. */
+export async function countMapColors(page) {
+  await page.evaluate(() => { document.querySelector(".hq-hud").style.visibility = "hidden"; });
+  const image = await page.screenshot();
+  await page.evaluate(() => { document.querySelector(".hq-hud").style.visibility = ""; });
+  return page.evaluate(async (data) => {
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${data}`;
+    await picture.decode();
+    const canvas = new OffscreenCanvas(picture.width, picture.height);
+    const context = canvas.getContext("2d");
+    context.drawImage(picture, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, picture.width, picture.height);
+    return new Set(new Uint32Array(pixels.buffer)).size;
+  }, image);
+}
+
+/** What sticks out of the sides of the screen, or of the open dialog when there is one. */
+export function findOverflow(page) {
+  return page.evaluate(() => {
+    const TOLERANCE_PX = 1;
+    const root = document.querySelector("dialog[open]") ?? document.querySelector(".hq-hud");
+    const isShown = (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".sr-only");
+    const nameOf = (element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`;
+    // Inside something that scrolls or clips sideways, being wider is not a problem of the screen.
+    function isClipped(element) {
+      for (let parent = element.parentElement; parent && parent !== root; parent = parent.parentElement) {
+        if (getComputedStyle(parent).overflowX !== "visible") return true;
+      }
+      return false;
+    }
+    const sticksOut = [root, ...root.querySelectorAll("*")].filter((element) => {
+      const { left, right, width } = element.getBoundingClientRect();
+      const isOutside = width > 0 && (left < -TOLERANCE_PX || right > window.innerWidth + TOLERANCE_PX);
+      return isOutside && isShown(element) && !isClipped(element);
+    });
+    const isPageWide = document.documentElement.scrollWidth > window.innerWidth + TOLERANCE_PX;
+    const isRootWide = root.scrollWidth > root.clientWidth + TOLERANCE_PX;
+    return [...(isPageWide ? ["page"] : []), ...(isRootWide ? [`${nameOf(root)} scrolls`] : []), ...sticksOut.map(nameOf)];
+  });
+}

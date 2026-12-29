@@ -42,6 +42,7 @@ function eventRow(event) {
     </div>`;
 }
 
+// The hidden table is inside a box because a table grows to its text and would widen the page on a phone.
 export function renderDayTimeline(day, latestEvent = null) {
   if (!day) return `${NO_DATA}${eventRow(latestEvent)}`;
   const now = `${twoDigits(day.nowAt.hour)}:${twoDigits(day.nowAt.minute)}`;
@@ -54,7 +55,7 @@ export function renderDayTimeline(day, latestEvent = null) {
     </div>
     <div class="hq-bars" style="--hours:${day.hours.length}" aria-hidden="true">${day.hours.map(barOf).join("")}<span class="hq-now" style="--at:${percentOf(day.nowAt.position)}"></span></div>
     <div class="hq-axis" aria-hidden="true">${ticks}<span class="is-now" style="--at:${percentOf(day.nowAt.position)}">agora ${now}</span></div>
-    <table class="sr-only"><caption>Agentes trabalhando em média e pedidos que esperaram você, por hora</caption>
+    <div class="sr-only"><table><caption>Agentes trabalhando em média e pedidos que esperaram você, por hora</caption>
       <thead><tr><th scope="col">Hora</th><th scope="col">Agentes trabalhando</th><th scope="col">Pedidos</th></tr></thead>
-      <tbody>${day.hours.filter((hour) => hour.isPast || hour.isNow).map(hourRow).join("")}</tbody></table>${eventRow(latestEvent)}`;
+      <tbody>${day.hours.filter((hour) => hour.isPast || hour.isNow).map(hourRow).join("")}</tbody></table></div>${eventRow(latestEvent)}`;
 }
