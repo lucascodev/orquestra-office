@@ -9,6 +9,7 @@ const DEFAULT_ORIGINS = "http://orquestra.localhost:8420,http://localhost:8420,h
 const DEFAULT_CLAUDE_COMMAND = "claude";
 const SHUTDOWN_GRACE_MS = 6_000;
 const DEFAULT_SECRET_FILE = join(homedir(), ".orquestra-office", "secret");
+const DEFAULT_CLAUDE_DIR = join(homedir(), ".claude");
 const OFFICE_PLUGIN_DIR = fileURLToPath(new URL("../../mod/orquestra-office", import.meta.url));
 
 const port = Number(process.env.OFFICE_RUNNER_PORT) || DEFAULT_PORT;
@@ -18,6 +19,7 @@ const runner = createRunner({
   allowedOrigins,
   claude: { command: process.env.CLAUDE_BIN || DEFAULT_CLAUDE_COMMAND, model: process.env.OFFICE_RUNNER_MODEL ?? "" },
   secretFile: process.env.OFFICE_SECRET_FILE || DEFAULT_SECRET_FILE,
+  claudeDir: process.env.CLAUDE_CONFIG_DIR || DEFAULT_CLAUDE_DIR,
   officePluginDir: OFFICE_PLUGIN_DIR,
 });
 

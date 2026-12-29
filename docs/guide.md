@@ -229,8 +229,16 @@ The install command, `node orquestra.mjs`, already starts it in the background, 
 
 - It is Claude Code in non-interactive mode, not the terminal UI: there are no slash commands and no Claude Code interface, only the conversation.
 - The runner listens on `127.0.0.1:8421` and only serves requests that carry one of its tokens. A paired page gets the token on its own: it asks the runner for a challenge, the collector signs the challenge with the secret, and the runner exchanges the signature for a 12-hour token. Any other process on the machine, without the secret, cannot open a session or send a message.
-- Variables: `OFFICE_RUNNER_PORT`, `OFFICE_ORIGINS`, `CLAUDE_BIN`, `OFFICE_RUNNER_MODEL` and `OFFICE_SECRET_FILE` (default `~/.orquestra-office/secret`).
-- Sessions opened by the runner end when the runner stops.
+- Variables: `OFFICE_RUNNER_PORT`, `OFFICE_ORIGINS`, `CLAUDE_BIN`, `OFFICE_RUNNER_MODEL`, `OFFICE_SECRET_FILE` (default `~/.orquestra-office/secret`) and `CLAUDE_CONFIG_DIR`, the same one Claude Code uses, if your folder is not `~/.claude`.
+- Sessions opened by the runner end when the runner stops. You can go on with each one later, as described below.
+
+### Going on with a closed conversation
+
+With the folder filled in, the New session (Nova sessão) screen lists its recent conversations, up to 20, with the title, when it was and the git branch. Choose one, write the next message and click Continue conversation (Continuar conversa): Claude Code resumes the same session, with everything it already knew.
+
+- Conversations from the terminal, from VS Code and from the office are all there. Codex ones are not.
+- A conversation that is open now (aberta agora) shows in the list but cannot be chosen, so that two processes never write to the same record. If it is in the office, See sheet (Ver ficha) takes you to the agent.
+- The list only shows conversations that started in the folder you gave. One that started in a subfolder shows when you give the subfolder.
 
 ## Usage, tokens and cost
 

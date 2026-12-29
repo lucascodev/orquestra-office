@@ -54,6 +54,8 @@ const source = createDataSource((state) => page.receive(state));
 const newSessionDialog = createNewSessionDialog({
   dialog: document.getElementById("new-session"),
   control: source,
+  hasAgent: (agentKey) => page.hasAgent(agentKey),
+  onSeeAgent: (agentKey) => page.openAgentFromMap(agentKey),
   onOpened: (session) => page.awaitAgent(agentKeyOfSession(session)),
 });
 const devicesDialog = createDevicesDialog({ dialog: document.getElementById("devices"), control: source });

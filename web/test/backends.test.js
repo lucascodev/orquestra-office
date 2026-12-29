@@ -5,7 +5,7 @@ import { createDemoBackend } from "../scripts/infra/backends/demo-backend.js";
 import { createLiveBackend } from "../scripts/infra/backends/live-backend.js";
 
 const BACKEND_METHODS = [
-  "addMarketplace", "closeProject", "decide", "forgetNote", "installPlugin", "interruptSession", "listDevices", "listPlugins", "loadChanges", "loadDoc", "loadHistory", "loadJournal", "loadLibrary", "loadMemory", "loadPlan", "loadToolbox", "openSession",
+  "addMarketplace", "closeProject", "decide", "forgetNote", "installPlugin", "interruptSession", "listDevices", "listPlugins", "loadChanges", "loadDoc", "loadHistory", "loadJournal", "loadLibrary", "loadMemory", "loadPlan", "loadRecentSessions", "loadToolbox", "openSession",
   "pairDevice", "revokeDevice", "saveNote", "searchDocs", "sendMessage", "setPluginEnabled", "setSessionOption", "setTemplate", "start", "stopSession", "uploadAttachment", "watchTerminal",
 ];
 const LIVE_SESSION = { id: "run-1", sessionId: "a1", cwd: "c:/demo", status: "working" };

@@ -4,8 +4,9 @@ import { SESSION_OPTION } from "./session-options.js";
 
 const ENTRY_LIMIT = 400;
 
-export function createSession({ cwd, startProcess, now = Date.now }) {
-  const state = { id: randomUUID(), sessionId: null, cwd, status: "starting", startedAt: now(), endedAt: null, entries: [], partial: "", model: null, mode: null };
+// A resumed session keeps the id of its record, so it is known before Claude Code says it.
+export function createSession({ cwd, resume = null, startProcess, now = Date.now }) {
+  const state = { id: randomUUID(), sessionId: resume, cwd, status: "starting", startedAt: now(), endedAt: null, entries: [], partial: "", model: null, mode: null };
   const listeners = new Set();
   const sessionWaiters = new Set();
 
@@ -53,7 +54,7 @@ export function createSession({ cwd, startProcess, now = Date.now }) {
     sessionWaiters.clear();
   }
 
-  const process = startProcess({ cwd, onChange: apply, onExit: end });
+  const process = startProcess({ cwd, resume, onChange: apply, onExit: end });
 
   function send(text) {
     if (isEnded()) return false;

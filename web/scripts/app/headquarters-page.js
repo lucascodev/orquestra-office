@@ -196,6 +196,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   return {
     receive, announce, clockNow, cameraMovedByHand, showFollowing,
+    hasAgent: (agentKey) => Boolean(agentOf(agentKey)),
     awaitAgent: drawer.awaitAgent, openAgentFromMap: (agentKey) => openAgentFromMap(agentKey),
     pointAtAgent: peek.point, desktopOf: screens.desktopOf, lookAtScreens: screens.look, showView: camera.showView,
     openIslandFromMap: (projectKey) => goToRoom({ kind: "project", id: projectKey }, headquarters?.element),

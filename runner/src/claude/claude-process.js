@@ -8,12 +8,14 @@ const STOP_GRACE_MS = 5_000;
 
 const NO_EXTRA_ARGS = () => [];
 
+export const claudeArgsOf = ({ model = "", extra = [], resume = null }) => [
+  ...STREAM_ARGS, ...(model ? ["--model", model] : []), ...extra, ...(resume ? ["--resume", resume] : []),
+];
+
 // extraArgs is asked at every start, so a plugin installed while the runner is up changes the next session.
 export function createClaudeLauncher({ command = "claude", model = "", extraArgs = NO_EXTRA_ARGS } = {}) {
-  const baseArgs = model ? [...STREAM_ARGS, "--model", model] : STREAM_ARGS;
-
-  return function startClaudeProcess({ cwd, onChange, onExit }) {
-    const child = spawn(command, [...baseArgs, ...extraArgs()], { cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+  return function startClaudeProcess({ cwd, resume = null, onChange, onExit }) {
+    const child = spawn(command, claudeArgsOf({ model, extra: extraArgs(), resume }), { cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     let stderrTail = "";
     let hasExited = false;
     let controlRequests = 0;

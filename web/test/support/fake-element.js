@@ -7,6 +7,7 @@ export function fakeElement() {
     querySelector: () => null,
     querySelectorAll: () => [],
     addEventListener(type, handler) { this.handlers[type] = handler; },
+    setAttribute() {},
     focus() { this.focusCount += 1; },
   };
 }

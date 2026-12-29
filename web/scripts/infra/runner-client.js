@@ -52,9 +52,18 @@ export const runnerClient = {
       return null;
     }
   },
-  async openSession(cwd, prompt) {
+  // null when the runner did not answer or is older than the list.
+  async listRecentSessions(cwd) {
     try {
-      const response = await post("/sessions", { cwd, prompt });
+      const response = await authorized((headers) => fetch(`${RUNNER_URL}/sessions/recent?cwd=${encodeURIComponent(cwd)}`, { cache: "no-store", headers }));
+      return response.ok ? (await response.json()).sessions : null;
+    } catch {
+      return null;
+    }
+  },
+  async openSession(cwd, prompt, resume = null) {
+    try {
+      const response = await post("/sessions", { cwd, prompt, resume });
       const body = await response.json();
       return response.ok ? { session: body.session } : { error: body.error ?? NO_ANSWER };
     } catch {

@@ -7,6 +7,7 @@ import { demoDoc, demoDocCounts, demoLibrary, searchDemoDocs } from "../demo/dem
 import { createDemoMemory } from "../demo/demo-memory.js";
 import { demoPluginChange, demoPlugins } from "../demo/demo-plugins.js";
 import { demoPlanDocument } from "../demo/demo-plans.js";
+import { demoRecentSessions } from "../demo/demo-recent-sessions.js";
 import { createDemoAsker } from "../demo/demo-requests.js";
 import { demoStressState } from "../demo/demo-stress.js";
 import { demoHistory, demoTerminal } from "../demo/demo-terminal.js";
@@ -99,6 +100,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     loadChanges: async (agent) => demoChangesOf(agent.key, Date.now()),
     closeProject,
     openSession: async () => ({ error: DEMO_ONLY }),
+    loadRecentSessions: async (cwd) => demoRecentSessions(cwd, Date.now()),
     watchTerminal,
     interruptSession: async () => false,
     stopSession: async () => false,
