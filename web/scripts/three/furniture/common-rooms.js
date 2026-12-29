@@ -3,45 +3,27 @@ import { hashOf, pickWith, rng } from "../../domain/shared/seeded-random.js";
 import { box, cyl, group, shade } from "../kit.js";
 import { chair } from "./furniture.js";
 import { pixelLettering } from "./monument-sign.js";
-import { cabinet, DARK, HANDLE, plant, rug } from "./parts.js";
+import { DIRECTOR_ROOM_DECOR, furnishDirectorRoom } from "./director-room.js";
+import { furnishLibrary, LIBRARY_DECOR } from "./library.js";
+import { cabinet, centerOf, DARK, FACING, HANDLE, legs, METAL, mug, plant, rug, tableTop } from "./parts.js";
+import { furnishServerRoom, SERVER_ROOM_DECOR } from "./server-room.js";
+import { vendingMachine } from "./vending-machine.js";
+import { WALL_DECOR } from "./wall-decor.js";
 
 const { furniture: COLORS, accent: ACCENT } = HEADQUARTERS_PALETTE;
-const FACING = { front: 0, back: Math.PI, east: Math.PI / 2, west: -Math.PI / 2 };
 const TOP = 0.05;
-const LEG = 0.06;
-const LEG_INSET = 0.08;
-const METAL = "#8a96a3";
 const WHITE = "#ffffff";
 const PAPER = "#f4f1e6";
 const SCREEN_ON = "#bfe6ff";
-const MUG_RADIUS = 0.04;
-const MUG_HEIGHT = 0.09;
 const PLANT_SIZE_PER_HEIGHT = 1.25;
 const MARKERS = ["#5b8cff", "#f07a4a", "#47e09b"];
 const CUPS = ["#ffffff", "#e85a3a", "#3a6ab0"];
 const LOUNGE_RUG = { x: 20.8, z: 0.7, w: 4, d: 3.9, color: "#d9b98f" };
-const CORRIDOR_RUNNER = { x: 0.6, z: 6.55, w: 24.8, d: 0.9, color: "#cfc4ae" };
+const CORRIDOR_RUNNER = { x: 0.6, z: 6.55, w: 31.8, d: 0.9, color: "#cfc4ae" };
 const LOUNGE_FRAMES = [[21.2, 1.25, 0.6, 0.7], [22.1, 1.4, 0.5, 0.5], [22.9, 1.2, 0.8, 0.8]];
 const FRAME_ART = ["#3a6ab0", "#e3c13b", "#47b85e"];
 const BACK_WALL_FACE = 0.2;
 const GAMES_NEON = { x: 14.4, w: 4.2, y: 2.05 };
-
-const centerOf = ({ x, z, w, d }) => [x + w / 2, z + d / 2];
-
-function legs(parent, { x, z, w, d }, height, color) {
-  for (const [lx, lz] of [[x + LEG_INSET, z + LEG_INSET], [x + w - LEG_INSET - LEG, z + LEG_INSET], [x + LEG_INSET, z + d - LEG_INSET - LEG], [x + w - LEG_INSET - LEG, z + d - LEG_INSET - LEG]]) {
-    box(parent, [LEG, height, LEG], [lx, 0, lz], color);
-  }
-}
-
-function tableTop(parent, item, color) {
-  box(parent, [item.w, TOP, item.d], [item.x, item.height - TOP, item.z], color);
-  legs(parent, item, item.height - TOP, METAL);
-}
-
-function mug(parent, x, y, z, color) {
-  cyl(parent, MUG_RADIUS, MUG_HEIGHT, [x, y, z], color);
-}
 
 function laptop(parent, x, y, z, isOpen) {
   box(parent, [0.32, 0.02, 0.22], [x, y, z], "#c9ced6");
@@ -219,7 +201,8 @@ function waterCooler(parent, item) {
 
 const DECOR = {
   meetingTable, chair: seatChair, whiteboard, coffeeCounter, fridge, highTable, window: backWallWindow, pingpongTable, arcade, puff,
-  sofa, coffeeTable, plant: pottedPlant, receptionCounter, sign: receptionSign, bench, waterCooler,
+  sofa, coffeeTable, plant: pottedPlant, receptionCounter, sign: receptionSign, bench, waterCooler, vendingMachine,
+  ...SERVER_ROOM_DECOR, ...DIRECTOR_ROOM_DECOR, ...LIBRARY_DECOR, ...WALL_DECOR,
 };
 
 function loungeWall(parent) {
@@ -241,5 +224,8 @@ export function buildCommonRooms(parent, layout) {
   rug(parent, CORRIDOR_RUNNER.x, CORRIDOR_RUNNER.z, CORRIDOR_RUNNER.w, CORRIDOR_RUNNER.d, CORRIDOR_RUNNER.color);
   loungeWall(parent);
   gamesWall(parent);
+  furnishServerRoom(parent);
+  furnishDirectorRoom(parent);
+  furnishLibrary(parent);
   for (const item of layout.decor) DECOR[item.kind](parent, item, random);
 }

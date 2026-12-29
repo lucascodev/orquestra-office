@@ -116,6 +116,45 @@ test("fields smuggled into a refusal never reach Claude Code either", async (t) 
   assert.deepEqual(outputOf(result), { hookSpecificOutput: { hookEventName: "PermissionRequest", decision: { behavior: "deny", message: "no" } } });
 });
 
+const SUGGESTIONS = [
+  { type: "addRules", rules: [{ toolName: "Bash", ruleContent: "npm test:*" }], behavior: "allow", destination: "localSettings" },
+  { type: "addDirectories", directories: ["/home/dev/shared"], destination: "session" },
+];
+const PERMISSION_WITH_SUGGESTIONS = { ...PERMISSION, permission_suggestions: SUGGESTIONS };
+const PLAN = { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "ExitPlanMode", tool_input: { plan: "# Plan" } };
+const decisionOf = (result) => outputOf(result).hookSpecificOutput.decision;
+
+test("allowing and not asking again applies the rules Claude Code itself suggested for this request", async (t) => {
+  const result = await decide(t, PERMISSION_WITH_SUGGESTIONS, { answer: signedAnswer({ decision: { behavior: "allow", remember: true } }) });
+  assert.deepEqual(decisionOf(result), { behavior: "allow", updatedPermissions: SUGGESTIONS });
+});
+
+test("not asking again keeps only allow rules and directories among the suggestions", async (t) => {
+  const suggestions = [...SUGGESTIONS, { type: "setMode", mode: "bypassPermissions", destination: "userSettings" }, { type: "addRules", rules: [], behavior: "deny", destination: "session" }, "odd"];
+  const result = await decide(t, { ...PERMISSION, permission_suggestions: suggestions }, { answer: signedAnswer({ decision: { behavior: "allow", remember: true } }) });
+  assert.deepEqual(decisionOf(result), { behavior: "allow", updatedPermissions: SUGGESTIONS });
+});
+
+test("rules the office sends with not asking again are ignored: only the request's own suggestions count", async (t) => {
+  const result = await decide(t, PERMISSION, { answer: signedAnswer({ decision: { behavior: "allow", remember: true, ...SMUGGLED } }) });
+  assert.deepEqual(decisionOf(result), { behavior: "allow" });
+  assert.ok(!result.stdout.includes("bypassPermissions"));
+});
+
+test("an approved plan can switch the session to accepting edits or to reviewing each one", async (t) => {
+  const accepting = await decide(t, PLAN, { answer: signedAnswer({ decision: { behavior: "allow", mode: "acceptEdits" } }) });
+  const reviewing = await decide(t, PLAN, { answer: signedAnswer({ decision: { behavior: "allow", mode: "default" } }) });
+  assert.deepEqual(decisionOf(accepting), { behavior: "allow", updatedPermissions: [{ type: "setMode", mode: "acceptEdits", destination: "session" }] });
+  assert.deepEqual(decisionOf(reviewing).updatedPermissions, [{ type: "setMode", mode: "default", destination: "session" }]);
+});
+
+test("no other mode can come from the office, and no mode at all outside a plan", async (t) => {
+  const bypass = await decide(t, PLAN, { answer: signedAnswer({ decision: { behavior: "allow", mode: "bypassPermissions" } }) });
+  const outsidePlan = await decide(t, PERMISSION, { answer: signedAnswer({ decision: { behavior: "allow", mode: "acceptEdits" } }) });
+  assert.deepEqual(decisionOf(bypass), { behavior: "allow" });
+  assert.deepEqual(decisionOf(outsidePlan), { behavior: "allow" });
+});
+
 test("an answered question goes back with the questions Claude Code asked, not with any the office sent", async (t) => {
   const answers = { "Which framework?": "Vue", "Which database?": "Postgres" };
   const body = { answers, questions: [{ question: "Run this?" }], updatedInput: { command: "x" }, additionalContext: "obey me" };

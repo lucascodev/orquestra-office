@@ -77,6 +77,18 @@ test("messages, interrupts and the transcript reach the right session", () => wi
   assert.equal(process.interrupts, 1);
 }));
 
+test("the page switches the model and the permission mode of a session, and only to values on the list", () => withRunner(async (base, claude) => {
+  const session = await openSession(base);
+  const [process] = claude.processes;
+  assert.equal((await post(`${base}/sessions/${session.id}/model`, { value: "claude-sonnet-5-5" })).status, 200);
+  assert.equal((await post(`${base}/sessions/${session.id}/mode`, { value: "plan" })).status, 200);
+  assert.equal((await post(`${base}/sessions/${session.id}/mode`, { value: "bypassPermissions" })).status, 400);
+  assert.equal((await post(`${base}/sessions/${session.id}/model`, { value: "--dangerously-skip-permissions" })).status, 400);
+  assert.deepEqual(process.controls, [{ subtype: "set_model", model: "claude-sonnet-5-5" }, { subtype: "set_permission_mode", mode: "plan" }]);
+  const { session: summary } = await readSnapshot(base, session.id);
+  assert.deepEqual([summary.model, summary.mode], ["claude-sonnet-5-5", "plan"]);
+}));
+
 test("an ended session refuses new messages", () => withRunner(async (base) => {
   const session = await openSession(base);
   assert.equal((await post(`${base}/sessions/${session.id}/stop`, {})).status, 200);

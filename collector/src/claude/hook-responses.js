@@ -4,7 +4,8 @@ export const NO_ANSWERS = Object.freeze({ answers: null });
 
 export function permissionDecisionOf(answer) {
   if (!answer) return NO_PERMISSION_DECISION;
-  return { decision: answer.behavior === "allow" ? { behavior: "allow" } : { behavior: "deny", message: answer.message ?? "" } };
+  if (answer.behavior !== "allow") return { decision: { behavior: "deny", message: answer.message ?? "" } };
+  return { decision: { behavior: "allow", ...(answer.remember === true && { remember: true }), ...(answer.mode && { mode: answer.mode }) } };
 }
 
 export const answersOf = (answer) => (answer ? { answers: answer.answers } : NO_ANSWERS);

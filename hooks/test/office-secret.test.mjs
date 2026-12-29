@@ -27,6 +27,7 @@ test("the office folder and its files sit under the given home, in .orquestra-of
   assert.equal(files.dir, join("/home", "ana", ".orquestra-office"));
   assert.equal(files.secretFile, join("/home", "ana", ".orquestra-office", "secret"));
   assert.equal(files.activityHeaderFile, join("/home", "ana", ".orquestra-office", "activity.header"));
+  assert.equal(files.attachmentsDir, join("/home", "ana", ".orquestra-office", "attachments"));
 });
 
 test("the paths come from the home folder passed in, never from an environment variable", () => {

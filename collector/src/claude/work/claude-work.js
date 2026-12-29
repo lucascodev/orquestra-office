@@ -52,7 +52,8 @@ function started(toolName, input, toolUseId) {
 
 function finished(toolName, input, response, toolUseId, root) {
   if (SHELL_TOOLS.has(toolName)) return shellFinished(input, toolUseId, { output: () => shellOutputOf(response), isCallOk: isShellCallOk(response) });
-  if (toolName === PLAN_TOOL) return plan(WORK_UPDATE.PLAN_APPROVED, input);
+  // The approval counts even when the end of the call comes without the plan's text.
+  if (toolName === PLAN_TOOL) return { type: WORK_UPDATE.PLAN_APPROVED, plan: planTextOf(input?.plan) };
   if (toolName === "TodoWrite") return { type: WORK_UPDATE.TODOS_WRITTEN, todos: input?.todos };
   if (toolName === "TaskCreate") return { type: WORK_UPDATE.TASK_CREATED, id: taskIdOf(response), text: input?.subject, activeText: input?.activeForm };
   if (toolName === "TaskUpdate") return { type: WORK_UPDATE.TASK_UPDATED, id: input?.taskId, status: input?.status, text: input?.subject, activeText: input?.activeForm };

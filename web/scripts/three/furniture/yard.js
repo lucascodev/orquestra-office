@@ -1,5 +1,7 @@
 import { HEADQUARTERS_PALETTE } from "../../data/headquarters-palette.js";
+import { hashOf, rng } from "../../domain/shared/seeded-random.js";
 import { box, cyl, shade, tiledSlab } from "../kit.js";
+import { buildGarden } from "./yard-garden.js";
 
 const { yard: COLORS } = HEADQUARTERS_PALETTE;
 const GROUND = -0.1;
@@ -16,19 +18,16 @@ const WINDOW = "#9fc6e8";
 const HEADLIGHT = "#fff2b0";
 const TAILLIGHT = "#e04848";
 const TIRE = "#1d1d22";
-const POLE_WIDTH = 0.12;
+export const POLE_WIDTH = 0.12;
 const POLE_BASE = 0.4;
-const FLAG_HEIGHT = 0.7;
-const FLAG_THICKNESS = 0.04;
-const TREE_SPAN = 0.9;
-const TRUNK = 0.2;
-const TRUNK_HEIGHT = 0.7;
-const CANOPY = [[TREE_SPAN, 0.7, 0], [0.66, 0.45, 0.25], [0.4, 0.3, 0.45]];
+export const FLAG = { height: 0.7, thickness: 0.04, fromTop: 0.05 };
 const BUSH = "#4f8a3f";
 const ENTRANCE_BUSHES = [{ x: 20.3, w: 1 }, { x: 24.1, w: 1 }];
 const BUSH_FROM_FACADE = 0.35;
 const BUSH_DEPTH = 0.6;
 const BUSH_HEIGHT = 0.45;
+// The flowers fall in the same places on every device and every rebuild of the site.
+const GARDEN_SEED = "headquarters|garden";
 
 function lawn(parent, bounds) {
   const w = bounds.maxX - bounds.minX;
@@ -62,22 +61,10 @@ function car(parent, { x, z, w, d, height, colorIndex }) {
   box(parent, [0.02, 0.08, 0.2], [x - 0.02, bodyTop - 0.14, z + d - 0.3], TAILLIGHT, { glow: true });
 }
 
-function flagpole(parent, { x, z, height, flagWidth }) {
+function flagpole(parent, { x, z, height }) {
   box(parent, [POLE_BASE, 0.12, POLE_BASE], [x - (POLE_BASE - POLE_WIDTH) / 2, GROUND, z - (POLE_BASE - POLE_WIDTH) / 2], "#9aa2b4");
   box(parent, [POLE_WIDTH, height, POLE_WIDTH], [x, 0, z], COLORS.pole);
   box(parent, [0.16, 0.16, 0.16], [x - 0.02, height, z - 0.02], "#e3c13b");
-  box(parent, [FLAG_THICKNESS, FLAG_HEIGHT, flagWidth], [x + (POLE_WIDTH - FLAG_THICKNESS) / 2, height - FLAG_HEIGHT - 0.05, z + POLE_WIDTH], COLORS.flag);
-}
-
-function tree(parent, { x, z }) {
-  const middle = (TREE_SPAN - TRUNK) / 2;
-  box(parent, [TRUNK, TRUNK_HEIGHT, TRUNK], [x + middle, GROUND, z + middle], COLORS.trunk);
-  let y = TRUNK_HEIGHT + GROUND;
-  CANOPY.forEach(([span, height, lighter]) => {
-    const inset = (TREE_SPAN - span) / 2;
-    box(parent, [span, height, span], [x + inset, y, z + inset], shade(COLORS.leaves, lighter));
-    y += height;
-  });
 }
 
 function parkBench(parent, { x, z, w, d, height }) {
@@ -99,7 +86,7 @@ export function buildYard(parent, layout) {
   parkingLot(parent, yard.parking, yard.parkingStripes);
   yard.cars.forEach((item) => car(parent, item));
   flagpole(parent, yard.flagpole);
-  yard.trees.forEach((item) => tree(parent, item));
   yard.benches.forEach((item) => parkBench(parent, item));
   entranceBushes(parent, size.D);
+  buildGarden(parent, yard, rng(hashOf(GARDEN_SEED)));
 }

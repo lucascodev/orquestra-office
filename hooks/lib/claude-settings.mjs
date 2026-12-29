@@ -15,7 +15,8 @@ const BACKGROUND_ACTIVITY_EVENTS = [
 // The office address, and for decisions the secret path, go into the command itself: the scripts read nothing from the environment.
 const scriptCommand = ({ hooksDir, officeUrl }, file) => `node "${join(hooksDir, file)}" --office-url "${officeUrl}"`;
 
-const decisionCommand = (options) => `${scriptCommand(options, DECISION_FILE)} --secret-file "${options.secretFile}"`;
+const withSecret = (command, options) => `${command} --secret-file "${options.secretFile}"`;
+const decisionCommand = (options) => withSecret(scriptCommand(options, DECISION_FILE), options);
 
 function officeGroups(options) {
   const { officeUrl, curlPath, nullDevice, activityHeaderFile } = options;
@@ -26,8 +27,9 @@ function officeGroups(options) {
   const sessionEndHook = { type: "command", command: curlPath, args: activityArgs, timeout: SESSION_END_TIMEOUT_SECONDS, onFailure: "continue" };
   const command = decisionCommand(options);
   const decisionHook = { type: "command", command, timeout: DECISION_TIMEOUT_SECONDS, onFailure: "continue", statusMessage: DECISION_STATUS_MESSAGE };
-  // SessionStart runs a script: it adds the repository root and the team's role names.
-  const sessionStartHook = { type: "command", command: scriptCommand(options, SESSION_START_FILE), timeout: SESSION_START_TIMEOUT_SECONDS };
+  // SessionStart runs a script: it adds the repository root and the team's role names, and hands the session the project's
+  // memory, which it takes only from a signed answer.
+  const sessionStartHook = { type: "command", command: withSecret(scriptCommand(options, SESSION_START_FILE), options), timeout: SESSION_START_TIMEOUT_SECONDS };
   return [
     ["SessionStart", { hooks: [sessionStartHook] }],
     ...BACKGROUND_ACTIVITY_EVENTS.map((event) => [event, { hooks: [backgroundActivityHook] }]),

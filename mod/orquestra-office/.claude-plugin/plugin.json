@@ -1,0 +1,7 @@
+{
+  "name": "orquestra-office",
+  "version": "0.2.1",
+  "description": "Brings Orquestra Office into your Claude Code sessions: the project's memory as tools, skills to use it and hand work over, a memory-keeping agent, and the messages you write in the office delivered mid-turn.",
+  "author": { "name": "Orquestra Office" },
+  "network": { "hosts": ["127.0.0.1:8420"] }
+}

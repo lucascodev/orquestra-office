@@ -45,6 +45,9 @@ const hasRepeat = (path) => path.some((point, i) => i > 0 && isSame(point, path[
 const catalogOf = (spots) => [
   ...[...spots.desks].map(([key, stop]) => [`desk ${key}`, stop]),
   ...[...spots.freeTime.values()].flat().map((spot) => [spot.id, spot]),
+  ...[...spots.duties.values()].flat().map((spot) => [spot.id, spot]),
+  ...spots.staff.flatMap((member) => member.posts.map((post, round) => [`${member.id} post ${round}`, post.stop])),
+  ...spots.staff.flatMap(({ id, breaks }) => ["lunch", "resting"].filter((name) => breaks[name]).map((name) => [`${id} ${name}`, breaks[name].stop])),
   ["exit", spots.exit],
 ];
 

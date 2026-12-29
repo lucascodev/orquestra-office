@@ -1,0 +1,46 @@
+/* The memory screen: the notes listed on one side and, on the other, the brain they form or the note open. Colors come from
+   the tokens only. */
+.browse-dialog.memory-dialog { width: min(1480px, calc(100vw - 32px)); height: calc(100dvh - 32px); }
+.memory-dialog .browse-head .btn + .btn { margin-left: 0; }
+.memory-dialog .browse-panes { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); }
+.memory-main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg-canvas); }
+.memory-stage, .memory-page { position: absolute; inset: 0; }
+.memory-stage canvas { display: block; touch-action: none; cursor: grab; }
+.memory-hint { position: absolute; left: var(--space-6); bottom: var(--space-5); margin: 0; color: var(--subtle); font-size: 12px; pointer-events: none; }
+.memory-frame { position: absolute; right: var(--space-6); top: var(--space-5); }
+.memory-legend { position: absolute; left: var(--space-6); top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; pointer-events: none; }
+.memory-legend li::before, .memory-dot { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-3); border-radius: var(--radius-full); background: var(--dot, var(--success)); }
+.memory-dialog [data-source="project"] { --dot: var(--accent); }
+.memory-dialog [data-source="claude"] { --dot: var(--text); }
+.memory-dialog [data-source="agent"] { --dot: var(--info); }
+
+.memory-when { flex: none; color: var(--subtle); font-size: 11px; }
+.memory-pin { color: var(--warning); }
+.memory-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); max-width: 74ch; margin-bottom: var(--space-6); }
+.memory-to-map { margin-left: calc(var(--space-4) * -1); }
+.memory-note-title { max-width: 74ch; margin: 0 0 var(--space-3); font-size: 20px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.memory-note-title:focus { outline: none; }
+.memory-page > .memory-note-meta { max-width: 74ch; margin: 0 0 var(--space-6); color: var(--muted); font-size: 12px; }
+.memory-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); }
+.memory-note-plain { white-space: pre-wrap; }
+.memory-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.memory-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.memory-related { max-width: 74ch; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-strong); font-size: 13px; }
+.memory-related h4 { margin: 0 0 var(--space-3); color: var(--muted); font-size: 12px; font-weight: 600; }
+.memory-related ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.memory-page > .memory-claude-only { max-width: 74ch; margin: var(--space-6) 0 0; padding: var(--space-4) var(--space-5); border: 1px solid var(--border-strong); border-radius: var(--radius-md); color: var(--muted); font-size: 12px; }
+.memory-note-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
+.memory-form { display: flex; flex-direction: column; gap: var(--space-5); max-width: 68ch; }
+.memory-check { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; }
+.field-help { margin: 0; color: var(--subtle); font-size: 12px; }
+.btn-danger { background: var(--danger); color: var(--on-accent); }
+.hq-island-memory { margin: 0 0 var(--space-4); color: var(--muted); }
+.hq-memory-label { margin-left: var(--space-2); }
+
+@media (max-width: 719px) {
+  .browse-dialog.memory-dialog { width: 100vw; height: 100dvh; }
+  .memory-dialog .browse-panes { grid-template-columns: minmax(0, 1fr); }
+  .browse-panes[data-side="list"] .memory-main, .memory-stage, .memory-to-map { display: none; }
+  .memory-page { position: static; height: 100%; }
+  .hq-memory-label { display: none; }
+}

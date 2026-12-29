@@ -61,15 +61,23 @@ test("the spend of each usage reading goes to the hour of the reading, like the 
 
 test("time passing with nothing changed makes no new frame or save, yet the next change closes the stretch", () => {
   const store = createOfficeStore();
-  store.apply(claude("UserPromptSubmit", at(9), { prompt: "go" }));
+  store.apply(claude("UserPromptSubmit", at(9, 40), { prompt: "go" }));
   let changes = 0;
   store.onChange(() => { changes += 1; });
-  for (let now = at(9); now <= at(10, 30); now += SWEEP_INTERVAL_MS) store.sweep(now);
+  for (let now = at(9, 40); now <= at(10, 10); now += SWEEP_INTERVAL_MS) store.sweep(now);
   assert.equal(changes, 0);
-  store.apply(claude("Stop", at(10, 30)));
+  store.apply(claude("Stop", at(10, 10)));
   assert.equal(changes, 1);
-  assert.deepEqual(totalsAt(store, 9, ["workingMs"]), { workingMs: SLOT_MS });
-  assert.deepEqual(totalsAt(store, 10, ["workingMs"]), { workingMs: 30 * MINUTE_MS });
+  assert.deepEqual(totalsAt(store, 9, ["workingMs"]), { workingMs: 20 * MINUTE_MS });
+  assert.deepEqual(totalsAt(store, 10, ["workingMs"]), { workingMs: 10 * MINUTE_MS });
+});
+
+test("a session that went silent in the middle of a turn stops adding working time after 30 minutes", () => {
+  const store = createOfficeStore();
+  store.apply(claude("UserPromptSubmit", at(9), { prompt: "go" }));
+  for (let now = at(9); now <= at(11); now += SWEEP_INTERVAL_MS) store.sweep(now);
+  assert.deepEqual(totalsAt(store, 9, ["workingMs"]), { workingMs: 30 * MINUTE_MS + SWEEP_INTERVAL_MS });
+  assert.equal(totalsAt(store, 10, ["workingMs"]), null);
 });
 
 test("closing a project stops counting its agents at the collector's clock", () => {
@@ -104,12 +112,11 @@ test("a state saved before the timeline opens with an empty one and starts count
 test("a saved timeline comes back with its hours and the time the collector was down left out", () => {
   const first = createOfficeStore();
   first.apply(claude("UserPromptSubmit", at(9), { prompt: "go" }));
-  first.apply(claude("PreToolUse", at(9, 30), { tool_name: "Bash", tool_input: { command: "ls" } }));
+  first.apply(claude("PreToolUse", at(9, 45), { tool_name: "Bash", tool_input: { command: "ls" } }));
   const saved = JSON.parse(JSON.stringify(first.snapshot()));
   const restarted = createOfficeStore(saved);
-  restarted.sweep(at(11));
-  restarted.apply(claude("Stop", at(11, 10)));
-  assert.deepEqual(totalsAt(restarted, 9, ["workingMs"]), { workingMs: 30 * MINUTE_MS });
-  assert.deepEqual(totalsAt(restarted, 11, ["workingMs"]), { workingMs: 10 * MINUTE_MS });
-  assert.equal(totalsAt(restarted, 10, ["workingMs"]), null);
+  restarted.sweep(at(10, 5));
+  restarted.apply(claude("Stop", at(10, 15)));
+  assert.deepEqual(totalsAt(restarted, 9, ["workingMs"]), { workingMs: 45 * MINUTE_MS });
+  assert.deepEqual(totalsAt(restarted, 10, ["workingMs"]), { workingMs: 10 * MINUTE_MS });
 });

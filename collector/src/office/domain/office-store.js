@@ -1,11 +1,12 @@
 import { agentKeyOf, mainAgentKey, sessionIdOfKey } from "./agent-key.js";
-import { hasAgentExpired, isBreakOver, isRoomAbandoned } from "./agent-expiry.js";
+import { hasAgentExpired, hasSessionStalled, hasSubagentGoneQuiet, isBackAfterEnd, isBreakOver, isRoomAbandoned } from "./agent-expiry.js";
 import { freshStats, growthOf } from "./daily-stats.js";
 import { dictionaryOf } from "./dictionary.js";
 import { officeStateFrom } from "./office-state.js";
 import { baseName } from "./path-name.js";
 import { projectKeyOf } from "./project-key.js";
 import { addCost, advanceTimeline, countsOf, markNeedsYou, pruneTimeline } from "./status-timeline.js";
+import { subagentRoleOf } from "./subagent-role.js";
 import { isTemplate, nextTemplate } from "./templates.js";
 import { createToolOrder } from "./tool-order.js";
 import { dayOf } from "../../shared/time/day.js";
@@ -14,6 +15,11 @@ import { createAgentWork } from "../../work/domain/agent-work.js";
 const LOG_LIMIT = 20;
 const SOURCE_LABEL = { claude: "Claude Code", codex: "Codex" };
 const NEEDS_YOU_STATUS = "needs_you";
+const IDLE_STATUS = "idle";
+const END_KINDS = new Set(["session-end", "subagent-stop"]);
+
+// An agent that ended and acts again is back in the office: a subagent its coordinator woke up, a session resumed.
+const actsAgainAfterEnd = (agent, event) => Boolean(event.actionId) && !event.endsTurn && !END_KINDS.has(event.kind) && isBackAfterEnd(agent, event.at);
 
 export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
   const state = officeStateFrom(initial);
@@ -97,12 +103,18 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
 
   function apply(event) {
     if (!event?.sessionId) return;
+    // The end of a subagent the office never seated, such as a helper of Claude Code's own, seats nobody; the end of one
+    // that already left says nothing new.
+    const seated = agentAt(agentKeyOf(event));
+    if (event.kind === "subagent-stop" && (!seated || seated.endedAt)) return;
     const project = ensureProject(event);
     const agent = ensureAgent(project, event);
     const isLate = toolOrder.isLate(agent.key, event);
     toolOrder.note(agent.key, event);
+    if (!isLate && actsAgainAfterEnd(agent, event)) agent.endedAt = null;
 
     if (event.work) work.apply(agent, event.work, { at: event.at, isLate });
+    if (event.leavesPlanMode && !isLate) work.leavePlanMode(agent, event.at);
     if (event.endsTurn) work.endTurn(agent);
 
     if (event.kind === "session-end") {
@@ -134,12 +146,32 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     if (!wasNeedingYou && agent.status === NEEDS_YOU_STATUS) state.timeline = markNeedsYou(state.timeline, event.at);
     if (!isLate && event.activity) agent.activity = event.activity;
     if (event.team) project.team = event.team;
+    if (event.transcriptPath && agent.transcriptPath !== event.transcriptPath) agent.transcriptPath = event.transcriptPath;
     if (event.counts === "tools") agent.tools += 1;
     countStat(project, event.counts, event.at);
     agent.updatedAt = event.at;
     project.updatedAt = event.at;
     advanceTimelineTo(event.at);
     emit();
+  }
+
+  // The coordinator's Agent call says what the subagent is for: its role becomes the label and its description the task.
+  function briefSubagent(actor, { agentType, description, prompt }) {
+    if (!actor?.sessionId || !actor.agentId) return null;
+    const project = ensureProject(actor);
+    const agent = ensureAgent(project, { ...actor, agentType: actor.agentType ?? agentType });
+    const role = subagentRoleOf({ agentType: agentType ?? actor.agentType, description, prompt }, project.team);
+    if (role) agent.label = role;
+    if (description) agent.task = description;
+    emit();
+    return agent.key;
+  }
+
+  const hasOpenSubagent = (project, mainKey) => Object.values(project.agents).some((agent) => agent.parentKey === mainKey && !agent.endedAt);
+
+  function standDown(agent) {
+    agent.status = IDLE_STATUS;
+    work.endTurn(agent);
   }
 
   function sweep(now) {
@@ -152,8 +184,16 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
           changed = true;
           continue;
         }
+        if (hasSubagentGoneQuiet(agent, now)) {
+          agent.endedAt = now;
+          standDown(agent);
+          changed = true;
+        } else if (hasSessionStalled(agent, now) && !hasOpenSubagent(project, agent.key)) {
+          standDown(agent);
+          changed = true;
+        }
         if (isBreakOver(agent, now)) {
-          agent.status = "idle";
+          agent.status = IDLE_STATUS;
           changed = true;
         }
         if (work.startDay(agent, now)) changed = true;
@@ -219,12 +259,15 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
 
   return {
     apply,
+    briefSubagent,
     recordUsage,
     sweep,
     setTemplate,
     closeProject,
     findAgent,
     planOf,
+    projectKeys: () => Object.keys(state.projects),
+    projectNameOf: (projectKey) => (Object.hasOwn(state.projects, projectKey) ? state.projects[projectKey].name : null),
     snapshot: () => structuredClone(state),
     onChange: (listener) => {
       listeners.add(listener);

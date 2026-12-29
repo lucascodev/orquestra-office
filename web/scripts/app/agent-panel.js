@@ -1,14 +1,22 @@
 import { logEntryText } from "../domain/office/agent-action-text.js";
+import { isWorking } from "../domain/office/agent-status.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
 import { ago } from "../view/shared/format.js";
 import { renderPendingCard } from "../view/sheet/pending-request-view.js";
 import { renderEntries, renderHistory } from "../view/terminal/terminal-entries.js";
 import { decisionOf, submitDecision, toggleOption } from "./decision-form.js";
+import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
+import { SESSION_OPTION_TEXT } from "../data/text/pt-br/session-options.js";
+import { messageWithAttachments } from "../domain/composer/attachment-message.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
+import { OPTION_ROUTE } from "../data/session-options.js";
+import { createComposer } from "./composer.js";
 import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
 
-const MESSAGE_FAILED = "Não deu para enviar a mensagem.";
 const LIVE_STATUS = { starting: "abrindo a sessão…", working: "trabalhando…", idle: "aguardando sua mensagem", ended: "sessão encerrada" };
+const LIVE_WORKING = "working";
+const WORKING_TEXT = "trabalhando…";
 const FIRST_ANSWER = "[data-pending] [data-option], [data-pending] input";
 
 const logAsHistory = (agent) => (agent.log ?? []).map((item) => ({ at: item.at, kind: "note", text: logEntryText(item), detail: "" }));
@@ -25,7 +33,9 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
   let isLive = false;
   let shownRequestId = null;
   let historyStamp = null;
+  let colleagues = {};
   let terminal = null;
+  let composer = null;
   let stopWatching = () => {};
   const workTabs = createWorkTabs({ sheet, control, view, clockNow });
 
@@ -45,7 +55,8 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     const id = request?.id ?? null;
     if (id === shownRequestId) return;
     shownRequestId = id;
-    slot("pending").innerHTML = request ? renderPendingCard(request, agent.name) : "";
+    slot("pending").innerHTML = request ? renderPendingCard(request, agent.name, { hasTerminal: !isLive }) : "";
+    if (request) workTabs.showNow();
   }
 
   async function refreshHistory(agent) {
@@ -54,7 +65,8 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     historyStamp = stamp;
     const entries = await control.loadHistory(agent).catch(() => []);
     if (agentKey !== agent.key || isLive) return;
-    terminal.show(renderHistory(entries.length ? entries : logAsHistory(agent)));
+    const colleagueOf = (key) => (Object.hasOwn(colleagues, key) ? colleagues[key] : null);
+    terminal.show(renderHistory(entries.length ? entries : logAsHistory(agent), { colleagueOf }));
   }
 
   function watchLiveTerminal(agent) {
@@ -67,9 +79,18 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     });
   }
 
+  const FOCUS_TARGETS = {
+    request: () => sheet.querySelector(FIRST_ANSWER),
+    // An agent that takes no messages still has its terminal to read.
+    message: () => {
+      workTabs.showNow();
+      return sheet.querySelector(".composer textarea") ?? slot("history");
+    },
+  };
+
   function placeFocus(target) {
-    const answer = target === "request" ? sheet.querySelector(FIRST_ANSWER) : null;
-    (answer ?? sheet.querySelector("[data-close]")).focus();
+    const wanted = ownValueOf(FOCUS_TARGETS, target)?.() ?? null;
+    (wanted ?? sheet.querySelector("[data-close]")).focus();
   }
 
   function open(agent, context, { focus = "close" } = {}) {
@@ -81,6 +102,8 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     sheet.innerHTML = view.shell(agent, { ...context, isLive });
     workTabs.open(agent.key);
     terminal = createTerminalPane(sheet.querySelector("[data-pane]"));
+    const form = sheet.querySelector(".composer");
+    composer = form ? createComposer({ form, upload: control.uploadAttachment, onStatus: (text, isError) => showStatus(form, text, isError) }) : null;
     onOpen(agent);
     sheet.hidden = false;
     stopWatching = isLive ? watchLiveTerminal(agent) : () => {};
@@ -98,29 +121,49 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
       open(agent, context);
       return;
     }
+    colleagues = context.colleagues ?? {};
     slot("identity").innerHTML = view.identity(agent, context);
     slot("facts").innerHTML = view.facts(agent, context);
     showRequest(context.request, agent);
     workTabs.render(agent);
     const status = sheet.querySelector(".composer-status");
     if (status && status.dataset.error !== "true") status.textContent = queueStatus(context.queued);
+    const foot = slot("history-foot");
     if (isLive) {
-      slot("history-foot").textContent = ownValueOf(LIVE_STATUS, context.liveStatus) ?? "";
+      foot.toggleAttribute("data-working", context.liveStatus === LIVE_WORKING);
+      foot.textContent = ownValueOf(LIVE_STATUS, context.liveStatus) ?? "";
       return;
     }
-    slot("history-foot").textContent = `atualizado ${ago(agent.updatedAt)} · ${agent.tools ?? 0} ferramentas`;
+    // While the agent works, the foot says so with a moving mark, as the editor's panel does under its last line.
+    const working = isWorking(agent);
+    foot.toggleAttribute("data-working", working);
+    foot.textContent = [working ? WORKING_TEXT : "", `atualizado ${ago(agent.updatedAt)}`, `${agent.tools ?? 0} ferramentas`].filter(Boolean).join(" · ");
     refreshHistory(agent);
+  }
+
+  function showStatus(form, text, isError) {
+    const status = form.querySelector(".composer-status");
+    status.dataset.error = String(isError);
+    status.textContent = text;
   }
 
   async function sendMessage(form) {
     const field = form.elements.message;
-    const status = form.querySelector(".composer-status");
     const text = field.value.trim();
-    if (!text) return;
-    const wasSent = await control.sendMessage(agentKey, text).catch(() => false);
-    status.dataset.error = String(!wasSent);
-    if (wasSent) field.value = "";
-    else status.textContent = MESSAGE_FAILED;
+    if (!text && !composer?.count()) return;
+    form.toggleAttribute("aria-busy", true);
+    try {
+      const attachments = composer?.count() ? await composer.uploadAll() : [];
+      const wasSent = await control.sendMessage(agentKey, messageWithAttachments(text, attachments)).catch(() => false);
+      if (!wasSent) return showStatus(form, COMPOSER_TEXT.failed, true);
+      field.value = "";
+      composer?.clear();
+      return showStatus(form, "", false);
+    } catch (error) {
+      return showStatus(form, error.message, true);
+    } finally {
+      form.toggleAttribute("aria-busy", false);
+    }
   }
 
   const LIVE_ACTIONS = { interrupt: control.interruptSession, stop: control.stopSession };
@@ -138,10 +181,31 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     return undefined;
   });
 
+  // A live session switches through the runner; a session with the mod gets the slash command as a message it runs.
+  const SWITCHES = {
+    [OPTION_ROUTE.RUNNER]: (option, value) => control.setSessionOption(agentKey, option, value),
+    [OPTION_ROUTE.COMMAND]: (option, value) => control.sendMessage(agentKey, `/${option} ${value}`),
+  };
+  const SWITCHED_TEXT = { [OPTION_ROUTE.RUNNER]: SESSION_OPTION_TEXT.switched, [OPTION_ROUTE.COMMAND]: SESSION_OPTION_TEXT.commandSent };
+
+  async function switchOption(select) {
+    const form = select.closest("form");
+    const { sessionOption: option, route } = select.dataset;
+    const text = SESSION_OPTION_TEXT[option];
+    const value = text.values[select.value];
+    const wasSwitched = await (ownValueOf(SWITCHES, route)?.(option, select.value) ?? Promise.resolve(false)).catch(() => false);
+    showStatus(form, fillPhrase(wasSwitched ? SWITCHED_TEXT[route] : SESSION_OPTION_TEXT.failed, { label: text.label, value }), !wasSwitched);
+  }
+
+  sheet.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-session-option]");
+    if (select) switchOption(select);
+  });
+
   sheet.addEventListener("submit", (event) => {
     event.preventDefault();
     if (event.target.matches(".composer")) sendMessage(event.target);
   });
 
-  return { open, update, close, openAgentKey: () => agentKey };
+  return { open, update, close, placeFocus, openAgentKey: () => agentKey };
 }

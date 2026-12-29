@@ -89,7 +89,7 @@ function pendingRequests() {
   const now = Date.now();
   const hold = { createdAt: now, expiresAt: now + 2 * MIN };
   return [
-    { ...hold, id: "demo-permission", kind: "permission", agentKey: "claude:c1", toolName: "Bash", summaryId: "run-command", subject: "Aplicar as migrações do banco", detail: "npx prisma migrate deploy" },
+    { ...hold, id: "demo-permission", kind: "permission", agentKey: "claude:c1", toolName: "Bash", summaryId: "run-command", subject: "Aplicar as migrações do banco", detail: "npx prisma migrate deploy", rememberRules: ["Bash(npx prisma migrate:*)"] },
     { ...hold, id: "demo-question", kind: "question", agentKey: "claude:d1", toolName: "AskUserQuestion", summaryId: "ask-question", subject: null, detail: "",
       questions: [{
         question: "Qual motor de física usar no protótipo?", header: "Física", multiSelect: false,

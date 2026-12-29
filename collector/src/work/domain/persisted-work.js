@@ -1,4 +1,5 @@
-// Like the session history, what the agent wrote stays out of the disk: the checklist texts, the failure messages and
+// Like the session history, what the agents wrote stays out of the disk: the checklist texts, the task the coordinator
+// gave a subagent, the failure messages and
 // the command lines, which may hold a credential the redaction did not recognize. Only the counts survive a restart,
 // and a run still going when the collector stops would never see its end, so it is not saved as running.
 function persistedRunOfDay({ label, ...run }) {
@@ -17,6 +18,6 @@ function persistedTestsOf(tests) {
 }
 
 export function persistedAgentOf(agent) {
-  const { checklist, ...kept } = agent;
+  const { checklist, task, ...kept } = agent;
   return kept.tests ? { ...kept, tests: persistedTestsOf(kept.tests) } : kept;
 }

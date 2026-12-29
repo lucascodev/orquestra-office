@@ -39,9 +39,9 @@ describe("minimap", () => {
     const [ground] = shapes;
     assert.equal(ground.kind, "ground");
     assert.ok(ground.x >= 0 && ground.y >= 0 && ground.x + ground.w <= 132.000001 && ground.y + ground.h <= 84.000001);
-    assert.ok(Math.abs(ground.w / ground.h - 30 / 29) < 1e-9);
+    assert.ok(Math.abs(ground.w / ground.h - 37 / 29) < 1e-9);
     assert.ok(Math.abs(ground.x - (132 - ground.w) / 2) < 1e-9 && Math.abs(ground.y - (84 - ground.h) / 2) < 1e-9);
-    assert.ok(Math.abs(frame.scale - ground.w / 30) < 1e-12);
+    assert.ok(Math.abs(frame.scale - ground.w / 37) < 1e-12);
   });
 
   it("draws the building, every area with its floor and every island with the rug of its project", () => {

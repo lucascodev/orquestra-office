@@ -55,3 +55,19 @@ test("each change reaches the listener alone", () => {
   stdoutChanges((...args) => calls.push(args))(TEXT_DELTA);
   assert.deepEqual(calls, [[session], [{ type: "delta", text: "Tudo ve" }]]);
 });
+
+const CAN_USE_TOOL = streamLine({ type: "control_request", request_id: "r1", request: { subtype: "can_use_tool", tool_name: "Bash", input: { command: "rm -rf build" }, tool_use_id: "t1" } });
+
+test("a tool the office hooks left undecided is handed over once, and makes no session change", () => {
+  const changes = [];
+  const undecided = [];
+  stdoutChanges((change) => changes.push(change), (tool) => undecided.push(tool))(CAN_USE_TOOL);
+  assert.deepEqual(undecided, [{ requestId: "r1", toolName: "Bash", input: { command: "rm -rf build" } }]);
+  assert.deepEqual(changes, [session]);
+});
+
+test("a control request that is not about a tool is not handed over", () => {
+  const undecided = [];
+  stdoutChanges(() => {}, (tool) => undecided.push(tool))(streamLine({ type: "control_request", request_id: "r2", request: { subtype: "hook_callback" } }));
+  assert.deepEqual(undecided, []);
+});

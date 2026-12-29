@@ -199,3 +199,9 @@ test("a body far over the limit has its connection closed before it finishes upl
   assert.ok(upload.reply === "" || upload.reply.startsWith(BODY_TOO_LARGE_STATUS_LINE), upload.reply);
   assert.equal((await fetch(`${base}/`)).status, 200);
 }));
+
+test("the health check answers without a pairing and says nothing about the office", () => withServer(async (base) => {
+  const res = await fetch(`${base}/health`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+}));

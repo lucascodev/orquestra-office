@@ -55,16 +55,18 @@ export function chair(g, theme) {
   box(g, [0.05, 0.04, 0.3], [0.24, 0.6, -0.26], shade(theme.chair, 0.5));
 }
 
-function monitor(g, theme, lit) {
-  box(g, [0.24, 0.02, 0.16], [-0.12, DESK_TOP, 0.36], DARK);
-  box(g, [0.05, 0.18, 0.04], [-0.025, DESK_TOP + 0.02, 0.43], DARK);
-  box(g, [0.62, 0.38, 0.045], [-0.31, DESK_TOP + 0.14, 0.4], DARK);
-  box(g, [0.56, 0.32, 0.012], [-0.28, DESK_TOP + 0.17, 0.39], lit ? theme.screen : "#3a4152", { glow: lit });
-  if (!lit) return;
-  const line = shade(theme.screen, 0.55);
-  [[0.3, 0.42], [0.2, 0.36], [0.36, 0.3], [0.14, 0.24]].forEach(([len, y]) => {
-    box(g, [len, 0.025, 0.006], [-0.24, DESK_TOP + y, 0.384], line, { glow: true });
-  });
+const SCREEN_OFF = "#1c2230";
+const STAND = "#8d95a5";
+const BEZEL = 0.018;
+/** The glass of a monitor, measured from the middle of the place at the desk. What it shows when on is in scene/computer-screens.js. */
+export const SCREEN_GLASS = { width: 0.64, height: 0.37, bottom: DESK_TOP + 0.15, z: 0.392 };
+
+function monitor(g) {
+  const { width, height, bottom, z } = SCREEN_GLASS;
+  box(g, [0.26, 0.016, 0.17], [-0.13, DESK_TOP, 0.36], STAND);
+  box(g, [0.05, 0.24, 0.025], [-0.025, DESK_TOP + 0.016, 0.44], STAND);
+  box(g, [width + BEZEL * 2, height + BEZEL * 2, 0.034], [-width / 2 - BEZEL, bottom - BEZEL, z + 0.004], DARK);
+  box(g, [width, height, 0.006], [-width / 2, bottom, z], SCREEN_OFF, { shadow: false });
 }
 
 function mug(g, x, pickColor) {
@@ -113,22 +115,25 @@ function clutter(g, theme, random) {
   if (random() > 0.55) box(g, [0.12, 0.2, 0.03], [-side * CLUTTER_X - 0.06, DESK_TOP, 0.34], pickColor());
 }
 
-function workstation(parent, cx, deskEdgeZ, direction, theme, lit) {
-  const g = group(parent, cx, 0, deskEdgeZ, direction === 1 ? 0 : Math.PI);
+/** A place at the desk, looking at it from the chair: the screen is ahead and the right hand on the side where x goes down. */
+export const stationGroup = (parent, cx, deskEdgeZ, direction) => group(parent, cx, 0, deskEdgeZ, direction === 1 ? 0 : Math.PI);
+
+function workstation(parent, cx, deskEdgeZ, direction, theme) {
+  const g = stationGroup(parent, cx, deskEdgeZ, direction);
   box(g, [0.44, 0.025, 0.15], [-0.22, DESK_TOP, 0.1], theme.keyboard);
   box(g, [0.07, 0.03, 0.1], [0.28, DESK_TOP, 0.12], theme.keyboard);
-  monitor(g, theme, lit);
+  monitor(g);
   const seat = group(g, 0, 0, -CHAIR_FROM_DESK_EDGE);
   chair(seat, theme);
   return { g, seat };
 }
 
-export function station(parent, cx, deskEdgeZ, direction, theme, lit, random) {
-  const { g, seat } = workstation(parent, cx, deskEdgeZ, direction, theme, lit);
+export function station(parent, cx, deskEdgeZ, direction, theme, random) {
+  const { g, seat } = workstation(parent, cx, deskEdgeZ, direction, theme);
   clutter(g, theme, random);
   return seat;
 }
 
 export function vacantStation(parent, cx, deskEdgeZ, direction, theme) {
-  workstation(parent, cx, deskEdgeZ, direction, theme, false);
+  workstation(parent, cx, deskEdgeZ, direction, theme);
 }

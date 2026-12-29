@@ -1,15 +1,15 @@
-import { THREE } from "../kit.js";
+import { litMaterial, THREE } from "../kit.js";
 
 const INSTANCE_MATERIALS = {
-  MeshLambertMaterial: new THREE.MeshLambertMaterial({ color: "#ffffff" }),
+  MeshLambertMaterial: litMaterial({ color: "#ffffff" }),
   MeshBasicMaterial: new THREE.MeshBasicMaterial({ color: "#ffffff" }),
 };
 
 const isBatchable = (mesh) => mesh.visible && !mesh.material.map && !mesh.material.transparent && Boolean(INSTANCE_MATERIALS[mesh.material.type]);
 
-const batchKeyOf = (mesh) => `${mesh.geometry.uuid}|${mesh.material.type}|${mesh.castShadow}|${mesh.receiveShadow}`;
+export const batchKeyOf = (mesh) => `${mesh.geometry.uuid}|${mesh.material.type}|${mesh.castShadow}|${mesh.receiveShadow}`;
 
-function instancedFrom(parts) {
+export function instancedFrom(parts) {
   const [{ mesh: sample }] = parts;
   const instanced = new THREE.InstancedMesh(sample.geometry, INSTANCE_MATERIALS[sample.material.type], parts.length);
   parts.forEach(({ mesh, matrix }, index) => {
@@ -48,6 +48,7 @@ export function batchStatic(piece) {
   const batched = new THREE.Group();
   piece.matrix.decompose(batched.position, batched.quaternion, batched.scale);
   batched.userData = { ...piece.userData };
-  batched.add(...[...batches.values()].map(instancedFrom), ...loose);
+  // One by one, since add() with no arguments, as an empty piece would call it, is an error in three.js.
+  for (const part of [...[...batches.values()].map(instancedFrom), ...loose]) batched.add(part);
   return batched;
 }

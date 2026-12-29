@@ -108,7 +108,7 @@ export function attachCameraInput({ surface, region }, { pan, zoomAt, zoomAtCent
   region.addEventListener("pointerup", onPointerUp);
   region.addEventListener("pointercancel", onPointerUp);
   region.addEventListener("click", onClick, true);
-  surface.addEventListener("dblclick", (event) => frameAt(pointOf(event)));
+  region.addEventListener("dblclick",(event) => frameAt(pointOf(event)));
   region.addEventListener("wheel", onWheel, { passive: false });
   region.addEventListener("keydown", onKeyDown);
 }

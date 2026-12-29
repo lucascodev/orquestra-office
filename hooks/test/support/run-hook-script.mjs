@@ -35,13 +35,24 @@ export function runScript(scriptPath, { env = {}, args = [], input = "", cwd, no
 
 export const runHookScript = (scriptName, options) => runScript(join(HOOKS_DIR, scriptName), options);
 
-export async function runRecordingFetch(t, scriptName, { env = {}, args = [], input = "" } = {}) {
+const LOG_POLL_MS = 50;
+const LOG_WAIT_LIMIT_MS = 15_000;
+
+const loggedUrls = (log) => (existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : []);
+
+// A hook may leave a process running that reports after the hook is gone: urlCount says how many requests to wait for.
+async function urlsOnceThereAre(log, urlCount) {
+  const deadline = Date.now() + LOG_WAIT_LIMIT_MS;
+  while (loggedUrls(log).length < urlCount && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, LOG_POLL_MS));
+  return loggedUrls(log);
+}
+
+export async function runRecordingFetch(t, scriptName, { env = {}, args = [], input = "", urlCount = 0 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "office-fetch-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const log = join(dir, "fetch.log");
   const result = await runHookScript(scriptName, { env: { ...env, FETCH_LOG: log }, args, input, nodeArgs: ["--import", RECORD_FETCH] });
-  const urls = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
-  return { ...result, urls };
+  return { ...result, urls: await urlsOnceThereAre(log, urlCount) };
 }
 
 export const requestedUrls = async (t, scriptName, options) => (await runRecordingFetch(t, scriptName, options)).urls;

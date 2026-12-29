@@ -1,0 +1,37 @@
+const plural = (count, one, many) => `${count.toLocaleString("pt-BR")} ${count === 1 ? one : many}`;
+const brought = ({ agent, skill }) => [agent ? plural(agent, "agente", "agentes") : "", skill ? plural(skill, "skill", "skills") : ""].filter(Boolean).join(" e ");
+
+export const PLUGINS_TEXT = {
+  officeMark: "do escritório",
+  officeMissing: "O plugin do Orquestra Office não está instalado, então só as sessões abertas por aqui o recebem. Para que valha também no terminal, rode node hooks/install-claude-mod.mjs.",
+  officeSummary: "O que ele faz",
+  officeItems: [
+    ["Memória do projeto", "as ferramentas memoria_buscar, memoria_salvar e memoria_esquecer"],
+    ["/orquestra-office:memoria", "quando lembrar, salvar e esquecer"],
+    ["/orquestra-office:passar-o-bastao", "deixa uma passagem para a próxima sessão"],
+    ["Agente memorialista", "revisa a sessão e cuida da memória"],
+    ["Mensagens do escritório", "chegam no meio do turno"],
+  ],
+  noneInstalled: "Nenhum plugin instalado. Procure um ao lado.",
+  switchLabel: (name) => `${name} ligado`,
+  off: "Desligado: as próximas sessões não o carregam.",
+  brings: (counts) => `Traz ${brought(counts)}`,
+  seeBrought: "Ver",
+  seeBroughtBy: (name) => `Ver os agentes e as skills de ${name}`,
+  version: (version) => `versão ${version}`,
+  install: "Instalar",
+  installNamed: (name) => `Instalar ${name}`,
+  installing: "Instalando…",
+  installedMark: "Instalado",
+  installs: (count) => plural(count, "instalação", "instalações"),
+  mostInstalled: "Os mais instalados dos seus marketplaces.",
+  found: (count) => plural(count, "plugin encontrado", "plugins encontrados"),
+  noResults: "Nenhum plugin com essas palavras nos seus marketplaces.",
+  runnerOff: "Ligue o executor (node orquestra.mjs runner) para ver e instalar plugins por aqui.",
+  loading: "Lendo os plugins do Claude Code…",
+  searching: "Buscando…",
+  installedNow: (name) => `${name} instalado. Vale a partir da próxima sessão.`,
+  turnedOn: (name) => `${name} ligado. Vale a partir da próxima sessão.`,
+  turnedOff: (name) => `${name} desligado a partir da próxima sessão.`,
+  marketplaceAdded: "Marketplace adicionado. Os plugins dele já aparecem na busca.",
+};

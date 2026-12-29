@@ -13,7 +13,7 @@ const MACHINE = { curlPath: CURL, nullDevice: "/dev/null", secretFile: SECRET_FI
 const INSTALL = { isRemoving: false, officeUrl: OFFICE_URL, hooksDir: HOOKS_DIR, ...MACHINE };
 const ACTIVITY_ARGS = ["-s", "--noproxy", "*", "-m", "3", "-o", "/dev/null", "-H", `@${HEADER_FILE}`, "-H", "Content-Type: application/json", "--data-binary", "@-", `${OFFICE_URL}/events/claude`];
 const DECISION_COMMAND = `node "${join(HOOKS_DIR, "office-decision.mjs")}" --office-url "${OFFICE_URL}" --secret-file "${SECRET_FILE}"`;
-const SESSION_START_COMMAND = `node "${join(HOOKS_DIR, "office-session-start.mjs")}" --office-url "${OFFICE_URL}"`;
+const SESSION_START_COMMAND = `node "${join(HOOKS_DIR, "office-session-start.mjs")}" --office-url "${OFFICE_URL}" --secret-file "${SECRET_FILE}"`;
 const STATUSLINE_COMMAND = `node "${join(HOOKS_DIR, "office-statusline.mjs")}" --office-url "${OFFICE_URL}"`;
 const HTTP_ERA_SESSION_START_COMMAND = `node "${join(HOOKS_DIR, "office-session-start.mjs")}"`;
 const HTTP_ERA_STATUSLINE_COMMAND = `node "${join(HOOKS_DIR, "office-statusline.mjs")}"`;
@@ -116,11 +116,11 @@ test("an install from another folder, made before the manifest existed, is repla
   assert.deepEqual(sessionStartCommands(reinstalled), [SESSION_START_COMMAND]);
 });
 
-test("the session start and the status line carry the office address in the command, like the decision script", () => {
+test("the session start and the status line carry the office address in the command, and the session start the secret path too, like the decision script", () => {
   const atAnotherPort = { ...INSTALL, officeUrl: "http://localhost:1234" };
   const { hooks, statusLine } = withOfficeSettings({}, atAnotherPort);
 
-  assert.equal(hooks.SessionStart[0].hooks[0].command, `node "${join(HOOKS_DIR, "office-session-start.mjs")}" --office-url "http://localhost:1234"`);
+  assert.equal(hooks.SessionStart[0].hooks[0].command, `node "${join(HOOKS_DIR, "office-session-start.mjs")}" --office-url "http://localhost:1234" --secret-file "${SECRET_FILE}"`);
   assert.equal(statusLine.command, `node "${join(HOOKS_DIR, "office-statusline.mjs")}" --office-url "http://localhost:1234"`);
 });
 

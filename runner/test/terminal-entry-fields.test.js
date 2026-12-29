@@ -25,8 +25,8 @@ test("a tool in the terminal carries its name, summary and subject apart", () =>
 });
 
 test("a tool with nothing to summarize still carries its name", () => {
-  const [entry] = entriesOf({ type: "assistant", message: { content: [{ type: "tool_use", name: "Grep", input: { pattern: "x" } }] } });
-  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["Grep", null, null]);
+  const [entry] = entriesOf({ type: "assistant", message: { content: [{ type: "tool_use", name: "SomeNewTool", input: { query: "x" } }] } });
+  assert.deepEqual([entry.toolName, entry.summaryId, entry.subject], ["SomeNewTool", null, null]);
 });
 
 test("an interrupted turn is named as such", () => {

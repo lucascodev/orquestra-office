@@ -1,3 +1,4 @@
+import { MEMORY_TEXT } from "../../data/text/pt-br/memory.js";
 import { THEMES, themeById } from "../../data/themes.js";
 import { queuedText } from "../../domain/office/queued-messages.js";
 import { STATUS } from "../office/status-display.js";
@@ -31,6 +32,11 @@ export function renderIslandShell() {
       <section class="hq-island-part" aria-labelledby="hq-island-day-title">
         <h3 class="hq-heading" id="hq-island-day-title">Hoje nesta ilha</h3>
         <dl class="hq-island-day" data-slot="day"></dl>
+      </section>
+      <section class="hq-island-part" aria-labelledby="hq-island-memory-title">
+        <h3 class="hq-heading" id="hq-island-memory-title">${MEMORY_TEXT.islandTitle}</h3>
+        <p class="hq-island-memory" data-slot="memory"></p>
+        <button type="button" class="btn btn-sm btn-secondary" data-open-memory-here>${MEMORY_TEXT.openBrain}</button>
       </section>
       <fieldset class="hq-island-part hq-theme-picker">
         <legend class="hq-heading">Tema da ilha</legend>
@@ -97,3 +103,5 @@ export function renderIslandTeam(team) {
   if (team.length === 0) return `<li class="hq-empty">${NOBODY_HERE}</li>`;
   return team.map(memberItem).join("");
 }
+
+export const renderIslandMemory = (count) => esc(MEMORY_TEXT.islandCount(count));

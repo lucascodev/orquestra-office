@@ -14,3 +14,11 @@ describe("edit diffs", () => {
     assert.equal(detail, "- a\n+ b\n- c\n+ d");
   });
 });
+
+describe("written files", () => {
+  it("keep more of their text than a command, so they read as a document", () => {
+    const long = "x".repeat(10_000);
+    assert.equal(summarizeTool("Write", { file_path: "a.md", content: long }).detail.length, 8_001);
+    assert.equal(summarizeTool("Bash", { command: long }).detail.length, 2_001);
+  });
+});

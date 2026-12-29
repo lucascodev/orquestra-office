@@ -13,8 +13,10 @@ export function shellOutputOf(response) {
 
 export const failureOutputOf = (error) => textOf(error);
 
+export const exitCodeOf = (response) => EXIT_CODE_FIELDS.map((field) => response?.[field]).find((value) => Number.isInteger(value)) ?? null;
+
 export function isShellCallOk(response) {
   if (response?.interrupted === true) return false;
-  const exitCode = EXIT_CODE_FIELDS.map((field) => response?.[field]).find((value) => Number.isInteger(value));
-  return exitCode === undefined || exitCode === 0;
+  const exitCode = exitCodeOf(response);
+  return exitCode === null || exitCode === 0;
 }

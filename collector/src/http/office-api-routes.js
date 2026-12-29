@@ -1,6 +1,7 @@
+import { ATTACHMENT_OUTCOME } from "../attachments/application/save-attachment.js";
 import { OUTCOME } from "../control/application/outcome.js";
 import { isNonce } from "../shared/auth/signed-message.js";
-import { readJsonBody, sendJson } from "./json-io.js";
+import { readJsonBody, sendImage, sendJson } from "./json-io.js";
 import { decodePathSegment } from "./url-path.js";
 
 const API_BODY_LIMIT = 64 * 1024;
@@ -9,10 +10,22 @@ const TEMPLATE_ROUTE = /^\/api\/projects\/(.+)\/template$/;
 const CLOSE_ROUTE = /^\/api\/projects\/(.+)\/close$/;
 const DECISION_ROUTE = /^\/api\/decisions\/([\w-]+)$/;
 const MESSAGE_ROUTE = "/api/agents/message";
+const ATTACHMENT_ROUTE = "/api/attachments";
+// An 8 MB file grows by a third in base64, plus the JSON around it.
+const ATTACHMENT_BODY_LIMIT = 11 * 1024 * 1024;
+const STATUS_OF_ATTACHMENT = {
+  [ATTACHMENT_OUTCOME.SAVED]: 200, [ATTACHMENT_OUTCOME.UNSUPPORTED]: 415, [ATTACHMENT_OUTCOME.TOO_LARGE]: 413,
+  [ATTACHMENT_OUTCOME.INVALID]: 400, [ATTACHMENT_OUTCOME.UNAVAILABLE]: 503,
+};
 const RUNNER_TICKET_ROUTE = "/api/runner-ticket";
 const NO_PLAN = Object.freeze({ plan: null });
+const ATTACHMENT_FILE_ROUTE = /^\/api\/attachments\/([\w.-]+)$/;
 
-export function createOfficeApiRoutes({ store, history, stream, officeView, decidePendingRequest, sendMessageToAgent, panelAuth, signRunnerTicket }) {
+const NO_MEMORY = Object.freeze({ handlesGet: () => false, handlesPost: () => false });
+const NO_TOOLBOX = Object.freeze({ handlesGet: () => false });
+const NO_LIBRARY = Object.freeze({ handlesGet: () => false });
+
+export function createOfficeApiRoutes({ store, history, images, stream, officeView, decidePendingRequest, sendMessageToAgent, saveAttachment, readAttachmentImage, panelAuth, signRunnerTicket, memory = NO_MEMORY, toolbox = NO_TOOLBOX, library = NO_LIBRARY, historyOf = (agentKey) => history.of(agentKey) }) {
   // The runner on this machine trusts a page that brings its nonce signed with the office key; only a paired page gets one.
   function runnerTicket(res, nonce) {
     if (!isNonce(nonce)) return sendJson(res, 400, { error: "invalid nonce" });
@@ -20,8 +33,16 @@ export function createOfficeApiRoutes({ store, history, stream, officeView, deci
     return ticket ? sendJson(res, 200, { ticket }) : sendJson(res, 503, { error: "office secret missing" });
   }
 
+  function attachment(res, body) {
+    const { outcome, attachment: saved } = saveAttachment({ name: body?.name, data: body?.data });
+    return sendJson(res, STATUS_OF_ATTACHMENT[outcome], saved ?? { error: outcome });
+  }
+
   async function post(req, res, url) {
-    const body = await readJsonBody(req, API_BODY_LIMIT);
+    if (memory.handlesPost(url.pathname)) return memory.post(req, res, url);
+    const isAttachment = url.pathname === ATTACHMENT_ROUTE;
+    const body = await readJsonBody(req, isAttachment ? ATTACHMENT_BODY_LIMIT : API_BODY_LIMIT);
+    if (isAttachment) return attachment(res, body);
 
     const templateRoute = url.pathname.match(TEMPLATE_ROUTE);
     if (templateRoute) {
@@ -44,11 +65,25 @@ export function createOfficeApiRoutes({ store, history, stream, officeView, deci
   const getRoutes = {
     "/api/state": (req, res, url, session) => sendJson(res, 200, officeView(), { "Set-Cookie": panelAuth.sessionCookie(session.token) }),
     "/api/stream": (req, res, url, session) => stream.subscribe(req, res, session.device.id),
-    "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: history.of(url.searchParams.get("key") ?? "") }),
+    "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: historyOf(url.searchParams.get("key") ?? "") }),
     "/api/agents/plan": (req, res, url) => sendJson(res, 200, store.planOf(url.searchParams.get("key") ?? "") ?? NO_PLAN),
+    "/api/history-images": (req, res, url) => {
+      const image = images.get(url.searchParams.get("id") ?? "");
+      return image ? sendImage(res, image.mediaType, Buffer.from(image.data, "base64")) : sendJson(res, 404, {});
+    },
   };
 
+  function attachmentImage(res, fileName) {
+    const image = readAttachmentImage(fileName);
+    return image ? sendImage(res, image.mediaType, image.bytes) : sendJson(res, 404, {});
+  }
+
   function get(req, res, url, session) {
+    if (memory.handlesGet(url.pathname)) return memory.get(res, url);
+    if (toolbox.handlesGet(url.pathname)) return toolbox.get(res);
+    if (library.handlesGet(url.pathname)) return library.get(res, url);
+    const attachmentFile = url.pathname.match(ATTACHMENT_FILE_ROUTE);
+    if (attachmentFile) return attachmentImage(res, attachmentFile[1]);
     if (!Object.hasOwn(getRoutes, url.pathname)) return sendJson(res, 404, {});
     return getRoutes[url.pathname](req, res, url, session);
   }

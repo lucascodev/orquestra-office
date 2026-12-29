@@ -15,6 +15,25 @@ export function createTerminalPane(pane) {
   let isFollowing = true;
   let pendingFrame = 0;
 
+  // The history is drawn again on every update; what the user opened or closed stays that way.
+  function replaceHistory(html) {
+    const wasOpen = new Map([...body.querySelectorAll("details[data-entry-key]")].map((details) => [details.dataset.entryKey, details.open]));
+    const wasExpanded = new Set([...body.querySelectorAll("[data-clamp-key][data-expanded]")].map((part) => part.dataset.clampKey));
+    body.innerHTML = html;
+    for (const details of body.querySelectorAll("details[data-entry-key]")) {
+      const isOpen = wasOpen.get(details.dataset.entryKey);
+      if (isOpen !== undefined) details.open = isOpen;
+    }
+    for (const part of body.querySelectorAll("[data-clamp-key]")) {
+      if (wasExpanded.has(part.dataset.clampKey)) setExpanded(part, true);
+    }
+  }
+
+  function setExpanded(part, isExpanded) {
+    part.toggleAttribute("data-expanded", isExpanded);
+    part.querySelector("[data-clamp-toggle]")?.setAttribute("aria-expanded", String(isExpanded));
+  }
+
   const isNearBottom = () => body.scrollHeight - body.scrollTop - body.clientHeight < NEAR_BOTTOM_PX;
   pane.classList.toggle("no-clipboard", !navigator.clipboard);
 
@@ -36,9 +55,10 @@ export function createTerminalPane(pane) {
   }
 
   async function copyFrom(button) {
-    const code = button.closest(".code-block")?.querySelector("code");
-    if (!code) return;
-    const text = code.textContent.replace(/^\$ /, "");
+    const block = button.closest("[data-raw], .code-block");
+    const code = block?.querySelector("code");
+    if (!block || (!code && block.dataset.raw === undefined)) return;
+    const text = block.dataset.raw ?? code.textContent.replace(/^\$ /, "");
     const outcome = await navigator.clipboard.writeText(text).then(() => "done", () => "failed");
     button.textContent = COPY_LABELS[outcome];
     setTimeout(() => { button.textContent = COPY_LABELS.idle; }, COPIED_LABEL_MS);
@@ -63,6 +83,9 @@ export function createTerminalPane(pane) {
   pane.addEventListener("click", (event) => {
     const copy = event.target.closest("[data-copy]");
     if (copy) copyFrom(copy);
+    const toggle = event.target.closest("[data-clamp-toggle]");
+    const part = toggle?.closest("[data-clamp-key]");
+    if (part) setExpanded(part, !part.hasAttribute("data-expanded"));
   });
   pane.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !pane.classList.contains("is-expanded")) return;
@@ -72,11 +95,11 @@ export function createTerminalPane(pane) {
 
   return {
     show(html) {
-      body.innerHTML = html;
+      replaceHistory(html);
       settle();
     },
     showLive(html, partial) {
-      body.innerHTML = html;
+      replaceHistory(html);
       streamedText = partial;
       paintStreaming();
       body.append(streaming);

@@ -2,8 +2,8 @@
 .workspace { position: relative; height: 100dvh; overflow: hidden; }
 .office { position: relative; height: 100%; }
 
-.hq-stage { position: absolute; inset: 0; overflow: hidden; background: var(--bg-canvas); }
-.hq-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
+.hq-stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 40%, var(--hq-backdrop, var(--bg-canvas)), var(--bg-canvas) 90%); }
+.hq-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .hq-meter { position: absolute; right: var(--space-6); bottom: var(--space-6); padding: var(--space-2) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-overlay); color: var(--text); font: 400 12px var(--font-mono); }
 .hq-labels, .hq-tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .hq-tags { isolation: isolate; --tag-max-width: 132px; --thought-paper: var(--balloon-paper); --thought-ink: var(--balloon-ink); --thought-lift: 40px; }
@@ -25,6 +25,8 @@
 .name-tag.is-figurant[data-detail="dot"] { display: none; }
 .hq-tags .thought.is-compact { --thought-lift: 18px; padding: 0 5px 1px; font-size: 10px; line-height: 1.1; }
 .hq-labels[data-detail="compact"] :is(.area-label.is-area, .area-label.is-free-island, .area-label-detail) { display: none; }
+.hq-labels:not([data-detail="close"]) :is(.area-label.is-server, .area-label.is-shelf) { display: none; }
+:is(.area-label.is-server, .area-label.is-shelf) { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .hq-labels[data-detail="compact"] .area-label { padding: 0 4px; font-size: 9px; opacity: 0.85; }
 
 /* Floating panels. The layer lets the map take every press that does not land on a panel. */
@@ -44,6 +46,8 @@
 .hq-brand-mark i:nth-child(3) { background: var(--success); }
 .hq-brand-mark i:nth-child(4) { background: var(--warning); }
 .hq-brand { flex: 1; margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.hq-site-link { display: inline-flex; align-items: center; gap: 10px; border-radius: var(--radius-sm); color: inherit; text-decoration: none; }
+.hq-site-link:hover { color: var(--accent); }
 .hq-connection { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hq-devices-icon { display: none; }
 .hq-dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--muted); }
@@ -86,7 +90,37 @@
 .hq-search-empty { padding: var(--space-6); }
 .hq-search-help { margin: 0; padding: var(--space-4) 14px; border-top: 1px solid var(--border); color: var(--subtle); font-size: 11px; }
 
-.hq-rooms { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-capsule-height) - var(--hq-search-height) - 330px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); font-size: 12px; }
+/* The agents card holds the left column, from under the search to above the legend. */
+.hq-agents { position: absolute; left: var(--hq-gap); top: calc(var(--hq-gap) * 2 + var(--hq-capsule-height) + var(--space-4) + var(--hq-search-height)); width: var(--hq-left-width); box-sizing: border-box; max-height: calc(100dvh - var(--hq-capsule-height) - var(--hq-search-height) - 330px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-4) var(--space-5); font-size: 12px; }
+.hq-agents > .hq-heading { margin: 0 var(--space-2); }
+.hq-agents-project { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0 0 var(--space-4); border-left: 2px solid var(--project); }
+.hq-agents-head { display: flex; align-items: center; gap: var(--space-3); }
+.hq-agents-name { all: unset; min-width: 0; overflow: hidden; color: var(--text); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.hq-agents-name:hover { text-decoration: underline; }
+.hq-agents-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hq-agents-accounts { display: flex; gap: var(--space-1); margin-left: auto; }
+.hq-agents-path { margin: calc(var(--space-2) * -1) 0 0; overflow: hidden; color: var(--subtle); font: 10px var(--font-mono); text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.hq-agents-tasks { display: flex; align-items: center; gap: var(--space-4); color: var(--muted); font-size: 11px; }
+.hq-agents-bar { position: relative; flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--border-strong); overflow: hidden; }
+.hq-agents-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--share); border-radius: inherit; background: var(--accent); }
+.hq-agents-list, .hq-agent-children { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.hq-agent-children { margin-left: var(--space-6); padding-left: var(--space-4); border-left: 1px dashed var(--border-strong); }
+.hq-agent-subcount { margin: var(--space-1) 0 var(--space-1) var(--space-6); color: var(--subtle); font-size: 11px; }
+.hq-agent-button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: 100%; padding: var(--space-3) var(--space-3); border-radius: var(--radius-md); cursor: pointer; }
+.hq-agent-button:hover { background: var(--bg-hover); }
+.hq-agent-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.agent-portrait { flex: none; width: 28px; height: 28px; padding: 2px; border-radius: var(--radius-sm); background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.is-subagent .agent-portrait { width: 24px; height: 24px; }
+.hq-agent-main { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.hq-agent-line { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+/* The name holds its place; a long role, such as security-engineer, is the one that gets cut. */
+.hq-agent-name { flex: 0 0 auto; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hq-agent-account { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-sm); background: var(--info); color: var(--balloon-ink); font: 700 10px var(--font-sans); }
+.hq-agent-role { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--bg-overlay); color: var(--muted); font-size: 10px; white-space: nowrap; }
+.hq-agent-doing { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.hq-agent-dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--dot); }
+
+.hq-rooms { display: flex; flex-direction: column; gap: var(--space-1); font-size: 12px; }
 .hq-room-list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .hq-room { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: 30px; padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); color: var(--text); font-size: 12px; cursor: pointer; }
 .hq-room:hover { background: var(--bg-hover); }
@@ -106,7 +140,18 @@
 .hq-legend-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .hq-glyph { display: inline-block; width: 1.4em; }
 
-.hq-day { position: absolute; left: calc(var(--hq-gap) * 2 + var(--hq-left-width)); bottom: var(--hq-gap); width: min(600px, calc(100vw - var(--hq-left-width) - 220px)); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); padding: 10px 14px; }
+/* Hoje and Salas share the panel under the map, one tab at a time; with Salas it grows up and scrolls past 40% of the screen. */
+.hq-dock { position: absolute; left: calc(var(--hq-gap) * 2 + var(--hq-left-width)); bottom: var(--hq-gap); width: min(600px, calc(100vw - var(--hq-left-width) - 220px)); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 14px 10px; }
+.hq-dock-tabs { display: flex; gap: var(--space-2); border-bottom: 1px solid var(--border); }
+.hq-dock-tabs [role="tab"] { all: unset; padding: var(--space-2) var(--space-4) var(--space-3); border-bottom: 2px solid transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.hq-dock-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
+.hq-dock-tabs [role="tab"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hq-dock-panel[hidden] { display: none; }
+.hq-dock .hq-rooms { max-height: 40dvh; overflow-y: auto; }
+.hq-dock .hq-room-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-1) var(--space-4); }
+.hq-day { display: flex; flex-direction: column; gap: var(--space-4); }
+/* The tab already says Hoje; on a phone the sheet tab does, so the panel's own title stays for screen readers only. */
+.hq-dock .hq-day-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hq-day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-6); color: var(--muted); font-size: 12px; }
 .hq-day-title { margin: 0; color: var(--text); font-size: 12px; font-weight: 700; }
 .hq-day .hq-day-title + .hq-empty { margin-top: var(--space-2); }
@@ -132,6 +177,29 @@
 .hq-camera-button { all: unset; box-sizing: border-box; display: grid; flex: 1; place-items: center; height: 28px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-raised); color: var(--text); cursor: pointer; }
 .hq-camera-button:hover { background: var(--bg-hover); }
 .hq-camera-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The card beside the agent under the mouse. The mouse goes through it, so it never hides who is behind. */
+.hq-hud > .hq-peek { position: absolute; z-index: 4; left: 0; top: 0; display: grid; gap: var(--space-1); width: 440px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating-strong); box-shadow: var(--shadow-popover); font-size: 12px; pointer-events: none; }
+.hq-hud > .hq-peek[hidden] { display: none; }
+.hq-peek-screen { display: block; width: 100%; border-radius: var(--radius-sm); }
+.hq-peek-screen[hidden] { display: none; }
+.hq-peek-facts { display: grid; gap: var(--space-1); padding: var(--space-1); }
+.hq-peek p { margin: 0; overflow-wrap: anywhere; }
+.hq-peek-who span, .hq-peek-when, .hq-peek-task { color: var(--muted); }
+.hq-peek-task { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.hq-peek-when { font-size: 11px; }
+.hq-peek-hints { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+:is(.hq-peek-hints, .shortcut-list) kbd { padding: 0 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text); font: 11px var(--font-mono); white-space: nowrap; }
+
+.shortcuts-dialog { width: min(760px, calc(100vw - 32px)); }
+.shortcuts-dialog .dialog-body { max-height: min(72dvh, 640px); overflow: auto; }
+.shortcut-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: var(--space-6); }
+.shortcut-groups .hq-heading { margin: 0 0 var(--space-3); }
+.shortcut-list { display: grid; gap: var(--space-3); margin: 0; font-size: 13px; }
+.shortcut-list > div { display: grid; grid-template-columns: 112px 1fr; gap: var(--space-4); align-items: baseline; }
+.shortcut-list dd { margin: 0; color: var(--muted); }
+.shortcut-list kbd { white-space: normal; }
+.shortcuts-switch { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; }
 
 /* Who needs you: the most urgent request, centered on top as in the mock-up. */
 .hq-alert { position: absolute; z-index: 1; left: 50%; top: var(--hq-gap); translate: -50% 0; width: min(560px, calc(100vw - var(--hq-gap) * 2)); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); padding: 10px var(--space-5); border: 1px solid var(--warning-edge); border-radius: var(--radius-lg); background: var(--warning-surface); box-shadow: var(--shadow-popover); }
@@ -184,7 +252,8 @@
 .hq-drawer-actions .btn[aria-pressed="true"]::before { content: "●"; color: var(--accent); font-size: 9px; }
 .hq-drawer-actions .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .hq-drawer .pane { flex: 1 0 220px; }
-.hq-drawer .pane-body { flex: 1; max-height: none; }
+.hq-drawer .pane-scroll { flex: 1 1 0; min-height: 120px; }
+.hq-drawer .pane-body, .hq-drawer .pane:has(.pane-request:not(:empty)) .pane-body { flex: 1; max-height: none; }
 .hq-drawer .composer textarea { min-height: 56px; }
 .hq-drawer-note { margin: 0; font-size: 12px; }
 .hq-drawer .pending-card { margin: 0; }
@@ -212,23 +281,37 @@
 .hq-alert-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .hq-alert-foot .btn-ghost { margin-left: auto; }
 .hq-alert-foot .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* With the drawer open, the alert centers in the map left of it instead of sliding under it. */
+.hq-hud:has(.hq-drawer:not([hidden])) .hq-alert { --hq-map-width: calc(100vw - min(var(--panel-width), 100vw) - var(--hq-gap) * 3); left: calc(var(--hq-gap) + var(--hq-map-width) / 2); width: min(560px, var(--hq-map-width)); }
+.hq-alert-actions { display: flex; flex: none; gap: var(--space-3); }
+.hq-command { max-height: 7.5em; overflow-y: auto; }
+.hq-alert-remember { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+.remembered-rules { display: flex; flex: 1 1 200px; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--muted); font-size: 12px; }
+.remembered-rules ul { display: contents; margin: 0; padding: 0; list-style: none; }
+.remembered-rules code { padding: 1px var(--space-2); border-radius: var(--radius-sm); background: var(--bg-canvas); font: 11px var(--font-mono); overflow-wrap: anywhere; }
+.hq-alert-reason { margin: 0; }
+.hq-alert-reason label { color: var(--muted); font-size: 11px; }
+.hq-alert-reason .input { min-height: var(--control-sm); font-size: 13px; }
+.pending-decision > .remembered-rules { flex-basis: 100%; }
+/* The two ways to approve a plan wrap together, so the main one never lands alone on a line. */
+.plan-approvals { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); margin-left: auto; }
 
 /* Phone-only pieces: the request count in the top bar and the bottom sheet with the panels. */
 .hq-requests-button, .hq-sheet-toggle, .hq-sheet-panel { display: none; }
 
-/* On a phone the map takes the screen: a compact top bar, the request card at the bottom when there is one, and the room list,
-   the day, the accounts and the legend in a bottom sheet with tabs. Pinch and drag replace the camera buttons and the minimap. */
+/* On a phone the map takes the screen: a compact top bar, the request card at the bottom when there is one, and the agents,
+   the room list, the day, the accounts and the legend in a bottom sheet with tabs. Pinch and drag replace the camera buttons and the minimap. */
 @media (max-width: 719px) {
   .hq-hud { --hq-gap: var(--space-4); --hq-capsule-height: 44px; --hq-toggle-height: 44px; }
   .hq-drawer { inset: 0; width: auto; border-radius: 0; background: var(--bg-surface); }
   .hq-drawer-resizer { display: none; }
-  .hq-hud > :is(.hq-search-button, .hq-camera, .hq-rooms, .hq-legend, .hq-day, .hq-accounts) { display: none; }
+  .hq-hud > :is(.hq-search-button, .hq-camera, .hq-agents, .hq-dock, .hq-legend, .hq-accounts) { display: none; }
 
   /* The name keeps its whole width: the connection goes under it and the devices button keeps only its icon. */
-  .hq-capsule { right: var(--hq-gap); min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-content: center; gap: 0 var(--space-4); padding: 0 var(--space-3) 0 var(--space-5); }
-  .hq-brand-mark { grid-row: 1 / 3; }
-  .hq-brand { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; overflow: hidden; line-height: 1.25; text-overflow: ellipsis; }
-  .hq-connection { grid-column: 2; grid-row: 2; align-self: start; font-size: 11px; line-height: 1.25; }
+  .hq-capsule { right: var(--hq-gap); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-content: center; gap: 0 var(--space-4); padding: 0 var(--space-3) 0 var(--space-5); }
+  .hq-brand { grid-column: 1; grid-row: 1; align-self: end; min-width: 0; overflow: hidden; line-height: 1.25; text-overflow: ellipsis; }
+  .hq-connection { grid-column: 1; grid-row: 2; align-self: start; padding-left: 24px; font-size: 11px; line-height: 1.25; }
+  .hq-memory-button { grid-column: 2; grid-row: 1 / 3; width: 44px; height: 44px; padding: 0; }
   .hq-devices-button { grid-column: 3; grid-row: 1 / 3; width: 44px; height: 44px; padding: 0; }
   .hq-devices-button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .hq-devices-icon { display: block; }
@@ -246,6 +329,10 @@
   .hq-alert-summary { display: none; }
   .hq-alert .hq-command { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hq-alert-row .btn { min-height: 36px; }
+  .hq-alert-body:not(.is-plan) .hq-alert-row { flex-wrap: wrap; }
+  .hq-alert-actions { width: 100%; }
+  .hq-alert-actions .btn, .hq-alert-remember .btn { flex: 1; }
+  .hq-alert-remember .remembered-rules { flex-basis: 100%; }
 
   .hq-sheet-toggle { all: unset; pointer-events: auto; position: absolute; left: var(--hq-gap); right: var(--hq-gap); bottom: var(--hq-gap); box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--space-4); height: var(--hq-toggle-height); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-floating); box-shadow: var(--shadow-popover); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
   .hq-sheet-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -257,8 +344,9 @@
   .hq-sheet-grip { display: grid; place-items: center; height: 24px; touch-action: none; cursor: grab; }
   .hq-sheet-grip > span { width: 40px; height: 4px; border-radius: var(--radius-full); background: var(--border-control); }
   .hq-sheet-head { display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-4) var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); }
-  .hq-sheet-tabs { display: flex; flex: 1; gap: var(--space-2); overflow-x: auto; }
-  .hq-sheet-tabs [role="tab"] { all: unset; box-sizing: border-box; display: grid; place-items: center; min-height: 36px; padding: 0 var(--space-5); border-radius: var(--radius-md); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+  /* Five tabs share the width, so none hides behind a scroll. */
+  .hq-sheet-tabs { display: flex; flex: 1; gap: var(--space-1); min-width: 0; }
+  .hq-sheet-tabs [role="tab"] { all: unset; box-sizing: border-box; display: grid; flex: 1 1 0; place-items: center; min-width: 0; min-height: 36px; padding: 0 var(--space-2); border-radius: var(--radius-md); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
   .hq-sheet-tabs [role="tab"][aria-selected="true"] { background: var(--bg-selected); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
   .hq-sheet-tabs [role="tab"]:focus-visible, .hq-sheet-head .icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
   .hq-sheet-head .icon-btn { width: 36px; height: 36px; }
@@ -267,6 +355,7 @@
   .hq-sheet-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .hq-sheet-body > .hq-panel { position: static; width: auto; max-height: none; border: 0; background: transparent; box-shadow: none; }
   .hq-sheet-body > .hq-rooms { padding: 0; }
+  .hq-sheet-body > .hq-agents { padding: 0; overflow: visible; }
   .hq-sheet-body > .hq-day { padding: var(--space-4) var(--space-8) var(--space-4) var(--space-4); }
   .hq-sheet-body .hq-room { min-height: 40px; }
   .hq-sheet-body > .hq-accounts { flex-direction: column; align-items: stretch; padding: var(--space-4); }

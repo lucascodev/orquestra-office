@@ -107,7 +107,7 @@ describe("a tool entry with its fields", () => {
 
   it("shows only the name of a tool with nothing to summarize", () => {
     const tool = describeToolEntry({ kind: "tool", toolName: "mcp__notion__search", summaryId: null, subject: null, detail: "{}" });
-    assert.deepEqual([tool.toolName, tool.summary, tool.kind, tool.language], ["mcp__notion__search", "", "other", "json"]);
+    assert.deepEqual([tool.toolName, tool.summary, tool.kind, tool.language], ["mcp__notion__search", "search", "mcp", "json"]);
   });
 });
 

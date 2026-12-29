@@ -733,6 +733,14 @@ code {
   font-size: 15px;
 }
 
+.shell-prose {
+  padding-top: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .shell-prompt {
   color: var(--success);
 }

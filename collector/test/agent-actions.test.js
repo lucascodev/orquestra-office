@@ -25,6 +25,8 @@ const reported = [
   ["running a command", tool("Bash", { command: "curl -H 'Authorization: Bearer xyz' https://x" }), AGENT_ACTION.RUNNING, "curl"],
   ["running a program by its path", tool("PowerShell", { command: "C:\\tools\\node.exe run.js" }), AGENT_ACTION.RUNNING, "node.exe"],
   ["running nothing named", tool("Bash", {}), AGENT_ACTION.RUNNING, null],
+  ["running a command after moving to its folder", tool("Bash", { command: "cd C:/repo/specs && sed -i 's/a/b/' plan.md; head plan.md" }), AGENT_ACTION.RUNNING, "sed"],
+  ["running a command after setting a variable", tool("Bash", { command: "export CI=1; cargo build" }), AGENT_ACTION.RUNNING, "cargo"],
   ["delegating to a subagent", tool("Agent", { subagent_type: "code-reviewer", prompt: "secret" }), AGENT_ACTION.DELEGATING, "code-reviewer"],
   ["delegating to nobody named", tool("Task", {}), AGENT_ACTION.DELEGATING, null],
   ["asking a question", tool("AskUserQuestion"), AGENT_ACTION.ASKING_QUESTION, null],

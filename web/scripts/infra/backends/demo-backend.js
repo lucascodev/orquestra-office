@@ -1,11 +1,15 @@
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { demoDay } from "../demo/demo-day.js";
 import { demoDevices, demoPairingCode } from "../demo/demo-devices.js";
+import { demoDoc, demoDocCounts, demoLibrary, searchDemoDocs } from "../demo/demo-library.js";
+import { createDemoMemory } from "../demo/demo-memory.js";
+import { demoPluginChange, demoPlugins } from "../demo/demo-plugins.js";
 import { demoPlanDocument } from "../demo/demo-plans.js";
 import { createDemoAsker } from "../demo/demo-requests.js";
 import { demoStressState } from "../demo/demo-stress.js";
 import { demoHistory, demoTerminal } from "../demo/demo-terminal.js";
 import { demoThemesState } from "../demo/demo-themes.js";
+import { demoToolbox } from "../demo/demo-toolbox.js";
 import { demoState, queueDemoMessage, resolveDemoRequest, tickDemo } from "../demo/demo-world.js";
 
 const DEMO_TICK_MS = 4_000;
@@ -17,8 +21,9 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
   let notify = () => {};
   let terminalChange = null;
   let devices = demoDevices(Date.now());
+  const memory = createDemoMemory();
 
-  const publish = () => notify({ mode: "demo", office: world, runner: world.runner });
+  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view(), library: { counts: demoDocCounts(world.projects) } }, runner: world.runner });
 
   async function start(onChange) {
     notify = onChange;
@@ -55,6 +60,11 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     return wasQueued;
   }
 
+  // The demo keeps nothing: it answers as the collector would, with a made-up path.
+  async function uploadAttachment({ name }) {
+    return { name, kind: "file", path: `~/.orquestra-office/attachments/demo-${name}` };
+  }
+
   async function closeProject(projectKey) {
     const { [projectKey]: closed, ...open } = world.projects;
     world = { ...world, projects: open };
@@ -80,6 +90,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     setTemplate,
     decide,
     sendMessage,
+    uploadAttachment,
     loadHistory: async (agent) => demoHistory(agent),
     loadPlan: async (agent) => demoPlanDocument(agent),
     closeProject,
@@ -87,6 +98,26 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     watchTerminal,
     interruptSession: async () => false,
     stopSession: async () => false,
+    setSessionOption: async () => true,
+    loadMemory: async () => memory.load(),
+    saveNote: async (projectKey, note) => {
+      const saved = memory.save(projectKey, note);
+      publish();
+      return saved;
+    },
+    forgetNote: async (projectKey, id) => {
+      const isForgotten = memory.forget(id);
+      publish();
+      return isForgotten;
+    },
+    loadToolbox: async () => demoToolbox(world.projects, Date.now()),
+    loadLibrary: async () => demoLibrary(world.projects, Date.now()),
+    loadDoc: async (projectKey, path) => demoDoc(path),
+    searchDocs: async (projectKey, query) => searchDemoDocs(query),
+    listPlugins: async (query) => demoPlugins(query),
+    installPlugin: demoPluginChange,
+    setPluginEnabled: demoPluginChange,
+    addMarketplace: demoPluginChange,
     listDevices: async () => devices.map((device) => ({ ...device })),
     pairDevice: async () => demoPairingCode(Date.now()),
     revokeDevice,

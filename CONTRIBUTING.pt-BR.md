@@ -102,7 +102,7 @@ As imagens do README ficam em `docs/images/`. Tire sempre com `?modo=demo`, que 
 
 ## Testes
 
-São cinco pacotes, cada um com a própria suíte. Rode a do pacote que você mexeu e, antes do pull request, todas:
+São seis pacotes, cada um com a própria suíte. Rode a do pacote que você mexeu e, antes do pull request, todas:
 
 ```powershell
 node --test site/test/*.test.mjs
@@ -113,12 +113,14 @@ cd ../runner
 npm test
 cd ..
 node --test hooks/test/*.test.mjs
+node --test cli/test/*.test.mjs
 ```
 
-Os comandos são os mesmos no PowerShell e no bash. O workflow de CI (`.github/workflows/ci.yml`) roda as cinco suítes com Node 22 em todo pull request e em todo push na `main`.
+Os comandos são os mesmos no PowerShell e no bash. O workflow de CI (`.github/workflows/ci.yml`) roda as seis suítes com Node 22 em todo pull request e em todo push na `main`.
 
 - `web/test` cobre as regras de comportamento dos bonecos, a Sede, a formatação do terminal e o contrato entre o backend ao vivo e o de demonstração, sem navegador.
 - `hooks/test` roda os instaladores com `CLAUDE_CONFIG_DIR` e `CODEX_HOME` numa pasta temporária e os hooks contra um escritório falso em `127.0.0.1`. Não mexe na sua configuração.
+- `cli/test` cobre o `node orquestra.mjs` sem rodar Docker nem instalador: os programas são trocados por outros de mentira, em pastas temporárias.
 - `collector/test` e `runner/test` sobem servidores em portas livres de `127.0.0.1`.
 
 ## Regras do código
@@ -217,7 +219,7 @@ Não escreve em português? Mande o pull request com commits em inglês e avise 
 ## Pull requests
 
 1. Faça um fork e crie uma branch a partir da `main`, com o tipo no nome: `feat/busca-na-sede`, `fix/backup-do-instalador`, `docs/guia-de-instalacao`.
-2. Faça a mudança com teste primeiro e rode as cinco suítes.
+2. Faça a mudança com teste primeiro e rode as seis suítes.
 3. Atualize o README (nas duas línguas) ou a documentação em `docs/` quando a mudança altera como o sistema é usado, instalado ou guardado.
 4. Decisão de arquitetura (camada nova, contrato novo, dependência nova) vira um ADR curto em `docs/adr/`, em português, com o próximo número livre.
 5. Abra o pull request contra a `main` e preencha o modelo: resumo, como testar e o checklist.

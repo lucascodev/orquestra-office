@@ -3,7 +3,6 @@
       <button type="button" class="icon-btn" data-close aria-label="Fechar a ficha" title="Fechar a ficha (Esc)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="sheet-body hq-drawer-body">
-      <div data-slot="pending"></div>
       <p class="hq-drawer-status" data-slot="facts"></p>
       <div class="hq-drawer-actions">
         <button type="button" class="btn btn-sm btn-secondary" data-action="follow" aria-pressed="true">Seguir com a câmera</button>
@@ -14,16 +13,25 @@
     <span class="pane-tools"><button class="btn btn-sm btn-ghost" data-live="stop">Encerrar sessão</button>
       <button type="button" class="icon-btn" data-expand aria-pressed="false" aria-label="Expandir terminal" title="Expandir"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></span>
   </header>
-        <div class="pane-body" data-slot="history" tabindex="0"></div>
-        <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        <div class="pane-scroll">
+          <div class="pane-body" data-slot="history" tabindex="0"></div>
+          <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        </div>
+        <div class="pane-request" data-slot="pending"></div>
         <footer class="pane-foot" data-slot="history-foot"></footer>
       </section>
       <form class="composer">
-    <div class="field"><label for="agent-message">Mensagem para Heitor &lt;dev&gt;</label>
-      <textarea class="textarea" id="agent-message" name="message" rows="3" maxlength="4000" required placeholder="Ex.: também atualize o README"></textarea></div>
-    <div class="composer-foot">
-      <span class="muted composer-hint">Chega na hora. No meio de um turno, entra logo em seguida.</span>
-      <button class="btn btn-primary" type="submit">Enviar</button>
+    <label class="sr-only" for="agent-message">Mensagem para Heitor &lt;dev&gt;</label>
+    <div class="composer-box" data-drop-zone>
+      <ul class="composer-attachments" data-slot="attachments" aria-label="Anexos" hidden></ul>
+      <textarea class="composer-input" id="agent-message" name="message" rows="2" maxlength="4000" placeholder="Mensagem para Heitor &lt;dev&gt;…"></textarea>
+      <div class="composer-tools">
+        <button type="button" class="icon-btn composer-attach" data-attach aria-label="Anexar imagem ou arquivo" title="Anexar imagem ou arquivo"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input type="file" data-attach-input multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.md,.json,.csv,.log,.yaml,.yml,.toml,.xml,.html,.css,.js,.ts,.tsx,.jsx,.py,.rs,.go,.java,.cs,.sql,.diff,.patch" hidden>
+        <select class="composer-select" data-session-option="model" data-route="runner" aria-label="Modelo" title="Modelo"><option value="" selected disabled>Modelo</option><option value="claude-opus-5-5">Opus 5.5</option><option value="claude-fable-5-2">Fable 5.2</option><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option></select><select class="composer-select" data-session-option="mode" data-route="runner" aria-label="Modo" title="Modo"><option value="" selected disabled>Modo</option><option value="default">Manual · pede antes de editar</option><option value="acceptEdits">Aceitar edições</option><option value="plan">Plano · só planeja</option></select>
+        <span class="composer-hint">Chega na hora. No meio de um turno, entra logo em seguida.</span>
+        <button class="composer-send" type="submit" aria-label="Enviar (Enter)" title="Enviar (Enter)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
     </div>
     <p class="composer-status" role="status"></p>
   </form>

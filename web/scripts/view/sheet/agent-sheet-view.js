@@ -8,26 +8,16 @@ import { STATUS } from "../office/status-display.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";
 import { icon } from "../shared/icons.js";
+import { renderComposer } from "./composer-view.js";
 import { workPanelId, workTabId } from "./work-tabs-view.js";
 
 const NO_MESSAGES = "Só sessões do Claude Code abertas nesta máquina recebem mensagens pela Sede.";
 
 const DELIVERY_HINT = {
   queued: "Chega quando o agente terminar o turno atual.",
+  mod: "Chega na hora, no meio do turno.",
   live: "Chega na hora. No meio de um turno, entra logo em seguida.",
 };
-
-function renderComposer(isLive, label) {
-  return `<form class="composer">
-    <div class="field"><label for="agent-message">${esc(label)}</label>
-      <textarea class="textarea" id="agent-message" name="message" rows="3" maxlength="4000" required placeholder="Ex.: também atualize o README"></textarea></div>
-    <div class="composer-foot">
-      <span class="muted composer-hint">${isLive ? DELIVERY_HINT.live : DELIVERY_HINT.queued}</span>
-      <button class="btn btn-primary" type="submit">Enviar</button>
-    </div>
-    <p class="composer-status" role="status"></p>
-  </form>`;
-}
 
 const INTERRUPT = `<button class="btn btn-sm btn-secondary" data-live="interrupt">Interromper</button>`;
 const STOP = `<button class="btn btn-sm btn-ghost" data-live="stop">Encerrar sessão</button>`;
@@ -45,15 +35,19 @@ function paneHead(isLive, liveTools) {
 function renderPane(isLive, liveTools) {
   return `<section class="pane" data-pane aria-label="${isLive ? "Terminal ao vivo" : "Terminal e histórico, somente leitura"}">
         ${paneHead(isLive, liveTools)}
-        <div class="pane-body" data-slot="history" tabindex="0"></div>
-        <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        <div class="pane-scroll">
+          <div class="pane-body" data-slot="history" tabindex="0"></div>
+          <button type="button" class="btn btn-sm btn-secondary pane-jump" data-jump hidden>↓ novas linhas</button>
+        </div>
+        <div class="pane-request" data-slot="pending"></div>
         <footer class="pane-foot" data-slot="history-foot"></footer>
       </section>`;
 }
 
 export function renderDrawerIdentity(agent, { mark, origin, projectName, accountLabel = null }) {
   const about = [...new Set([agent.label, origin]), projectName, accountLabel && `conta ${accountLabel}`].filter(Boolean).join(" · ");
-  return `${mark}<div class="identity"><h2 class="panel-title" id="sheet-title">${esc(agent.name)}</h2><p class="muted">${esc(about)}</p></div>`;
+  const task = agent.task ? `<p class="identity-task" title="${esc(agent.task)}">${esc(agent.task)}</p>` : "";
+  return `${mark}<div class="identity"><h2 class="panel-title" id="sheet-title">${esc(agent.name)}</h2><p class="muted">${esc(about)}</p>${task}</div>`;
 }
 
 function checklistStep(agent) {
@@ -71,13 +65,18 @@ export function renderDrawerStatus(agent) {
       <span class="hq-drawer-when">atualizado ${ago(agent.updatedAt)} · ${tools === 1 ? "1 ferramenta" : `${tools} ferramentas`} · começou ${ago(agent.startedAt)}${checklistStep(agent)}</span></span>`;
 }
 
-function renderNow({ agentName, canReceiveMessages, isLive, isFollowed }) {
+function hintOf(isLive, hasMod) {
+  if (isLive) return DELIVERY_HINT.live;
+  return hasMod ? DELIVERY_HINT.mod : DELIVERY_HINT.queued;
+}
+
+function renderNow({ agentName, canReceiveMessages, isLive, isFollowed, liveSession = null, hasMod = false }) {
   return `<div class="hq-drawer-actions">
         <button type="button" class="btn btn-sm btn-secondary" data-action="follow" aria-pressed="${isFollowed}">Seguir com a câmera</button>${isLive ? `
         ${INTERRUPT}` : ""}
       </div>
       ${renderPane(isLive, STOP)}
-      ${canReceiveMessages ? renderComposer(isLive, `Mensagem para ${agentName}`) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
+      ${canReceiveMessages ? renderComposer({ agentName, hint: hintOf(isLive, hasMod), hasMod, sessionOptions: isLive ? { model: liveSession?.model ?? null, mode: liveSession?.mode ?? null } : null }) : `<p class="muted hq-drawer-note">${NO_MESSAGES}</p>`}`;
 }
 
 const WORK_PANELS = ["todos", "plan", "tests"];
@@ -103,7 +102,6 @@ export function renderDrawerShell({ hasWorkTabs = false, ...options }) {
       <button type="button" class="icon-btn" data-close aria-label="Fechar a ficha" title="Fechar a ficha (Esc)">${icon("close")}</button>
     </header>
     <div class="sheet-body hq-drawer-body${hasWorkTabs ? " has-work-tabs" : ""}">
-      <div data-slot="pending"></div>
       <p class="hq-drawer-status" data-slot="facts"></p>
       ${hasWorkTabs ? renderTabbedBody(options) : renderNow(options)}
     </div>`;

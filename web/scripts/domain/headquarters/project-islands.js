@@ -4,6 +4,9 @@ import { ISLAND_SEATS } from "./island-grid.js";
 // Creation order, never urgency: an island that moved whenever its project needed you would make the whole map jump around.
 const byCreation = (a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || a.key.localeCompare(b.key);
 const byStart = (a, b) => a.startedAt - b.startedAt || a.key.localeCompare(b.key);
+// The office remembers a project's theme and numbers long after its last session; the building only gives desks to a
+// project with someone in it, or it would fill up with islands nobody sits at. One that ended counts while it walks out.
+const hasSomeoneIn = (project) => Object.keys(project.agents).length > 0;
 
 // teamsOf only knows subagents of a main agent present; the ones left behind sit together, after the other teams.
 function teamsWithOrphans(project) {
@@ -63,5 +66,5 @@ function islandsOfProject(project) {
 }
 
 export function projectIslands(projects) {
-  return Object.values(projects).sort(byCreation).flatMap(islandsOfProject).map((island, index) => ({ index, ...island }));
+  return Object.values(projects).filter(hasSomeoneIn).sort(byCreation).flatMap(islandsOfProject).map((island, index) => ({ index, ...island }));
 }

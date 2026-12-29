@@ -1,4 +1,4 @@
-import { renderIslandDay, renderIslandIdentity, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
+import { renderIslandDay, renderIslandIdentity, renderIslandMemory, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
 
 const THEME_FIELD = 'input[name="island-theme"]';
 const CLOSED_ANNOUNCEMENT = "fechada. Ela volta quando uma sessão desta pasta trabalhar de novo.";
@@ -6,7 +6,9 @@ const CLOSE_FAILED = "Não deu para fechar a sala";
 
 // The island's sheet: who works on the project, its day, its theme and closing the room. It lives in the same drawer as the
 // agent's sheet; the drawer decides which of the two is shown.
-export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose = () => {}, onOpenAgent, onNewSession, announce }) {
+const NO_MEMORY_SCREEN = () => {};
+
+export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose = () => {}, onOpenAgent, onNewSession, onOpenMemory = NO_MEMORY_SCREEN, announce }) {
   let projectKey = null;
   let projectName = "";
   const renderedHtml = new Map();
@@ -43,6 +45,7 @@ export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose =
     setSlot("identity", renderIslandIdentity(facts));
     setSlot("team", renderIslandTeam(facts.team));
     setSlot("day", renderIslandDay(facts.day));
+    setSlot("memory", renderIslandMemory(context.memoryCount ?? 0));
     showTheme(facts.themeId);
     sheet.querySelector("[data-new-session-here]").hidden = !context.canOpenSession;
   }
@@ -69,6 +72,7 @@ export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose =
     const member = event.target.closest("[data-agent]");
     if (member) return onOpenAgent(member.dataset.agent, member);
     if (event.target.closest("[data-new-session-here]")) return onNewSession(projectKey);
+    if (event.target.closest("[data-open-memory-here]")) return onOpenMemory(projectKey);
     if (event.target.closest("[data-close-room]")) return closeRoom();
     return undefined;
   });

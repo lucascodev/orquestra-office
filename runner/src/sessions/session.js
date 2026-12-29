@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { SESSION_ENTRY } from "./session-entry-ids.js";
+import { SESSION_OPTION } from "./session-options.js";
 
 const ENTRY_LIMIT = 400;
 
 export function createSession({ cwd, startProcess, now = Date.now }) {
-  const state = { id: randomUUID(), sessionId: null, cwd, status: "starting", startedAt: now(), endedAt: null, entries: [], partial: "" };
+  const state = { id: randomUUID(), sessionId: null, cwd, status: "starting", startedAt: now(), endedAt: null, entries: [], partial: "", model: null, mode: null };
   const listeners = new Set();
   const sessionWaiters = new Set();
 
@@ -62,6 +63,16 @@ export function createSession({ cwd, startProcess, now = Date.now }) {
     return true;
   }
 
+  // The value was checked by the caller; the session remembers it so the page can show what is in use.
+  function setOption(option, value) {
+    if (isEnded()) return false;
+    if (option === SESSION_OPTION.MODEL) process.setModel(value);
+    else process.setPermissionMode(value);
+    state[option] = value;
+    emit({ type: "option", option, value });
+    return true;
+  }
+
   function sessionIdWithin(timeoutMs) {
     if (state.sessionId || isEnded()) return Promise.resolve(state.sessionId);
     return new Promise((resolve) => {
@@ -76,8 +87,9 @@ export function createSession({ cwd, startProcess, now = Date.now }) {
     send,
     interrupt: () => { if (!isEnded()) process.interrupt(); return !isEnded(); },
     stop: () => { if (!isEnded()) process.stop(); return true; },
+    setOption,
     sessionIdWithin,
-    summary: () => ({ id: state.id, sessionId: state.sessionId, cwd: state.cwd, status: state.status, startedAt: state.startedAt, endedAt: state.endedAt }),
+    summary: () => ({ id: state.id, sessionId: state.sessionId, cwd: state.cwd, status: state.status, startedAt: state.startedAt, endedAt: state.endedAt, model: state.model, mode: state.mode }),
     transcript: () => ({ entries: state.entries, partial: state.partial }),
     subscribe: (listener) => {
       listeners.add(listener);

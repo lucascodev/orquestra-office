@@ -1,7 +1,10 @@
+import { gaitAt } from "../../domain/behavior/gait.js";
+import { arm, reachTo } from "./limbs.js";
+import { WORK_POSES } from "./work-poses.js";
+
 const FOREARM_FORWARD = -Math.PI / 2;
 const SEATED_HIP = -Math.PI / 2;
 const SEATED_KNEE = Math.PI / 2;
-const STEPS_PER_SECOND = 2.2;
 
 const beat = (t, perSecond) => Math.floor(t * perSecond) % 2;
 const lerp = (from, to, amount) => from + (to - from) * amount;
@@ -15,12 +18,6 @@ const BALL_SIDE = 0.3;
 const BALL_ARC = 0.35;
 const OTHER_END = 0.5;
 
-function arm(person, side, shoulderX, elbowX, shoulderZ = 0) {
-  const joint = person.arms[side];
-  joint.shoulder.rotation.set(shoulderX, 0, shoulderZ);
-  joint.elbow.rotation.x = elbowX;
-}
-
 export function resetPose(person, isSeated) {
   person.upper.rotation.set(0, 0, 0);
   person.head.rotation.set(0, 0, 0);
@@ -32,23 +29,24 @@ export function resetPose(person, isSeated) {
   }
 }
 
-export function walkPose(person, t, pace = 1) {
-  const phase = t * STEPS_PER_SECOND * pace * Math.PI * 2;
-  person.legs.forEach((leg, i) => {
-    const swing = Math.sin(phase + i * Math.PI);
-    leg.hip.rotation.x = -swing * 0.6;
-    leg.knee.rotation.x = Math.max(0, -swing) * 0.9;
+/** Poses someone walking and tells how much the hips go down at this point of the step. */
+export function walkPose(person, pace = 1) {
+  const { legs, arms, drop, twist } = gaitAt(person.stride, pace);
+  person.legs.forEach((leg, side) => {
+    leg.hip.rotation.x = -legs[side].forward;
+    leg.knee.rotation.x = legs[side].knee;
   });
-  person.arms.forEach((joint, i) => {
-    joint.shoulder.rotation.set(Math.sin(phase + i * Math.PI) * 0.5, 0, 0);
-    joint.elbow.rotation.x = -0.35;
+  person.arms.forEach((joint, side) => {
+    joint.shoulder.rotation.set(-arms[side], 0, 0);
+    joint.elbow.rotation.x = -0.3 - Math.max(0, arms[side]) * 0.5;
   });
-  person.upper.rotation.set(0.06, 0, 0);
-  person.head.rotation.set(0, 0, 0);
-  return Math.abs(Math.sin(phase)) * 0.03;
+  person.upper.rotation.set(0.05 * pace, twist, 0);
+  person.head.rotation.set(0, -twist, 0);
+  return drop;
 }
 
 export const POSES = {
+  ...WORK_POSES,
   idle: () => {},
   typing: (person, t) => {
     const tap = beat(t, 7);
@@ -119,12 +117,6 @@ export const POSES = {
     arm(person, 1, 0, FOREARM_FORWARD + (isTalking ? Math.cos(t * 5) * 0.3 : 0));
     person.head.rotation.x = isTalking ? 0 : Math.sin(t * 2.5) * 0.1;
   },
-  watering: (person, t) => {
-    const isPouring = t % 3 < 1.8;
-    arm(person, 1, -0.9, -0.5, 0);
-    person.arms[1].shoulder.rotation.z = isPouring ? -0.35 : 0;
-    person.head.rotation.x = 0.3;
-  },
   stretching: (person, t) => {
     const isStretching = t % 9 < 3;
     if (!isStretching) return;
@@ -154,6 +146,36 @@ export const POSES = {
     arm(person, 1, -2.6, -2.2, -0.25);
     person.head.rotation.x = -0.15 + Math.sin(t * 0.9) * 0.04;
   },
+  snacking: (person, t) => {
+    const isBiting = t % 3 < 0.9;
+    arm(person, 1, isBiting ? -1 : -0.4, isBiting ? -2.2 : -1.3);
+    person.head.rotation.x = isBiting ? 0.1 + (beat(t, 6) ? 0.06 : 0) : 0;
+  },
+  reaching: (person, t) => {
+    const isReaching = t % 7 < 3;
+    arm(person, 1, isReaching ? -2.3 + Math.sin(t * 1.5) * 0.15 : -0.5, isReaching ? -0.3 : -1.9);
+    arm(person, 0, -0.5, -1.9);
+    person.head.rotation.set(isReaching ? -0.25 : 0.25, isReaching ? Math.sin(t * 0.9) * 0.3 : 0, 0);
+  },
+  basking: (person, t) => {
+    person.upper.rotation.x = -0.18;
+    arm(person, 0, 0.25, -0.35, 0.3);
+    arm(person, 1, 0.25, -0.35, -0.3);
+    person.head.rotation.set(-0.2 + Math.sin(t * 0.3) * 0.05, Math.sin(t * 0.25) * 0.5, 0);
+  },
+  queueing: (person, t) => {
+    const isCheckingTime = t % 8 < 1.5;
+    arm(person, 0, -0.5, -1.9);
+    arm(person, 1, isCheckingTime ? -0.7 : 0, isCheckingTime ? -1.9 : -0.15);
+    person.upper.rotation.z = Math.sin(t * 0.7) * 0.04;
+    person.head.rotation.set(isCheckingTime ? 0.3 : 0, isCheckingTime ? -0.3 : Math.sin(t * 0.6) * 0.25, 0);
+  },
+  inspecting: (person, t) => {
+    const isPoking = t % 5 < 2;
+    arm(person, 1, isPoking ? -1.5 + (beat(t, 5) ? 0.08 : 0) : -0.9, isPoking ? -0.3 : -2.25);
+    person.upper.rotation.x = isPoking ? 0.12 : 0;
+    person.head.rotation.set(isPoking ? 0.1 : -0.12, 0, isPoking ? 0 : 0.14);
+  },
   dozing: (person, t) => {
     person.upper.rotation.x = -0.12;
     arm(person, 0, 0, -0.3);
@@ -172,6 +194,25 @@ export const CONVERSATION_POSES = {
     const isNodding = t % 3 < 0.8;
     person.head.rotation.x = isNodding ? Math.abs(Math.sin(t * 9)) * 0.12 : 0;
     person.head.rotation.z = 0.08;
+  },
+};
+
+// What the result of the tests does to whoever ran them, for a moment and without leaving the chair.
+export const TEST_POSES = {
+  cheering: (person, t) => {
+    const pump = Math.abs(Math.sin(t * 6));
+    person.root.position.y += 0.05 * pump;
+    person.upper.rotation.set(-0.12, Math.sin(t * 3) * 0.12, 0);
+    reachTo(person, 0, { x: -0.42, y: 0.72 + 0.22 * pump, z: 0.1 });
+    reachTo(person, 1, { x: 0.42, y: 0.72 + 0.22 * pump, z: 0.1 });
+    person.head.rotation.set(-0.2, 0, Math.sin(t * 3) * 0.1);
+  },
+  wincing: (person, t) => {
+    const sway = Math.sin(t * 2.2);
+    person.upper.rotation.set(0.24, 0, sway * 0.03);
+    person.head.rotation.set(0.3, sway * 0.16, 0);
+    reachTo(person, 0, { x: -0.2, y: 0.72, z: 0.24 });
+    reachTo(person, 1, { x: 0.2, y: 0.72, z: 0.24 });
   },
 };
 

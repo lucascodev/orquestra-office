@@ -50,6 +50,11 @@ export function createAgentWork() {
     if (agent.plan) agent.plan = approvedPlan(agent.plan, at);
   }
 
+  // The session left plan mode, so a plan still waiting was approved.
+  function leavePlanMode(agent, at) {
+    if (agent.plan) agent.plan = approvedPlan(agent.plan, at);
+  }
+
   function apply(agent, update, { at, isLate = false }) {
     switch (update.type) {
       case WORK_UPDATE.SHELL_STARTED:
@@ -99,5 +104,5 @@ export function createAgentWork() {
     return { text, version, state, proposedAt, decidedAt };
   }
 
-  return { apply, endTurn, startDay, planOf, forget: (agentKey) => planTexts.delete(agentKey) };
+  return { apply, leavePlanMode, endTurn, startDay, planOf, forget: (agentKey) => planTexts.delete(agentKey) };
 }

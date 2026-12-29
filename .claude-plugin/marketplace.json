@@ -1,0 +1,11 @@
+{
+  "name": "orquestra-office",
+  "owner": { "name": "Orquestra Office" },
+  "plugins": [
+    {
+      "name": "orquestra-office",
+      "source": "./mod/orquestra-office",
+      "description": "Brings Orquestra Office into your Claude Code sessions: project memory, skills, a memory-keeping agent and mid-turn messages."
+    }
+  ]
+}

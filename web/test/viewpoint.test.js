@@ -70,7 +70,7 @@ describe("zoom and pan", () => {
   const limits = zoomLimits(start.scale);
 
   it("zooms from the whole headquarters up to four times closer", () => {
-    assert.deepEqual(limits, { min: start.scale, max: start.scale * 4 });
+    assert.deepEqual(limits, { min: start.scale, max: start.scale * 18 });
   });
 
   it("keeps the point under the cursor in place while zooming", () => {

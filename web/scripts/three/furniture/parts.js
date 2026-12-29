@@ -1,6 +1,38 @@
-import { box, group, shade } from "../kit.js";
+import { box, cyl, group, shade } from "../kit.js";
 
 export const DARK = "#22252e";
+export const METAL = "#8a96a3";
+export const FACING = { front: 0, back: Math.PI, east: Math.PI / 2, west: -Math.PI / 2 };
+const TOP = 0.05;
+const LEG = 0.06;
+const LEG_INSET = 0.08;
+const MUG_RADIUS = 0.04;
+const MUG_HEIGHT = 0.09;
+const SIDEWAYS = new Set(["east", "west"]);
+
+export const centerOf = ({ x, z, w, d }) => [x + w / 2, z + d / 2];
+
+export function legs(parent, { x, z, w, d }, height, color) {
+  for (const [lx, lz] of [[x + LEG_INSET, z + LEG_INSET], [x + w - LEG_INSET - LEG, z + LEG_INSET], [x + LEG_INSET, z + d - LEG_INSET - LEG], [x + w - LEG_INSET - LEG, z + d - LEG_INSET - LEG]]) {
+    box(parent, [LEG, height, LEG], [lx, 0, lz], color);
+  }
+}
+
+export function tableTop(parent, item, color, legColor = METAL) {
+  box(parent, [item.w, TOP, item.d], [item.x, item.height - TOP, item.z], color);
+  legs(parent, item, item.height - TOP, legColor);
+}
+
+export function mug(parent, x, y, z, color) {
+  cyl(parent, MUG_RADIUS, MUG_HEIGHT, [x, y, z], color);
+}
+
+// A piece drawn facing +z around its own middle and then turned to the side the plan says: "width" runs along its front.
+export function facingGroup(parent, item) {
+  const isSideways = SIDEWAYS.has(item.faces);
+  const [cx, cz] = centerOf(item);
+  return { g: group(parent, cx, 0, cz, FACING[item.faces ?? "front"]), width: isSideways ? item.d : item.w, depth: isSideways ? item.w : item.d };
+}
 const POT = "#c0663a";
 const GREENS = ["#3f9a52", "#47b85e", "#57c46a", "#358a48"];
 export const HANDLE = "#8a96a3";

@@ -33,5 +33,9 @@ jobs:
       - name: Runner tests
         working-directory: runner
         run: npm test
+      - name: Command tests
+        run: node --test cli/test/*.test.mjs
       - name: Hook tests
         run: node --test hooks/test/*.test.mjs
+      - name: Claude Code plugin tests
+        run: node --test mod/orquestra-office/test/*.test.mjs

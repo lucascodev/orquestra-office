@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from "node:http";
 import { toMessageText } from "../sessions/message-text.js";
+import { isSessionOptionValue, SESSION_OPTION } from "../sessions/session-options.js";
 import { createOriginPolicy, isJson, isLocalHost, readJsonBody, tokenOf } from "./request-guard.js";
 import { requestUrlOf } from "./request-url.js";
 
@@ -8,7 +9,9 @@ const AUTH_CHALLENGE_PATH = "/auth/challenge";
 const AUTH_SESSION_PATH = "/auth/session";
 const HEARTBEAT_MS = 25_000;
 
-export function createServer({ registry, allowedOrigins, runnerAuth }) {
+const NO_PLUGIN_ROUTES = Object.freeze({ handlesGet: () => false, handlesPost: () => false });
+
+export function createServer({ registry, allowedOrigins, runnerAuth, pluginRoutes = NO_PLUGIN_ROUTES }) {
   const origins = createOriginPolicy(allowedOrigins);
 
   function sendJson(req, res, status, body) {
@@ -40,6 +43,10 @@ export function createServer({ registry, allowedOrigins, runnerAuth }) {
     if (action === "interrupt") return sendJson(req, res, session.interrupt() ? 200 : 409, {});
     if (action === "stop") return sendJson(req, res, session.stop() ? 200 : 409, {});
     const body = await readJsonBody(req);
+    if (action === SESSION_OPTION.MODEL || action === SESSION_OPTION.MODE) {
+      if (!isSessionOptionValue(action, body?.value)) return sendJson(req, res, 400, { error: "invalid value" });
+      return sendJson(req, res, session.setOption(action, body.value) ? 200 : 409, {});
+    }
     const text = toMessageText(body?.text);
     if (!text) return sendJson(req, res, 400, { error: "Mensagem vazia." });
     return sendJson(req, res, session.send(text) ? 200 : 409, {});
@@ -59,14 +66,18 @@ export function createServer({ registry, allowedOrigins, runnerAuth }) {
     }
     const url = requestUrlOf(req);
     if (!url) return sendJson(req, res, 400, { error: "invalid url" });
-    const sessionRoute = url.pathname.match(/^\/sessions\/([\w-]+)\/(stream|messages|interrupt|stop)$/);
+    const sessionRoute = url.pathname.match(/^\/sessions\/([\w-]+)\/(stream|messages|interrupt|stop|model|mode)$/);
 
-    if (req.method === "GET" && url.pathname === "/health") return sendJson(req, res, 200, { ok: true });
+    if (req.method === "GET" && url.pathname === "/health") return sendJson(req, res, 200, { ok: true, pid: process.pid });
     if (req.method === "POST" && url.pathname === AUTH_CHALLENGE_PATH) return sendJson(req, res, 200, runnerAuth.issueChallenge());
     if (req.method === "POST" && url.pathname === AUTH_SESSION_PATH) return isJson(req) ? openAuthSession(req, res) : sendJson(req, res, 415, {});
     const isStream = req.method === "GET" && sessionRoute?.[2] === "stream";
     if (!runnerAuth.isValidToken(tokenOf(req, url, { isStream }))) return sendJson(req, res, 401, { error: "unauthorized" });
 
+    if (req.method === "GET" && pluginRoutes.handlesGet(url.pathname)) {
+      const { status, body } = await pluginRoutes.get(url);
+      return sendJson(req, res, status, body);
+    }
     if (req.method === "GET") {
       if (url.pathname === "/sessions") return sendJson(req, res, 200, { sessions: registry.list() });
       const session = sessionRoute?.[2] === "stream" ? registry.get(sessionRoute[1]) : null;
@@ -74,6 +85,10 @@ export function createServer({ registry, allowedOrigins, runnerAuth }) {
     }
     if (req.method !== "POST") return sendJson(req, res, 405, {});
     if (!isJson(req)) return sendJson(req, res, 415, {});
+    if (pluginRoutes.handlesPost(url.pathname)) {
+      const { status, body } = await pluginRoutes.post(req, url.pathname);
+      return sendJson(req, res, status, body);
+    }
     if (url.pathname === "/sessions") return openSession(req, res);
     const session = sessionRoute && sessionRoute[2] !== "stream" ? registry.get(sessionRoute[1]) : null;
     return session ? actOnSession(req, res, session, sessionRoute[2]) : sendJson(req, res, 404, {});

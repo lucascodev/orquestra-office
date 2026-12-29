@@ -1,10 +1,14 @@
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
 import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
+import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
+import { toolLabelOf } from "../../domain/terminal/terminal-format.js";
 import { toolSummaryText } from "../../domain/terminal/tool-summary-text.js";
 import { canApprovePlan, isPlanRequest, planOfRequest } from "../../domain/work-sheet/plan-request.js";
 import { esc } from "../shared/escape-html.js";
 import { clockTime } from "../shared/format.js";
-import { renderPlanApproveButton } from "../shared/plan-approve-button.js";
+import { renderPlanApproveButtons } from "../shared/plan-approve-buttons.js";
+import { renderRememberedRules } from "../shared/remembered-rules.js";
 import { renderPlanContent } from "../shared/plan-content.js";
 import { shownQuestion } from "../shared/shown-question.js";
 
@@ -14,17 +18,27 @@ const PLAN_REASON_FIELD = "plan-reason";
 const PLAN_WHY_ID = "plan-why";
 const REASON_LIMIT = 1000;
 
-function permissionCard(request, agentName) {
-  return `<h3 class="card-title">${esc(agentName)} quer usar ${esc(request.toolName)}</h3>
-    <p class="pending-what">${esc(toolSummaryText(request))}</p>
-    ${request.detail ? `<pre class="mono">${esc(request.detail)}</pre>` : ""}
-    <div class="pending-decision" data-decision-bar data-reason-field="${DENY_REASON_FIELD}">
-    <div class="field"><label for="${DENY_REASON_FIELD}">Motivo, se for negar (opcional)</label><input class="input" id="${DENY_REASON_FIELD}" type="text" maxlength="500" autocomplete="off"></div>
+// A session the runner opened has no terminal to send a request back to, so it gets no such button.
+const terminalButton = (hasTerminal, label) =>
+  (hasTerminal ? `<button class="btn btn-ghost" type="button" data-decide="${DECISION_ACTION.TERMINAL}">${label}</button>` : "");
+
+function allowAlwaysButton(request) {
+  if (!request.rememberRules?.length) return "";
+  return `<button class="btn btn-secondary" type="button" data-decide="${DECISION_ACTION.ALLOW_ALWAYS}">${PERMISSION_APPROVAL_TEXT.allowAlways}</button>`;
+}
+
+function permissionCard(request, agentName, { hasTerminal }) {
+  return `<h3 class="card-title">${esc(agentName)} quer usar ${esc(toolLabelOf(request.toolName ?? ""))}</h3>
+    <p class="pending-what">${esc(toolSummaryText(request, { withServer: true }))}</p>
+    ${request.detail ? `<pre class="mono pending-detail">${esc(request.detail)}</pre>` : ""}
+    <div class="pending-decision" data-decision-bar data-reason-field="${DENY_REASON_FIELD}">${renderRememberedRules(request.rememberRules)}
+    <div class="field"><label for="${DENY_REASON_FIELD}">${PERMISSION_APPROVAL_TEXT.reasonLabel}</label><input class="input" id="${DENY_REASON_FIELD}" type="text" maxlength="${REASON_LIMIT}" autocomplete="off" placeholder="${esc(PERMISSION_APPROVAL_TEXT.reasonPlaceholder)}"></div>
     <div class="pending-actions">
-      <button class="btn btn-ghost" data-decide="terminal">Decidir no terminal</button>
+      ${terminalButton(hasTerminal, PERMISSION_APPROVAL_TEXT.terminal)}
       <span class="spacer"></span>
-      <button class="btn btn-secondary" data-decide="deny">Negar</button>
-      <button class="btn btn-primary" data-decide="allow">Permitir</button>
+      <button class="btn btn-secondary" type="button" data-decide="${DECISION_ACTION.DENY}">${PERMISSION_APPROVAL_TEXT.deny}</button>
+      ${allowAlwaysButton(request)}
+      <button class="btn btn-primary" type="button" data-decide="${DECISION_ACTION.ALLOW}">${PERMISSION_APPROVAL_TEXT.allow}</button>
     </div>
     </div>`;
 }
@@ -39,43 +53,43 @@ function questionBlock(item, index) {
   </fieldset>`;
 }
 
-function questionCard(request, agentName) {
+function questionCard(request, agentName, { hasTerminal }) {
   return `<h3 class="card-title">${esc(agentName)} tem uma pergunta</h3>
     <div class="pending-decision" data-decision-bar>
     ${request.questions.map(questionBlock).join("")}
     <div class="pending-actions">
-      <button class="btn btn-ghost" data-decide="terminal">Responder no terminal</button>
+      ${hasTerminal ? `<button class="btn btn-ghost" type="button" data-decide="${DECISION_ACTION.TERMINAL}">Responder no terminal</button>` : ""}
       <span class="spacer"></span>
-      <button class="btn btn-primary" data-decide="answer">Enviar resposta</button>
+      <button class="btn btn-primary" type="button" data-decide="${DECISION_ACTION.ANSWER}">Enviar resposta</button>
     </div>
     </div>`;
 }
 
 // As in the alert, the plan sits apart from the bar that decides it, and approving it has no key.
-function planCard(request, agentName) {
-  const approve = renderPlanApproveButton({ canApprove: canApprovePlan(request), className: "btn btn-primary", whyId: PLAN_WHY_ID });
+function planCard(request, agentName, { hasTerminal }) {
+  const approve = renderPlanApproveButtons({ canApprove: canApprovePlan(request), whyId: PLAN_WHY_ID });
   return `<h3 class="card-title">${esc(fillPhrase(PLAN_APPROVAL_TEXT.title, { name: agentName }))}</h3>
     <article class="pending-plan md" aria-label="${PLAN_APPROVAL_TEXT.planLabel}" tabindex="0">${renderPlanContent(planOfRequest(request))}</article>
     <div class="pending-decision" data-decision-bar data-reason-field="${PLAN_REASON_FIELD}">
     <div class="field"><label for="${PLAN_REASON_FIELD}">${PLAN_APPROVAL_TEXT.reasonLabel}</label><textarea class="textarea" id="${PLAN_REASON_FIELD}" rows="2" maxlength="${REASON_LIMIT}" autocomplete="off" placeholder="${esc(PLAN_APPROVAL_TEXT.reasonPlaceholder)}"></textarea></div>
     <div class="pending-actions">
-      <button class="btn btn-ghost" data-decide="terminal">${PLAN_APPROVAL_TEXT.terminal}</button>
+      ${terminalButton(hasTerminal, PLAN_APPROVAL_TEXT.terminal)}
       <span class="spacer"></span>
-      <button class="btn btn-secondary" data-decide="deny">${PLAN_APPROVAL_TEXT.keepPlanning}</button>
-      ${approve.button}
+      <button class="btn btn-secondary" type="button" data-decide="${DECISION_ACTION.DENY}">${PLAN_APPROVAL_TEXT.keepPlanning}</button>
+      ${approve.buttons}
     </div>${approve.why}
     </div>`;
 }
 
-function cardBody(request, agentName) {
-  if (request.kind === "question") return questionCard(request, agentName);
-  return isPlanRequest(request) ? planCard(request, agentName) : permissionCard(request, agentName);
+function cardBody(request, agentName, options) {
+  if (request.kind === "question") return questionCard(request, agentName, options);
+  return isPlanRequest(request) ? planCard(request, agentName, options) : permissionCard(request, agentName, options);
 }
 
-export function renderPendingCard(request, agentName) {
+export function renderPendingCard(request, agentName, { hasTerminal = true } = {}) {
   return `<section class="card pending-card" data-pending="${esc(request.id)}">
-    <p class="pending-flag"><span aria-hidden="true">●</span> aguardando você · volta para o terminal às ${clockTime(request.expiresAt)}</p>
-    ${cardBody(request, agentName)}
+    <p class="pending-flag"><span aria-hidden="true">●</span> aguardando você · ${hasTerminal ? "volta para o terminal" : "sem resposta, é negado"} às ${clockTime(request.expiresAt)}</p>
+    ${cardBody(request, agentName, { hasTerminal })}
     ${FAILED_DECISION_ALERT}
   </section>`;
 }

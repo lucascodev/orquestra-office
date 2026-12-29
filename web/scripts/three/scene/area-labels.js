@@ -1,10 +1,12 @@
 import { ISLAND_SEATS } from "../../domain/headquarters/island-grid.js";
 import { worldPointOnScreen } from "./name-tags.js";
 
-const LABELED_AREAS = new Set(["meeting", "pantry", "games", "lounge", "work", "reception"]);
+const LABELED_AREAS = new Set(["meeting", "pantry", "games", "lounge", "work", "reception", "servers", "director", "library"]);
 const AREA_LABEL_INSET = 0.7;
 const AREA_LABEL_HEIGHT = 1.1;
 const ISLAND_LABEL_HEIGHT = 2.5;
+const SERVER_LABEL_RISE = 0.25;
+const SHELF_LABEL_RISE = 0.35;
 const FREE_ISLAND_TEXT = `ilha livre · ${ISLAND_SEATS} lugares`;
 
 function areaEntries(layout) {
@@ -22,6 +24,23 @@ function islandEntries(layout) {
   }));
 }
 
+// Nothing to count says nothing: ten plates reading "no notes" only covered each other.
+const countText = (count, one, many) => (count === 0 ? "" : ` · ${count} ${count === 1 ? one : many}`);
+
+function serverEntries(servers) {
+  return servers.filter((server) => server.projectKey).map(({ rack, projectName, noteCount }) => ({
+    kind: "server", text: projectName, detail: countText(noteCount, "nota", "notas"),
+    point: { x: rack.x + rack.w / 2, y: rack.height + SERVER_LABEL_RISE, z: rack.z + rack.d / 2 },
+  }));
+}
+
+function shelfEntries(shelves) {
+  return shelves.filter(({ projectKey }) => projectKey).map(({ shelf, projectName, docCount }) => ({
+    kind: "shelf", text: projectName, detail: countText(docCount, "documento", "documentos"),
+    point: { x: shelf.x + shelf.w / 2, y: shelf.height + SHELF_LABEL_RISE, z: shelf.z + shelf.d / 2 },
+  }));
+}
+
 function labelOf({ kind, text, detail = "" }) {
   const label = document.createElement("span");
   label.className = `area-label is-${kind}`;
@@ -35,15 +54,14 @@ function labelOf({ kind, text, detail = "" }) {
   return label;
 }
 
-// Names of the common rooms and of each island, kept on their spot as the camera moves. From afar only the project names
-// stay, without their theme. A chair reserved for a role keeps its place for whoever has the role, but has no plate: a name
-// over an empty chair read as someone missing.
+// From afar only the project names stay, without their theme. A chair reserved for a role keeps its place but has no
+// plate: a name over an empty chair read as someone missing.
 export function createAreaLabels(layer) {
   let labels = [];
   let signature = "";
 
-  function show(layout) {
-    const entries = [...areaEntries(layout), ...islandEntries(layout)];
+  function show(layout, servers = [], shelves = []) {
+    const entries = [...areaEntries(layout), ...islandEntries(layout), ...serverEntries(servers), ...shelfEntries(shelves)];
     const next = JSON.stringify(entries);
     if (next === signature) return;
     signature = next;

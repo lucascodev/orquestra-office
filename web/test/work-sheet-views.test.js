@@ -123,6 +123,7 @@ describe("tabs of the agent's sheet", () => {
     assert.ok(html.includes('<span class="sr-only">em andamento: </span><span class="work-todo-text"><b>Rodar &lt;testes&gt;</b><span class="work-todo-active">Rodando…</span>'));
     assert.ok(html.includes('<span class="sr-only">feito: </span>'));
     assert.ok(renderChecklistTab(null).includes("ainda não montou uma lista"));
+    assert.ok(renderChecklistTab(null, { isClaudeSubagent: true }).includes("Subagentes do Claude Code não recebem"));
   });
 
   it("shows the plan's state and version with the text fetched, or says it is on its way", () => {

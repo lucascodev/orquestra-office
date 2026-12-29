@@ -102,7 +102,7 @@ README images live in `docs/images/`. Always take them with `?modo=demo`, which 
 
 ## Tests
 
-There are five packages, each with its own suite. Run the suite of the package you changed and, before opening the pull request, all of them:
+There are six packages, each with its own suite. Run the suite of the package you changed and, before opening the pull request, all of them:
 
 ```powershell
 node --test site/test/*.test.mjs
@@ -113,12 +113,14 @@ cd ../runner
 npm test
 cd ..
 node --test hooks/test/*.test.mjs
+node --test cli/test/*.test.mjs
 ```
 
-The commands are the same in PowerShell and bash. The CI workflow (`.github/workflows/ci.yml`) runs the five suites on Node 22 for every pull request and every push to `main`.
+The commands are the same in PowerShell and bash. The CI workflow (`.github/workflows/ci.yml`) runs the six suites on Node 22 for every pull request and every push to `main`.
 
 - `web/test` covers the behavior rules of the characters, the Sede (HQ), terminal formatting and the contract between the live backend and the demo backend, without a browser.
 - `hooks/test` runs the installers with `CLAUDE_CONFIG_DIR` and `CODEX_HOME` in a temporary folder, and the hooks against a fake office on `127.0.0.1`. It does not touch your configuration.
+- `cli/test` covers `node orquestra.mjs` without running Docker or an installer: stand-ins take the place of the programs, in temporary folders.
 - `collector/test` and `runner/test` start servers on free `127.0.0.1` ports.
 
 ## Code rules
@@ -217,7 +219,7 @@ Don't write Portuguese? Send the pull request with commits in English and say so
 ## Pull requests
 
 1. Fork the repository and create a branch from `main`, with the type in its name: `feat/busca-na-sede`, `fix/backup-do-instalador`, `docs/guia-de-instalacao`.
-2. Make the change test first and run the five suites.
+2. Make the change test first and run the six suites.
 3. Update the README (in both languages) or the documentation in `docs/` when the change affects how the system is used, installed or what it stores.
 4. An architecture decision (a new layer, a new contract, a new dependency) becomes a short ADR in `docs/adr/`, in Portuguese, with the next free number.
 5. Open the pull request against `main` and fill in the template: summary, how to test and the checklist.

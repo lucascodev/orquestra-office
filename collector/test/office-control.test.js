@@ -105,6 +105,103 @@ test("another site cannot approve a pending permission", () => withOffice(async 
   viewer.abort();
 }));
 
+const SUGGESTED = [
+  { type: "addRules", rules: [{ toolName: "Bash", ruleContent: "npm test:*" }], behavior: "allow", destination: "localSettings" },
+  { type: "addDirectories", directories: ["/home/dev/shared"], destination: "session" },
+];
+
+test("a permission shows what not asking again would allow, as Claude Code suggested it", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = postSigned(base, "/hooks/claude/permission", { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command: "npm test" }, permission_suggestions: SUGGESTED });
+  const request = await pendingRequest(base);
+  assert.deepEqual(request.rememberRules, ["Bash(npm test:*)", "/home/dev/shared"]);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "allow", remember: true });
+  assert.deepEqual((await hook).body, { decision: { behavior: "allow", remember: true } });
+  viewer.abort();
+}));
+
+test("not asking again is dropped when Claude Code suggested nothing to remember", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  const request = await pendingRequest(base);
+  assert.deepEqual(request.rememberRules, []);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "allow", remember: true, mode: "acceptEdits" });
+  assert.deepEqual((await hook).body, { decision: { behavior: "allow" } });
+  viewer.abort();
+}));
+
+test("an approved plan carries how edits go next, and only the two ways the terminal offers", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const accepting = planHook(base, "# Plan\n1. Ship");
+  await post(`${base}/api/decisions/${(await pendingRequest(base)).id}`, { behavior: "allow", mode: "acceptEdits" });
+  assert.deepEqual((await accepting).body, { decision: { behavior: "allow", mode: "acceptEdits" } });
+
+  const bypassing = planHook(base, "# Plan\n1. Ship again");
+  await post(`${base}/api/decisions/${(await pendingRequest(base)).id}`, { behavior: "allow", mode: "bypassPermissions" });
+  assert.deepEqual((await bypassing).body, { decision: { behavior: "allow" } });
+  viewer.abort();
+}));
+
+// Claude Code keeps the hook running after you decide in the terminal, so the office learns it from the next hooks.
+const RM_BUILD = { tool_name: "Bash", tool_input: { command: "rm -rf build" } };
+const planHook = (base, plan) => postSigned(base, "/hooks/claude/permission", { ...SESSION, hook_event_name: "PermissionRequest", tool_name: "ExitPlanMode", tool_input: { plan } });
+
+test("a permission allowed in the terminal leaves the office once the same call runs", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, ...RM_BUILD, hook_event_name: "PostToolUse", tool_use_id: "b1", tool_response: {} });
+  assert.deepEqual((await hook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("another call of the same tool does not take the held permission away", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  const request = await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, tool_name: "Bash", tool_input: { command: "ls" }, hook_event_name: "PostToolUse", tool_use_id: "b2", tool_response: {} });
+  await postActivity(base, "/events/claude", { session_id: "s2", cwd: "/tmp/demo", ...RM_BUILD, hook_event_name: "PostToolUse", tool_use_id: "b3", tool_response: {} });
+  assert.deepEqual((await stateOf(base)).pending.map(({ id }) => id), [request.id]);
+  await post(`${base}/api/decisions/${request.id}`, { behavior: "deny" });
+  await hook;
+  viewer.abort();
+}));
+
+test("the end of the turn takes away whatever the agent still had waiting in the office", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const hook = permissionHook(base);
+  await pendingRequest(base);
+  await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" });
+  assert.deepEqual((await hook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("a plan sent back to planning in the terminal gives way to the next plan of the same agent", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const first = planHook(base, "# Plan\n1. First idea");
+  await pendingRequest(base);
+  const second = planHook(base, "# Plan\n1. Better idea");
+  assert.deepEqual((await first).body, { decision: null });
+  const [request, ...others] = (await stateOf(base)).pending;
+  assert.deepEqual([request.plan, others], ["# Plan\n1. Better idea", []]);
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "PostToolUse", tool_name: "ExitPlanMode", tool_use_id: "p2", tool_input: { plan: "# Plan\n1. Better idea" }, tool_response: {} });
+  assert.deepEqual((await second).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
+test("a closed session leaves nothing of its agents waiting in the office", () => withOffice(async (base) => {
+  const viewer = await openOfficePage(base);
+  const subagentHook = postSigned(base, "/hooks/claude/permission", { ...SESSION, agent_id: "a1", agent_type: "Explore", hook_event_name: "PermissionRequest", ...RM_BUILD });
+  await pendingRequest(base);
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "SessionEnd", reason: "exit" });
+  assert.deepEqual((await subagentHook).body, { decision: null });
+  assert.deepEqual((await stateOf(base)).pending, []);
+  viewer.abort();
+}));
+
 test("a question is answered from the office with the original questions echoed back", () => withOffice(async (base) => {
   const viewer = await openOfficePage(base);
   const questions = [{ question: "Which framework?", header: "Framework", multiSelect: false, options: [{ label: "React", description: "" }, { label: "Vue", description: "" }] }];
@@ -170,6 +267,23 @@ test("a message waits in the outbox and is delivered when the turn ends",() => w
   assert.deepEqual(stop, { messages: ["also update the README"] });
   assert.deepEqual((await stateOf(base)).outbox, {});
   assert.deepEqual((await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" })).body, { messages: [] });
+}));
+
+test("the mod in a running session takes its messages mid-turn, and asking marks the session as having the mod", () => withOffice(async (base) => {
+  await postActivity(base, "/events/claude", { ...SESSION, hook_event_name: "SessionStart" });
+  assert.deepEqual((await stateOf(base)).inbox, []);
+  assert.deepEqual(await (await postActivity(base, "/mod/inbox", { session_id: "s1" })).json(), { messages: [] });
+  assert.deepEqual((await stateOf(base)).inbox, ["claude:s1"]);
+
+  assert.equal((await post(`${base}/api/agents/message`, { key: "claude:s1", text: "/model claude-sonnet-5-5" })).status, 200);
+  assert.deepEqual(await (await postActivity(base, "/mod/inbox", { session_id: "s1" })).json(), { messages: ["/model claude-sonnet-5-5"] });
+  assert.deepEqual((await postSigned(base, "/hooks/claude/stop", { ...SESSION, hook_event_name: "Stop" })).body, { messages: [] });
+}));
+
+test("the inbox refuses a wrong token and a session id that is not one", () => withOffice(async (base) => {
+  assert.equal((await postActivity(base, "/mod/inbox", { session_id: "s1" }, Buffer.alloc(32, 7))).status, 401);
+  assert.equal((await postActivity(base, "/mod/inbox", { session_id: "../s1" })).status, 400);
+  assert.deepEqual((await stateOf(base)).inbox, []);
 }));
 
 test("history keeps the conversation text, the office state never does", () => withOffice(async (base) => {

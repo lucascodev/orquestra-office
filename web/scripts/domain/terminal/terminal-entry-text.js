@@ -8,7 +8,7 @@ export function terminalEntryText(entry) {
   if (!phrase) return entry.text ?? "";
   return fillPhrase(phrase, {
     subject: entry.subject,
-    summary: toolSummaryText(entry),
+    summary: toolSummaryText(entry, { withServer: true }),
     answers: (entry.answers ?? []).join(ANSWER_SEPARATOR),
   });
 }

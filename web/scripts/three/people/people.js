@@ -1,16 +1,22 @@
 import { temperamentOf } from "../../domain/behavior/agent-temperament.js";
 import { fidgetAt } from "../../domain/behavior/seated-fidgets.js";
+import { strideOver, turnedTowards } from "../../domain/behavior/gait.js";
 import { walkStep } from "../../domain/behavior/walk-step.js";
 import { PUFF_HIP, STANDING_HIP } from "../../domain/room/room-dimensions.js";
 import { box, cyl, group } from "../kit.js";
 import { createEmote } from "./emotes.js";
-import { looksOf } from "./looks.js";
-import { CONVERSATION_POSES, FIDGET_POSES, POSES, rallyAt, resetPose, walkPose } from "./poses.js";
+import { looksOf } from "../../domain/office/agent-looks.js";
+import { createPoseBlend } from "./pose-blend.js";
+import { CONVERSATION_POSES, FIDGET_POSES, POSES, rallyAt, resetPose, TEST_POSES, walkPose } from "./poses.js";
 import { REACTIONS } from "./reactions.js";
+import { buildStaffTools, buildWateringCan } from "./tools.js";
+import { CARRYING } from "./work-poses.js";
 
+const TEST_EMOTES = { cheering: "check", wincing: "cross" };
 const DARK = "#1b1f2b";
 const WALK_SPEED = 1.5;
 const HURRY_PACE = 2.4;
+const TURN_SPEED = 9;
 const EYE_HEIGHT = 0.07;
 const CLOSED_EYE_HEIGHT = 0.012;
 const BLINK_EVERY_SECONDS = 4.2;
@@ -68,13 +74,10 @@ function buildProps(hand) {
   cyl(mug, 0.05, 0.11, [0, -0.4, 0.07], "#ffffff");
   const paper = asFineDetail(group(hand));
   box(paper, [0.34, 0.26, 0.015], [-0.44, -0.46, 0.05], "#ffffff");
-  const can = asFineDetail(group(hand));
-  box(can, [0.14, 0.16, 0.14], [-0.07, -0.5, 0.0], "#4f9d7a");
-  box(can, [0.04, 0.04, 0.18], [-0.02, -0.42, 0.14], "#4f9d7a");
   const paddle = asFineDetail(group(hand));
   box(paddle, [0.04, 0.1, 0.04], [-0.02, -0.46, 0.03], PADDLE_HANDLE);
   box(paddle, [0.2, 0.2, 0.03], [-0.1, -0.66, 0.03], PADDLE_RED);
-  return { mug, paper, can, paddle };
+  return { mug, paper, paddle };
 }
 
 function buildBall(parent) {
@@ -84,7 +87,15 @@ function buildBall(parent) {
   return ball;
 }
 
-export function createPerson(parent, agent) {
+// Only the staff of the building has its tools: an agent would never take them out.
+function buildTools(root, isStaff) {
+  const watering = buildWateringCan(root);
+  if (!isStaff) return { tools: { watering }, props: { can: watering.prop } };
+  const { garden, sweeping, cleaning } = buildStaffTools(root);
+  return { tools: { watering, garden, sweeping, cleaning }, props: { can: watering.prop, rake: garden.prop, broom: sweeping.prop, cloth: cleaning.prop } };
+}
+
+export function createPerson(parent, agent, { isStaff = false } = {}) {
   const look = looksOf(agent.key);
   const root = group(parent);
   root.userData.agentKey = agent.key;
@@ -92,15 +103,22 @@ export function createPerson(parent, agent) {
   box(upper, [0.4, 0.46, 0.24], [-0.2, -0.02, -0.12], look.shirt);
   const arms = SIDES.map((side) => buildArm(upper, side, look));
   const { head, eyes } = buildHead(upper, look);
+  const { tools, props } = buildTools(root, isStaff);
   const person = {
     key: agent.key, root, upper, arms, head, eyes,
     legs: SIDES.map((side) => buildLeg(root, side, look)),
-    props: buildProps(arms[1].elbow),
+    props: { ...buildProps(arms[1].elbow), ...props },
+    tools,
+    work: null,
+    hands: null,
+    stride: 0,
     ball: buildBall(root),
     emote: createEmote(root),
     temperament: temperamentOf(agent.key),
-    reaction: REACTIONS.typing, stop: null, path: [], pace: 1, isHurrying: false, isSeated: true, hasPosition: false, conversation: null,
+    reaction: REACTIONS.typing, stop: null, path: [], pace: 1, isHurrying: false, isSeated: true, hasPosition: false, conversation: null, hasOpponent: false,
+    testReaction: null,
   };
+  person.blend = createPoseBlend(person);
   person.emote.sprite.position.set(EMOTE_OFFSET.x, EMOTE_OFFSET.y, 0);
   setReaction(person, "typing");
   return person;
@@ -122,14 +140,18 @@ function holdProp(person, propName) {
   for (const [name, prop] of Object.entries(person.props)) prop.visible = propName === name;
 }
 
-export function placeAt(person, stop) {
+function settleAt(person, stop) {
   person.root.position.set(stop.x, stop.hipY, stop.z);
-  person.root.rotation.y = stop.facing;
   person.stop = stop;
   person.path = [];
   person.isHurrying = false;
   person.isSeated = stop.isSeat;
   person.hasPosition = true;
+}
+
+export function placeAt(person, stop) {
+  settleAt(person, stop);
+  person.root.rotation.y = stop.facing;
 }
 
 export function standAt(person, point) {
@@ -148,15 +170,29 @@ export function walkTo(person, stop, path, { isUrgent }) {
 
 export const isWalking = (person) => person.path.length > 0;
 
-function advance(person, dt, t) {
+function turnTo(person, heading, dt) {
+  person.root.rotation.y = turnedTowards(person.root.rotation.y, heading, TURN_SPEED * dt);
+}
+
+function advance(person, dt) {
   const { position } = person.root;
   const step = walkStep({ position: { x: position.x, z: position.z }, path: person.path, distance: WALK_SPEED * person.pace * dt });
+  person.stride += strideOver(Math.hypot(step.position.x - position.x, step.position.z - position.z), person.pace);
   position.x = step.position.x;
   position.z = step.position.z;
   person.path = step.path;
-  if (step.heading !== null) person.root.rotation.y = step.heading;
-  if (person.path.length === 0) placeAt(person, person.stop);
-  else position.y = STANDING_HIP + walkPose(person, t, person.pace);
+  if (step.heading !== null) turnTo(person, step.heading, dt);
+  if (person.path.length === 0) settleAt(person, person.stop);
+  else position.y = STANDING_HIP - walkPose(person, person.pace);
+  if (person.path.length > 0) CARRYING[person.reaction.prop]?.(person);
+}
+
+// The hands are busy talking, so what takes a hand to be held up is put down.
+function propInHand(person, { talk, fidget, outcome }) {
+  if (outcome) return null;
+  if (fidget) return fidget.prop;
+  const { prop } = person.reaction;
+  return talk && Object.hasOwn(CARRYING, prop) ? null : prop;
 }
 
 function seatedFidget(person, t) {
@@ -172,11 +208,11 @@ function blink(person, t, isAwake) {
 const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 
-function faceTowards(person, focus) {
+function faceTowards(person, focus, dt) {
   const { position, rotation } = person.root;
   const angle = Math.atan2(focus.x - position.x, focus.z - position.z);
   if (!person.isSeated) {
-    rotation.y = angle;
+    turnTo(person, angle, dt);
     return;
   }
   const turn = clamp(wrapAngle(angle - rotation.y), MAX_SEATED_TURN);
@@ -188,32 +224,45 @@ function faceTowards(person, focus) {
 const isLowSeat = (stop) => Boolean(stop?.isSeat) && stop.hipY <= PUFF_HIP;
 const stillPoseOf = (person) => (isLowSeat(person.stop) && person.reaction.lowSeatPose) || person.reaction.pose;
 
-function poseWhileStill(person, t, talk, fidget) {
+function poseWhileStill(person, dt, t, { talk, fidget, outcome }) {
   resetPose(person, person.isSeated);
+  if (person.stop) person.root.position.y = person.stop.hipY;
   if (talk) {
     CONVERSATION_POSES[talk.isSpeaking ? "speaking" : "listening"](person, t);
-    faceTowards(person, talk.focus);
+    faceTowards(person, talk.focus, dt);
     return;
   }
-  if (!person.isSeated && person.stop) person.root.rotation.y = person.stop.facing;
-  if (fidget) FIDGET_POSES[fidget.pose](person, t, fidget.progress);
+  if (person.stop) turnTo(person, person.stop.facing, dt);
+  if (outcome) TEST_POSES[outcome.id](person, t);
+  else if (fidget) FIDGET_POSES[fidget.pose](person, t, fidget.progress);
   else POSES[stillPoseOf(person)](person, t);
 }
 
-export function stepPerson(person, dt, seconds) {
+function poseNameOf(person, { talk, fidget, outcome }) {
+  if (isWalking(person)) return "walking";
+  if (talk) return talk.isSpeaking ? "speaking" : "listening";
+  if (outcome) return outcome.id;
+  return fidget ? fidget.pose : stillPoseOf(person);
+}
+
+export function stepPerson(person, dt, seconds, { isBlended = true } = {}) {
   const t = seconds + person.temperament.phaseSeconds;
-  if (isWalking(person)) advance(person, dt, t);
+  person.blend.start();
+  if (isWalking(person)) advance(person, dt);
   const hasArrived = !isWalking(person);
   const talk = hasArrived ? person.conversation : null;
-  const fidget = hasArrived && !talk ? seatedFidget(person, t) : null;
-  if (hasArrived) poseWhileStill(person, t, talk, fidget);
-  const isRallying = hasArrived && !talk && Boolean(person.reaction.hasRally);
+  const outcome = hasArrived && !talk ? person.testReaction : null;
+  const fidget = hasArrived && !talk && !outcome ? seatedFidget(person, t) : null;
+  const doing = { talk, fidget, outcome };
+  if (hasArrived) poseWhileStill(person, dt, t, doing);
+  const isRallying = hasArrived && !talk && person.hasOpponent && Boolean(person.reaction.hasRally);
   if (isRallying) rallyAt(person, seconds);
   person.ball.visible = isRallying;
-  holdProp(person, fidget ? fidget.prop : person.reaction.prop);
+  if (isBlended) person.blend.finish(poseNameOf(person, doing), dt);
+  holdProp(person, propInHand(person, doing));
   blink(person, t, Boolean(talk));
   person.root.visible = !(hasArrived && person.reaction.hidesOnArrival);
-  person.emote.show(talk ? null : person.reaction.emote, Math.floor(t * EMOTE_FRAMES_PER_SECOND));
+  person.emote.show(talk ? null : outcome ? TEST_EMOTES[outcome.id] : person.reaction.emote,Math.floor(t * EMOTE_FRAMES_PER_SECOND));
 }
 
 export const TAG_HEIGHT_ABOVE_HIP = TAG_HEIGHT;

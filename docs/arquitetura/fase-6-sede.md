@@ -229,7 +229,7 @@ Regras de `project-islands.js` e `island-grid.js`, todas puras e testadas:
 2. **Ilhas por projeto.** O número sai da distribuição dos times: cada time vai inteiro para a primeira ilha do projeto com lugar para ele e, se nenhuma tiver, o projeto ganha mais uma ilha. O piso é `max(1, ceil(agentes presentes / 6))`, contando sessões e subagentes, inclusive quem está saindo (hoje quem sai também guarda a mesa até o coletor esquecer o agente). Só um time com mais de 6 pessoas se espalha pelas cadeiras livres: um time de 8 ocupa 2 ilhas, e times de 4, 4 e 3 ocupam 3. As ilhas de um projeto ficam em lugares seguidos da grade, em ordem de leitura.
 3. **Quem senta onde.** `teamsOf` e `islandsOf` de hoje: a sessão e os subagentes dela juntos, em ordem de início, 6 por ilha; assento `i` na coluna `floor(i / 2)`, alternando os lados, como `podAt` já faz.
 4. **Papéis de `.claude/agents`.** Ocupam só as cadeiras vazias das ilhas do projeto, como mesa reservada para quem tem o papel. A cadeira vazia não ganha placa com o nome do papel: em 19/11/2026 a placa saiu, porque lia como alguém que faltava. Hoje cada grupo de 6 papéis cria uma ilha a mais; na Sede isso faria um projeto com 40 papéis ocupar 7 ilhas. Papel que não cabe não aparece. É barato de reverter (uma regra pura).
-5. **Toda sala aberta tem ilha.** O mesmo conjunto das abas de hoje: um projeto some quando o usuário fecha a sala ou depois de 30 dias parado (`isRoomAbandoned`). Pergunta P2.
+5. **Toda sala com alguém tem ilha.** O coletor guarda a sala até o usuário fechá-la ou depois de 30 dias parada (`isRoomAbandoned`), mas a ilha só aparece enquanto o projeto tem agente. Pergunta P2, revista em 26/12/2026.
 6. **Fechar um projeto** desloca as ilhas seguintes um lugar. Quem estava sentado aparece sentado na mesa nova, sem levantar (regra da seção 5.8).
 7. **Tema.** A ilha leva o `themeById(project.template)` inteiro; o 3D lê `rug`, `divider` (a divisória, como na maquete), `desk`, `leg`, `cabinet`, `chair`, `screen`, `keyboard`, `items` e `accent`; a lista de salas usa `floor` com `divider` na amostra. O catálogo `data/themes.js` não muda e o teste de contrato dos 7 ids continua.
 
@@ -780,7 +780,7 @@ Viram arquivos em `docs/adr/` no passo 6.2.
 | Fuso de meia hora desloca as barras até 45 min | anotado; fatia menor se alguém precisar |
 | O Codex não informa trabalho, só fim de turno | não entra em "trabalhando"; já descrito no README |
 | Aprovação acidental com a tecla A | só com foco no alerta (seção 10.3); revisão no 6.34 |
-| Prédio cresce com muitos projetos parados | "Fechar sala" na ficha da ilha; regra de 30 dias; P2 |
+| Prédio cresce com muitos projetos parados | projeto sem ninguém não ganha ilha (P2 revista); "Fechar sala" na ficha da ilha para sessão que ficou presa |
 | Contrato muda nos dois lados | passos de contrato com teste; `usage` mantido até a troca; imagem reconstruída junto |
 | O feed some quando o coletor reinicia | aceito: só memória por privacidade |
 | A fase 3 ainda move arquivos do web | caminhos desta leitura na seção 2.3; vale o destino da tabela 9.3 do plano |
@@ -796,3 +796,5 @@ Viram arquivos em `docs/adr/` no passo 6.2.
 | P4 | Estante, arquivo e copiadora não estão na planta aprovada. As três atividades de tempo livre somem, ou volta algum desses móveis para uma área comum? | Somem. Copa, jogos, lounge e reunião já dão 26 vagas e seis atividades diferentes; o README é atualizado no 6.33. |
 
 Em 18/11/2026 o usuário aceitou as quatro recomendações: P1 câmera da maquete, P2 a ilha fica até fechar a sala, P3 "esperando você" conta só `needs_you`, P4 estante, arquivo e copiadora saem.
+
+Em 26/12/2026 a P2 foi revista, depois de a Sede real juntar 14 ilhas sem ninguém em poucos dias: a ilha só aparece enquanto o projeto tem alguém, contando quem encerrou e ainda está saindo. O coletor continua guardando a sala (tema e números do dia) até fechar ou 30 dias parado, então o projeto volta com o mesmo tema. A regra fica em `projectIslands`, na página, e a lista de salas e a busca seguem o mapa.

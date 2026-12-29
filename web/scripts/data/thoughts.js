@@ -28,5 +28,12 @@ export const THOUGHTS = {
   watering: ["cresce, plantinha", "essa aqui tá com sede"],
   playing: ["essa foi na quina!", "saque com efeito", "quem perder paga o café", "11 a 9, vamos virar", "pegou na rede, de novo"],
   gaming: ["só mais uma ficha", "recorde do escritório é meu", "pula, pula, pula!", "esse chefão de novo?", "combo de 12!"],
+  snacking: ["hoje é o salgadinho", "caiu dois, que sorte!", "a máquina engoliu minha moeda", "só um docinho"],
+  studying: ["esse capítulo é bom", "padrões de projeto, de novo", "deixa eu anotar isso", "silêncio, por favor"],
+  browsingShelf: ["cadê aquele livro?", "esse eu ainda não li", "alguém tirou da ordem", "o da prateleira de cima…"],
+  freshAir: ["que solzinho bom", "um ar antes de voltar", "olha o prédio daqui", "passarinho!"],
+  permissionInLine: ["a fila anda?", "só preciso de um ok", "trouxe o pedido por escrito", "é rapidinho, prometo"],
+  askingInLine: ["vim perguntar pessoalmente", "é só uma dúvida", "qual das duas você prefere?", "espero a minha vez"],
+  checkingServers: ["já desligou e ligou de novo?", "a API caiu?", "luz vermelha não é bom sinal", "deve ser o cabo"],
   stretching: ["ai, minhas costas", "alongar faz bem", "tudo ocupado, fico por aqui"],
 };

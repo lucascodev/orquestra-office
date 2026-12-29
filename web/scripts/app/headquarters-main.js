@@ -4,13 +4,19 @@ import { isLoopbackHost } from "../domain/office/loopback-host.js";
 import { createDemoBackend } from "../infra/backends/demo-backend.js";
 import { createLiveBackend } from "../infra/backends/live-backend.js";
 import { createHeadquartersRenderer } from "../three/scene/headquarters-renderer.js";
+import { DESKTOP_SIZE, paintDesktop } from "../view/office/desktop-painter.js";
 import { describeStatus } from "../view/office/status-display.js";
 import { createDataSource } from "./data-source.js";
 import { createDevicesDialog } from "./devices-dialog.js";
+import { createLibraryDialog } from "./library-dialog.js";
+import { createMemoryScreen } from "./memory-screen.js";
+import { createPluginsDialog } from "./plugins-dialog.js";
 import { createFrameMeter } from "./frame-meter.js";
 import { createHeadquartersPage } from "./headquarters-page.js";
 import { createNewSessionDialog } from "./new-session-dialog.js";
 import { reloadOnPairingLink, takePairingCode } from "./pairing-code.js";
+import { createShortcutsDialog } from "./shortcuts-dialog.js";
+import { createToolboxDialog } from "./toolbox-dialog.js";
 
 const MODE_PARAM = "modo";
 const DEMO_MODE = "demo";
@@ -30,9 +36,13 @@ const showStats = isMeasuring ? createFrameMeter(office) : () => {};
 const headquarters = createHeadquartersRenderer({
   onFrame: showStats, describeStatus, isMeasuring,
   clockNow: () => page.clockNow(),
+  computerScreens: { paintDesktop, desktopSize: DESKTOP_SIZE, desktopOf: (key) => page.desktopOf(key), onLook: (keys) => page.lookAtScreens(keys) },
   onPick: (key) => page.openAgentFromMap(key),
   onPickIsland: (projectKey) => page.openIslandFromMap(projectKey),
+  onPickServer: (projectKey) => page.openServerFromMap(projectKey),
+  onPickBookcase: (projectKey) => page.openBookcaseFromMap(projectKey),
   onFollowChange: (key) => page.showFollowing(key),
+  onHover: (key) => page.pointAtAgent(key),
   onManualMove: () => page.cameraMovedByHand(),
   onView: (view) => page.showView(view),
 });
@@ -46,7 +56,16 @@ const newSessionDialog = createNewSessionDialog({
   onOpened: (session) => page.awaitAgent(agentKeyOfSession(session)),
 });
 const devicesDialog = createDevicesDialog({ dialog: document.getElementById("devices"), control: source });
-const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
+// The memory and plugins screens announce through the page, which exists only once they are built: page is read when they speak.
+const announce = (text) => page.announce(text);
+const memoryScreen = createMemoryScreen({ dialog: document.getElementById("memory"), control: source, announce, officeProjects: () => page.officeProjects() });
+const toolboxDialog = createToolboxDialog({ dialog: document.getElementById("toolbox"), control: source });
+const pluginsDialog = createPluginsDialog({
+  dialog: document.getElementById("plugins"), control: source, announce, onSeeContents: (pluginName) => toolboxDialog.show(null, { pluginName }),
+});
+const libraryDialog = createLibraryDialog({ dialog: document.getElementById("library"), control: source });
+const shortcutsDialog = createShortcutsDialog({ dialog: document.getElementById("shortcuts") });
+const page = createHeadquartersPage({ hud, headquarters, source, newSessionDialog, devicesDialog, memoryScreen, pluginsDialog, toolboxDialog, libraryDialog, shortcutsDialog, isOnThisMachine: isLoopbackHost(window.location.hostname) });
 
 const demo = () => createDemoBackend({ scene: params.get(SCENE_PARAM), keepsAsking: true });
 const live = () => createLiveBackend({ pairingCode, deviceLabel: deviceLabelOf(navigator.userAgent) });

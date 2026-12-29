@@ -1,5 +1,6 @@
 import { AGENT_ACTION } from "../../office/domain/agent-actions.js";
 import { summarizeTool } from "../../shared/claude/summarize-tool.js";
+import { toolInputKeyOf } from "../../shared/claude/tool-input-key.js";
 import { PLAN_TOOL } from "../../shared/claude/tool-names.js";
 import { TOOL_SUMMARY } from "../../shared/claude/tool-summary-ids.js";
 import { ENTRY_TEXT } from "../../shared/terminal/entry-text-ids.js";
@@ -22,10 +23,12 @@ function planRequestOf(toolInput) {
 }
 
 export function createHoldPermission({ holdRequest, activity }) {
-  return async function holdPermission({ actor, toolName, toolInput, onAbort }) {
+  return async function holdPermission({ actor, toolName, toolInput, rememberRules = [], onAbort }) {
     const tool = requestedTool(toolName, toolInput);
-    const plan = toolName === PLAN_TOOL ? planRequestOf(toolInput) : {};
-    const answer = await holdRequest(actor, { kind: "permission", ...tool, ...plan }, onAbort);
+    const isPlan = toolName === PLAN_TOOL;
+    const plan = isPlan ? planRequestOf(toolInput) : { rememberRules };
+    const tags = { toolName, inputKey: toolInputKeyOf(toolInput), isPlan };
+    const answer = await holdRequest(actor, { kind: "permission", ...tool, ...plan }, onAbort, tags);
     if (!answer) return null;
     const isAllowed = answer.behavior === "allow";
     const decided = { actionId: isAllowed ? AGENT_ACTION.PERMISSION_APPROVED : AGENT_ACTION.PERMISSION_DENIED, subject: tool.toolName };

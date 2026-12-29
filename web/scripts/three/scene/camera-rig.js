@@ -6,11 +6,10 @@ const CAMERA_NEAR = 1;
 const CAMERA_FAR = 300;
 const FRAME_MARGIN_PX = 16;
 const FRAME_INSETS = { left: FRAME_MARGIN_PX, right: FRAME_MARGIN_PX, top: FRAME_MARGIN_PX, bottom: FRAME_MARGIN_PX };
-const SUN_OFFSET = new THREE.Vector3(9, 22, 4);
-const SUN_COLOR = "#fff4e0";
-const SUN_INTENSITY = 1.1;
-const SHADOW_MAP_SIZE = 2048;
-const SHADOW_BIAS = -0.002;
+const SHADOW_MAP_SIZE = 4096;
+const SHADOW_BIAS = -0.0012;
+// Pushes the shadow off the face that casts it, so a soft shadow does not streak the lit side of a wall.
+const SHADOW_NORMAL_BIAS = 0.02;
 const SHADOW_MARGIN = 2;
 const PLACEHOLDER_SIZE = 1;
 
@@ -18,12 +17,12 @@ function directionOf({ yaw, pitch }) {
   return new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
 }
 
-function aimSun(sun, bounds) {
+function aimSun(sun, bounds, place) {
   const center = new THREE.Vector3((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
-  sun.position.copy(center).add(SUN_OFFSET);
+  sun.position.copy(center).add(place);
   sun.target.position.copy(center);
   const reach = Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) / 2 + SHADOW_MARGIN;
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: SUN_OFFSET.length() + reach * 2 });
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: place.length() + reach * 2 });
   sun.shadow.camera.updateProjectionMatrix();
 }
 
@@ -31,11 +30,13 @@ function aimSun(sun, bounds) {
 // orthographic camera at the angle of the approved plan, glides between viewpoints and keeps the sun's shadow over the map.
 export function createCameraRig({ view = ISOMETRIC_VIEW, isMotionReduced = false } = {}) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, CAMERA_NEAR, CAMERA_FAR);
-  const sun = new THREE.DirectionalLight(SUN_COLOR, SUN_INTENSITY);
+  const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   sun.shadow.bias = SHADOW_BIAS;
+  sun.shadow.normalBias = SHADOW_NORMAL_BIAS;
   const direction = directionOf(view);
+  const sunPlace = new THREE.Vector3(0, 1, 0);
   let viewport = { width: PLACEHOLDER_SIZE, height: PLACEHOLDER_SIZE };
   let map = null;
   let viewpoint = null;
@@ -75,9 +76,15 @@ export function createCameraRig({ view = ISOMETRIC_VIEW, isMotionReduced = false
   // The map is the ground the camera may look at plus the height of the tallest thing on it; it grows with each row of islands.
   function setMap(nextMap) {
     map = nextMap;
-    aimSun(sun, map);
+    aimSun(sun, map, sunPlace);
     if (viewpoint) apply(keptOnMap(viewpoint));
     else frameWhole();
+  }
+
+  // Measured from the middle of the map, wherever it is.
+  function moveSun({ x, y, z }) {
+    sunPlace.set(x, y, z);
+    if (map) aimSun(sun, map, sunPlace);
   }
 
   // A resize keeps what the viewer was looking at; the first real size and a view still showing the whole map frame it again.
@@ -121,7 +128,7 @@ export function createCameraRig({ view = ISOMETRIC_VIEW, isMotionReduced = false
   }
 
   return {
-    camera, sun, setMap, setViewport, setInsets, apply, jumpTo, glideTo, glideToBounds, retarget, step, frameWhole, limits,
+    camera, sun, moveSun, setMap, setViewport, setInsets, apply, jumpTo, glideTo, glideToBounds, retarget, step, frameWhole, limits,
     isGliding: () => glide !== null, viewpoint: () => viewpoint, viewport: () => viewport, insets: () => insets,
   };
 }

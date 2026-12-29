@@ -27,7 +27,7 @@ function placeOf(agent, { now = NOW, freeSince = new Map() } = {}) {
 describe("where agents go", () => {
   for (const [status, activity] of [["working", "editing"], ["working", "terminal"], ["reviewing", "reading"], ["needs_you", "asking"], ["blocked", null]]) {
     it(`keeps a ${status}/${activity ?? "-"} agent seated at the desk and hurries them there`, () => {
-      const { place } = placeOf(agentWith(status, { activity }));
+      const { place } = placeOf(agentWith(status, { activity, updatedAt: NOW - 1_000 }));
       assert.equal(place.stop.isDesk, true);
       assert.equal(place.stop.isSeat, true);
       assert.equal(place.isUrgent, true);
@@ -73,7 +73,7 @@ describe("where agents go", () => {
 });
 
 describe("where agents go in the headquarters", () => {
-  const PROJECTS = 6;
+  const PROJECTS = 8;
   const PER_PROJECT = 5;
   const OUT_FOR_A_WHILE = NOW - 17_000;
 
@@ -92,13 +92,13 @@ describe("where agents go in the headquarters", () => {
   };
   const crowdOnBreak = () => Array.from({ length: PROJECTS * PER_PROJECT }, (_, i) => hqAgent(`claude:p${Math.floor(i / PER_PROJECT)}-a${i % PER_PROJECT}`, "break"));
 
-  it("never gives the same spot to two of 30 agents from 6 projects who all want a coffee", () => {
+  it("never gives the same spot to two of 40 agents from 8 projects who all want a coffee", () => {
     const { places } = placesIn(crowdOnBreak());
     const ids = [...places.values()].filter((place) => place.isFreeTime).map((place) => place.stop.id);
     assert.equal(new Set(ids).size, ids.length);
     assert.equal(ids.filter((id) => id.startsWith("pantry:coffee:")).length, 7);
-    assert.equal(ids.length, 25);
-    assert.equal([...places.values()].filter((place) => place.reaction === "stretching").length, 5);
+    assert.equal(ids.length, 36);
+    assert.equal([...places.values()].filter((place) => place.reaction === "stretching").length, 4);
   });
 
   it("lets someone keep the spot they are on, or walking to, when a colleague with a smaller key wants the same", () => {
@@ -185,6 +185,45 @@ describe("where agents go in the headquarters", () => {
       assert.equal(places.get(agent.key).stop, spots.desks.get(agent.key));
       assert.equal(places.get(agent.key).isUrgent, true);
     }
+  });
+
+  it("sends someone who has needed you for a while to stand in line at your room, the longest wait at the head", () => {
+    const patient = hqAgent("claude:p1-b", "needs_you", { updatedAt: NOW - 90_000 });
+    const recent = hqAgent("claude:p0-a", "needs_you", { activity: "asking", updatedAt: NOW - 40_000 });
+    const justAsked = hqAgent("claude:p2-c", "needs_you", { updatedAt: NOW - 5_000 });
+    const { spots, places } = placesIn([recent, patient, justAsked]);
+    const line = spots.duties.get("yourRoom");
+    assert.deepEqual([places.get(patient.key).stop, places.get(recent.key).stop], [line[0], line[1]]);
+    assert.deepEqual([places.get(patient.key).reaction, places.get(recent.key).reaction], ["permissionInLine", "askingInLine"]);
+    assert.equal(places.get(patient.key).isUrgent, true);
+    assert.equal(places.get(justAsked.key).stop, spots.desks.get(justAsked.key));
+  });
+
+  it("keeps at the desk whoever does not fit in the line at your room", () => {
+    const waiting = Array.from({ length: 7 }, (_, i) => hqAgent(`claude:p${i}-a`, "needs_you", { updatedAt: NOW - 60_000 - i }));
+    const { spots, places } = placesIn(waiting);
+    const line = spots.duties.get("yourRoom");
+    const inLine = waiting.filter((agent) => line.includes(places.get(agent.key).stop));
+    assert.equal(inLine.length, line.length);
+    assert.equal(new Set(inLine.map((agent) => places.get(agent.key).stop.id)).size, line.length);
+    const leftOver = waiting.filter((agent) => !inLine.includes(agent));
+    for (const agent of leftOver) assert.deepEqual([places.get(agent.key).stop, places.get(agent.key).reaction], [spots.desks.get(agent.key), "permission"]);
+  });
+
+  it("sends someone stopped by an error to look at the racks in the server room", () => {
+    const stuck = hqAgent("claude:p0-a", "blocked");
+    const { spots, places } = placesIn([stuck]);
+    assert.equal(places.get(stuck.key).stop, spots.duties.get("racks")[0]);
+    assert.equal(places.get(stuck.key).reaction, "checkingServers");
+  });
+
+  it("leaves everyone at the desk when motion is reduced or the agent is gone, however long the wait", () => {
+    const waiting = hqAgent("claude:p0-a", "needs_you", { updatedAt: NOW - 90_000 });
+    const calm = placesIn([waiting], { now: null });
+    assert.equal(calm.places.get(waiting.key).stop, calm.spots.desks.get(waiting.key));
+    const gone = hqAgent("claude:p0-b", "blocked", { endedAt: NOW - 60_000 });
+    const after = placesIn([gone]);
+    assert.equal(after.places.get(gone.key).stop, after.spots.exit);
   });
 
   it("brings a finished subagent's result to the side of the main agent's desk, on the same island", () => {

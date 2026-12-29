@@ -88,6 +88,19 @@ describe("pending request card", () => {
     assertMatchesRecording("pending-card-permission", renderPendingCard(permission, "Caio"));
   });
 
+  it("offers not asking again only with the rules Claude Code suggested, shown escaped", () => {
+    const html = renderPendingCard({ ...permission, rememberRules: ["Bash(npm test:*)", "<img src=x>"] }, "Caio");
+    assert.ok(html.includes('data-decide="allow-always">Permitir e não perguntar de novo</button>'));
+    assert.ok(html.includes("<li><code>Bash(npm test:*)</code></li><li><code>&lt;img src=x&gt;</code></li>"));
+    assert.ok(!renderPendingCard(permission, "Caio").includes("allow-always"));
+  });
+
+  it("drops the way back to the terminal for a session the runner opened, and says the request is denied unanswered", () => {
+    const html = renderPendingCard(permission, "Caio", { hasTerminal: false });
+    assert.ok(!html.includes('data-decide="terminal"'));
+    assert.ok(html.includes("sem resposta, é negado às 15:02"));
+  });
+
   it("asks each question with its options and a free answer field", () => {
     assertMatchesRecording("pending-card-question", renderPendingCard(question, "Duda <dev>"));
   });
@@ -128,6 +141,13 @@ describe("headquarters agent drawer", () => {
     const agent = agentOf("claude:a1", { name: "Heitor" });
     const identity = renderDrawerIdentity(agent, { mark: agentMark(agent), origin: originOf(agent), projectName: "orquestra-office", accountLabel: "Pessoal <casa>" });
     assertMatchesRecording("hq-drawer-identity-account", identity);
+  });
+
+  it("shows under a subagent's name the task its coordinator gave it, escaped", () => {
+    const agent = agentOf("claude:a1:s1", { name: "João", kind: "subagent", label: "test-engineer", task: "ORQ-016 <roteiros>" });
+    const identity = renderDrawerIdentity(agent, { mark: agentMark(agent), origin: originOf(agent), projectName: "orquestra" });
+    assert.match(identity, /<p class="muted">test-engineer · /);
+    assert.match(identity, /<p class="identity-task" title="ORQ-016 &lt;roteiros&gt;">ORQ-016 &lt;roteiros&gt;<\/p>/);
   });
 
   it("writes the status out in words with what the agent is doing and since when", () => {
@@ -235,7 +255,7 @@ describe("headquarters camera controls", () => {
 describe("headquarters island sheet", () => {
   const island = () => islandFacts(projectOf("c:/loja", "loja <online>", busyTeam()));
 
-  it("has the team, the day, the seven themes, a new session in the folder and closing the room", () => {
+  it("has the team, the day, the project's memory, the seven themes, a new session in the folder and closing the room", () => {
     assertMatchesRecording("hq-island-shell", renderIslandShell());
   });
 
@@ -354,6 +374,13 @@ describe("headquarters request alert", () => {
 
   it("shows the command with allow and deny and their keys, the way back to the terminal and the error to fill when sending fails", () => {
     assertMatchesRecording("hq-alert-command", renderAlertBody(withFields(permission, { summaryId: "run-command", subject: "Aplicar as migrações <db>" })));
+  });
+
+  it("offers not asking again in the alert with what it would let through, and no terminal for a runner session", () => {
+    const html = renderAlertBody({ ...permission, rememberRules: ["Bash(npm test:*)"] }, { hasTerminal: false });
+    assert.ok(html.includes('data-decide="allow-always">Permitir e não perguntar de novo</button>'));
+    assert.ok(html.includes("<code>Bash(npm test:*)</code>"));
+    assert.ok(!html.includes('data-decide="terminal"'));
   });
 
   it("shows what a tool without a command wants", () => {

@@ -25,7 +25,7 @@ export function readSecretFile(secretFile) {
 }
 
 // mkdir only applies the mode to a folder it creates, so an older, wider folder is tightened too.
-function ensureOwnerOnlyDir(dir) {
+export function ensureOwnerOnlyDir(dir) {
   mkdirSync(dir, { recursive: true, mode: OWNER_ONLY_DIR });
   if (process.platform !== WINDOWS) chmodSync(dir, OWNER_ONLY_DIR);
 }

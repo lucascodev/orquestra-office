@@ -1,5 +1,7 @@
-import { CORRIDOR_WALK_Z, MAIN_DOOR_PATH, RECEPTION_WALK_X, WALK_PATHS } from "../../data/headquarters-areas.js";
+import { CORRIDOR_WALK_Z, MAIN_DOOR_PATH, RECEPTION_WALK_X, YARD_WALK_PATH } from "../../data/headquarters-areas.js";
+import { GARDEN_WALK_PATHS } from "../../data/headquarters-garden.js";
 import { atDepth } from "../headquarters/facade-offsets.js";
+import { PLAN } from "../headquarters/headquarters-plan.js";
 import { headquartersSpots } from "../headquarters/headquarters-spots.js";
 import { ISLAND_LANES_EAST_X, ISLAND_SPINES_X, islandLaneZs } from "../headquarters/island-grid.js";
 import { containsPoint, crossesRect } from "./segment-crossing.js";
@@ -25,14 +27,15 @@ function workAreaPaths(layout) {
 
 // Someone stopped halfway along a way in, behind a table, has no straight line to a walkway: each way in is a dead end of its own.
 function waysIn(layout) {
-  const { freeTime } = headquartersSpots(layout);
-  return [...freeTime.values()].flat().map((stop) => [accessOf(stop), ...(stop.approach ?? []), { x: stop.x, z: stop.z }]);
+  const { freeTime, duties, staff } = headquartersSpots(layout);
+  const posts = staff.flatMap(({ posts: round, breaks }) => [...round, breaks.lunch, breaks.resting].filter(Boolean).map((post) => post.stop));
+  return [...freeTime.values(), ...duties.values(), posts].flat().map((stop) => [accessOf(stop), ...(stop.approach ?? []), { x: stop.x, z: stop.z }]);
 }
 
 function walkPaths(layout) {
   const at = (point) => atDepth(point, layout.size.D);
   const toTheYard = [...MAIN_DOOR_PATH.map(at), layout.yard.exit, layout.yard.arrival];
-  return [...WALK_PATHS, ...workAreaPaths(layout), toTheYard, ...waysIn(layout)];
+  return [...PLAN.walkPaths, ...workAreaPaths(layout), toTheYard, YARD_WALK_PATH.map(at), ...GARDEN_WALK_PATHS.map((path) => path.map(at)), ...waysIn(layout)];
 }
 
 function obstaclesOf(layout) {

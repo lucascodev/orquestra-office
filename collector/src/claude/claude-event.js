@@ -1,8 +1,11 @@
 import { AGENT_ACTION } from "../office/domain/agent-actions.js";
+import { subagentStopEvent } from "../office/domain/subagent-stop-event.js";
 import { TOOL_PHASE } from "../office/domain/tool-order.js";
 import { PLAN_TOOL } from "../shared/claude/tool-names.js";
 import { PATH_LIMIT } from "../shared/text/field-limits.js";
+import { claudeDelegationOf } from "./claude-delegation.js";
 import { claudeSessionIdOf } from "./claude-session-id.js";
+import { claudeTranscriptPathOf } from "./claude-transcript.js";
 import { describeActivity } from "./describe-activity.js";
 import { claudeWorkOf } from "./work/claude-work.js";
 
@@ -12,6 +15,7 @@ const TEAM_LIMIT = 40;
 const AGENT_TYPE_LIMIT = 40;
 const TOOL_NAME_LIMIT = 30;
 const TOOL_USE_ID_LIMIT = 100;
+const PLAN_PERMISSION_MODE = "plan";
 
 function projectRootOf(payload) {
   const root = payload.office?.repoRoot;
@@ -34,8 +38,10 @@ export function claudeActorOf(payload) {
   };
 }
 
+// Where the agent's transcript is, below Claude Code's projects folder, so its history can be read again after a restart.
 function base(payload, now) {
-  return { ...claudeActorOf(payload), at: now };
+  const transcriptPath = claudeTranscriptPathOf(payload);
+  return { ...claudeActorOf(payload), at: now, ...(transcriptPath && { transcriptPath }) };
 }
 
 const named = (actionId, subject = null) => ({ actionId, subject });
@@ -48,10 +54,15 @@ function toolNamed(actionId, payload) {
 const toolUseIdOf = (payload) => (typeof payload.tool_use_id === "string" ? payload.tool_use_id.slice(0, TOOL_USE_ID_LIMIT) : null);
 const rootOf = (payload) => projectRootOf(payload) || claudeActorOf(payload).cwd;
 
+// While a plan waits, the agent stands still; a new tool outside plan mode means the user said yes, even if the end of
+// ExitPlanMode never reached the office.
+const leavesPlanModeOf = (payload) => typeof payload.permission_mode === "string" && payload.permission_mode !== PLAN_PERMISSION_MODE && payload.tool_name !== PLAN_TOOL;
+
 function toolCallOf(payload, toolPhase) {
   const toolUseId = toolUseIdOf(payload);
   const work = claudeWorkOf(payload, { toolUseId, root: rootOf(payload) });
-  return { toolUseId, toolPhase, ...(work && { work }) };
+  const delegation = claudeDelegationOf(payload);
+  return { toolUseId, toolPhase, ...(work && { work }), ...(delegation && { delegation }) };
 }
 
 function activity(payload, now, status, described, extra = {}) {
@@ -60,8 +71,12 @@ function activity(payload, now, status, described, extra = {}) {
 
 const afterToolAction = (payload) => (payload.tool_name === PLAN_TOOL ? named(AGENT_ACTION.PLAN_APPROVED) : NO_ACTION);
 
+// Claude Code runs helpers of its own as subagents with no type, such as the one that suggests your next message. They do
+// no work you asked for, so their start seats nobody; one that does use a tool is seated by that tool's event.
+export const isUntypedSubagentStart = (payload) => payload.hook_event_name === "SubagentStart" && !payload.agent_type;
+
 export function normalizeClaudeEvent(payload, now = Date.now()) {
-  if (!payload || typeof payload !== "object" || !payload.session_id) return null;
+  if (!payload || typeof payload !== "object" || !payload.session_id || isUntypedSubagentStart(payload)) return null;
   const event = payload.hook_event_name;
 
   switch (event) {
@@ -71,7 +86,9 @@ export function normalizeClaudeEvent(payload, now = Date.now()) {
       return activity(payload, now, "working", named(AGENT_ACTION.PROMPT_RECEIVED), { counts: "prompts", activity: "thinking" });
     case "PreToolUse": {
       const { status, activity: doing, actionId, subject } = describeActivity(payload.tool_name, payload.tool_input, rootOf(payload));
-      return activity(payload, now, status, named(actionId, subject), { counts: "tools", activity: doing, ...toolCallOf(payload, TOOL_PHASE.BEFORE) });
+      return activity(payload, now, status, named(actionId, subject), {
+        counts: "tools", activity: doing, ...toolCallOf(payload, TOOL_PHASE.BEFORE), ...(leavesPlanModeOf(payload) && { leavesPlanMode: true }),
+      });
     }
     case "PostToolUse":
       return activity(payload, now, "working", afterToolAction(payload), toolCallOf(payload, TOOL_PHASE.AFTER));
@@ -92,7 +109,7 @@ export function normalizeClaudeEvent(payload, now = Date.now()) {
     case "SubagentStart":
       return { ...base(payload, now), kind: "subagent-start", status: "working", ...named(AGENT_ACTION.TASK_STARTED) };
     case "SubagentStop":
-      return { ...base(payload, now), kind: "subagent-stop", status: "break", ...named(AGENT_ACTION.TASK_DELIVERED), endsTurn: true };
+      return subagentStopEvent(base(payload, now), now);
     case "SessionEnd":
       return { ...base(payload, now), kind: "session-end", status: "idle", ...named(AGENT_ACTION.SESSION_CLOSED) };
     default:

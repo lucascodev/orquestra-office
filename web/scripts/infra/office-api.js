@@ -1,5 +1,6 @@
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const UNPAIRED_STATUS = 401;
+const HTTP_NOT_FOUND = 404;
 
 export class UnpairedError extends Error {
   constructor(isSecretMissing) {
@@ -20,6 +21,13 @@ async function unpairedErrorOf(response) {
   return new UnpairedError(body?.isSecretMissing === true);
 }
 
+// A route the collector does not have means it is older than the page.
+async function loadNewerList(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (response.status === HTTP_NOT_FOUND) return { isCollectorOutdated: true };
+  return response.ok ? response.json() : null;
+}
+
 export const officeApi = {
   async loadState() {
     const response = await fetch("/api/state", { cache: "no-store" });
@@ -35,6 +43,10 @@ export const officeApi = {
   },
   decide: (id, body) => postJson(`/api/decisions/${encodeURIComponent(id)}`, body),
   sendMessage: (agentKey, text) => postJson("/api/agents/message", { key: agentKey, text }),
+  async uploadAttachment(file) {
+    const response = await post("/api/attachments", file);
+    return response.ok ? response.json() : null;
+  },
   setTemplate: (projectKey, template) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/template`, { template }),
   closeProject: (projectKey) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/close`, {}),
   async loadHistory(agentKey) {
@@ -46,6 +58,29 @@ export const officeApi = {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   },
+  async loadMemory() {
+    const response = await fetch("/api/memory", { cache: "no-store" });
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  },
+  loadToolbox: () => loadNewerList("/api/toolbox"),
+  loadLibrary: () => loadNewerList("/api/library"),
+  async loadDoc(projectKey, path) {
+    const response = await fetch(`/api/library/doc?project=${encodeURIComponent(projectKey)}&path=${encodeURIComponent(path)}`, { cache: "no-store" });
+    return response.ok ? response.json() : null;
+  },
+  // Null, from a collector older than this search too, leaves the page with what it finds in the titles.
+  async searchDocs(projectKey, query) {
+    const response = await fetch(`/api/library/search?project=${encodeURIComponent(projectKey)}&q=${encodeURIComponent(query)}`, { cache: "no-store" });
+    return response.ok ? (await response.json()).hits : null;
+  },
+  // The answer says why a note was refused: no title or text, a full memory, or a note that is gone.
+  async saveNote(projectKey, note) {
+    const response = await post(`/api/projects/${encodeURIComponent(projectKey)}/memory`, note);
+    const body = await response.json().catch(() => ({}));
+    return response.ok ? { note: body.note } : { error: body.error ?? String(response.status) };
+  },
+  forgetNote: (projectKey, id) => postJson(`/api/projects/${encodeURIComponent(projectKey)}/memory/${encodeURIComponent(id)}/forget`, {}),
   redeemPairing: (code, label) => postJson("/api/pairings/redeem", { code, label }),
   async pairDevice() {
     const response = await post("/api/pairings", {});

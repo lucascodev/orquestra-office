@@ -1,7 +1,7 @@
 import DOMPurify from "../../../vendor/purify.es.js";
-import hljs from "../../../vendor/highlight.min.js";
 import { Marked } from "../../../vendor/marked.esm.js";
 import { esc } from "../shared/escape-html.js";
+import { highlight } from "../shared/highlight-code.js";
 
 const PLAIN_TEXT = "texto";
 
@@ -10,11 +10,6 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   node.setAttribute("target", "_blank");
   node.setAttribute("rel", "noopener noreferrer");
 });
-
-export function highlight(code, language) {
-  const known = language && hljs.getLanguage(language) ? language : null;
-  return known ? hljs.highlight(code, { language: known, ignoreIllegals: true }).value : esc(code);
-}
 
 export function codeBlock(code, language) {
   return `<div class="code-block">

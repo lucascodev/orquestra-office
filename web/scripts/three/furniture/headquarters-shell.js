@@ -1,5 +1,5 @@
 import { HEADQUARTERS_PALETTE } from "../../data/headquarters-palette.js";
-import { box, shade, THREE, tiledSlab } from "../kit.js";
+import { box, litMaterial, shade, THREE, tiledSlab } from "../kit.js";
 
 const FLOOR_THICKNESS = 0.04;
 const PLINTH_BOTTOM = -0.12;
@@ -21,7 +21,10 @@ const YARD = "yard";
 const ROOMS_BEHIND_LOW_WALLS = new Set(["work", "reception"]);
 const GLASS_GEOMETRY = new THREE.BoxGeometry(1, 1, 1);
 
-const FLOOR_PATTERNS = { meeting: "grid", pantry: "grid", games: "speckle", lounge: "plank", corridor: "plain", work: "grid", reception: "plank" };
+const FLOOR_PATTERNS = {
+  meeting: "grid", pantry: "grid", games: "speckle", lounge: "plank", corridor: "plain", work: "grid", reception: "plank",
+  servers: "grid", director: "plank", library: "plank",
+};
 const FLOOR_LINE_SHADE = -0.07;
 const WALL_LINE_SHADE = -0.05;
 
@@ -61,21 +64,25 @@ function lowWall(parent, wall) {
 
 function glassPane(parent, [w, h, d], [x, y, z]) {
   const { glass, glassOpacity } = HEADQUARTERS_PALETTE;
-  const material = new THREE.MeshLambertMaterial({ color: glass, transparent: true, opacity: glassOpacity, depthWrite: false });
+  const material = litMaterial({ color: glass, transparent: true, opacity: glassOpacity, depthWrite: false });
   const pane = new THREE.Mesh(GLASS_GEOMETRY, material);
   pane.scale.set(w, h, d);
   pane.position.set(x + w / 2, y + h / 2, z + d / 2);
   parent.add(pane);
 }
 
+// A glass wall runs along x or along z; the pane is half as thick as the wall and sits in the middle of it.
 function facade(parent, wall) {
   lowWall(parent, wall);
   const frame = shade(HEADQUARTERS_PALETTE.wall, -0.35);
-  const paneDepth = wall.d / 2;
-  glassPane(parent, [wall.w, wall.glassTop - wall.height, paneDepth], [wall.x, wall.height, wall.z + paneDepth / 2]);
-  for (const x of [wall.x, wall.x + wall.w - MULLION_WIDTH]) {
-    box(parent, [MULLION_WIDTH, wall.glassTop - wall.height, wall.d], [x, wall.height, wall.z], frame);
-  }
+  const glassHeight = wall.glassTop - wall.height;
+  const isAlongX = wall.w > wall.d;
+  const pane = isAlongX ? [wall.w, glassHeight, wall.d / 2] : [wall.w / 2, glassHeight, wall.d];
+  const paneAt = isAlongX ? [wall.x, wall.height, wall.z + wall.d / 4] : [wall.x + wall.w / 4, wall.height, wall.z];
+  glassPane(parent, pane, paneAt);
+  const mullion = isAlongX ? [MULLION_WIDTH, glassHeight, wall.d] : [wall.w, glassHeight, MULLION_WIDTH];
+  const ends = isAlongX ? [wall.x, wall.x + wall.w - MULLION_WIDTH] : [wall.z, wall.z + wall.d - MULLION_WIDTH];
+  for (const end of ends) box(parent, mullion, isAlongX ? [end, wall.height, wall.z] : [wall.x, wall.height, end], frame);
   box(parent, [wall.w, RAIL_HEIGHT, wall.d], [wall.x, wall.glassTop, wall.z], frame);
 }
 

@@ -262,6 +262,30 @@ test("the end of ExitPlanMode approves the plan and logs it", () => {
   assert.deepEqual(office.agent().log.at(-1), { at: DAY + 5, actionId: AGENT_ACTION.PLAN_APPROVED, subject: null });
 });
 
+test("the end of ExitPlanMode without the plan's text still approves the plan", () => {
+  const office = officeWith();
+  office.send("PreToolUse", { tool_name: "ExitPlanMode", tool_use_id: "p1", tool_input: { plan: "# Plan" } }, DAY);
+  office.send("PostToolUse", { tool_name: "ExitPlanMode", tool_use_id: "p1", tool_input: {} }, DAY + 5);
+  assert.deepEqual([office.agent().plan.version, office.agent().plan.state, office.agent().plan.decidedAt], [1, "approved", DAY + 5]);
+});
+
+// The end of ExitPlanMode can be lost, as when the office restarts while the user answers.
+test("a tool run outside plan mode after the plan approves it, and one still in plan mode does not", () => {
+  const office = officeWith();
+  office.send("PreToolUse", { tool_name: "ExitPlanMode", tool_use_id: "p1", tool_input: { plan: "# Plan" }, permission_mode: "plan" }, DAY);
+  office.send("PreToolUse", { ...bash("ls", "t1"), permission_mode: "plan" }, DAY + 1);
+  assert.equal(office.agent().plan.state, "proposed");
+  office.send("PreToolUse", { ...bash("ls", "t2"), permission_mode: "acceptEdits" }, DAY + 9);
+  assert.deepEqual([office.agent().plan.state, office.agent().plan.decidedAt], ["approved", DAY + 9]);
+});
+
+test("a tool from a session that never says its mode leaves the plan waiting", () => {
+  const office = officeWith();
+  office.send("PreToolUse", { tool_name: "ExitPlanMode", tool_use_id: "p1", tool_input: { plan: "# Plan" } }, DAY);
+  office.send("PreToolUse", bash("ls", "t1"), DAY + 1);
+  assert.equal(office.agent().plan.state, "proposed");
+});
+
 test("a second plan before approval is version 2, a revision", () => {
   const office = officeWith();
   office.send("PreToolUse", { tool_name: "ExitPlanMode", tool_use_id: "p1", tool_input: { plan: "# Plan A" } }, DAY);

@@ -103,7 +103,7 @@ async function agentActions() {
     [claude("Notification", { notification_type: "idle_prompt" }), "esperando sua resposta"],
     [claude("Stop"), "terminou o turno"],
     [claude("StopFailure"), "parou por erro da API"],
-    [claude("SubagentStart", { agent_id: "a1" }), "começou a tarefa"],
+    [claude("SubagentStart", { agent_id: "a1", agent_type: "Explore" }), "começou a tarefa"],
     [claude("SubagentStop", { agent_id: "a1" }), "entregou a tarefa"],
     [claude("SessionEnd"), "fechou a sessão"],
     [normalizeCodexEvent({ type: "agent-turn-complete", "thread-id": "t1", cwd: "/repo" }, 1), "terminou o turno e espera você"],
@@ -127,7 +127,7 @@ async function requestSummaries() {
     [(await permissionDecided("allow", "WebSearch", { query: "q" })).request, "Pesquisar na web"],
     [(await permissionDecided("allow", "Agent", { subagent_type: "Explore" })).request, "Delegar para Explore"],
     [(await permissionDecided("allow", "Task", {})).request, "Delegar para um subagente"],
-    [(await permissionDecided("allow", "mcp__db__query", {})).request, "Usar mcp__db__query"],
+    [(await permissionDecided("allow", "mcp__db__query", {})).request, "query"],
     [(await permissionDecided("allow", "", {})).request, "Usar uma ferramenta"],
     [(await questionAnswered({ "Qual?": "Rapier" })).request, "Tem uma pergunta para você"],
   ];
@@ -141,7 +141,7 @@ async function terminalNotes() {
     [historyEntry("StopFailure", { error: "x" }), "parou por erro da API"],
     [(await permissionDecided("allow", "Write", { file_path: "C:\\repo\\notes.md" })).note, "você aprovou: Escrever C:\\repo\\notes.md"],
     [(await permissionDecided("deny", "Bash", { command: "rm", description: "Limpar a pasta dist" })).note, "você recusou: Limpar a pasta dist"],
-    [(await permissionDecided("allow", "mcp__db__query", {})).note, "você aprovou: Usar mcp__db__query"],
+    [(await permissionDecided("allow", "mcp__db__query", {})).note, "você aprovou: Db · query"],
     [(await questionAnswered({ "Qual?": "Rapier", "E?": "web" })).note, "você respondeu: Rapier · web"],
     [runnerEntries({ type: "result", is_error: true, terminal_reason: "aborted_streaming" })[0], "turno interrompido"],
     [runnerEntries({ type: "result", is_error: true, subtype: "error_max_turns" })[0], "o turno terminou com erro"],
@@ -155,9 +155,13 @@ function terminalTools() {
   const runnerTool = (name, input) => runnerEntries({ type: "assistant", message: { content: [{ type: "tool_use", name, input }] } })[0];
   return [
     [historyEntry("PreToolUse", { tool_name: "Bash", tool_input: { command: "npm test", description: "Rodar os testes" } }), ["Bash", "Rodar os testes"]],
-    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "C:\\meu projeto\\main.ts", content: "x" } }), ["Write", "Escrever C:\\meu projeto\\main.ts"]],
-    [historyEntry("PreToolUse", { tool_name: "Grep", tool_input: { pattern: "x" } }), ["Grep", ""]],
-    [historyEntry("PreToolUse", { tool_name: "mcp__notion__search", tool_input: {} }), ["mcp__notion__search", ""]],
+    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "/repo/meu projeto/main.ts", content: "x" } }), ["Write", "Escrever meu projeto/main.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "Write", tool_input: { file_path: "C:\\outro\\main.ts", content: "x" } }), ["Write", "Escrever main.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "Grep", tool_input: { pattern: "x" } }), ["Grep", "Buscar “x”"]],
+    [historyEntry("PreToolUse", { tool_name: "Glob", tool_input: { pattern: "**/*.ts" } }), ["Glob", "Procurar arquivos **/*.ts"]],
+    [historyEntry("PreToolUse", { tool_name: "ToolSearch", tool_input: { query: "x" } }), ["ToolSearch", "Carregou ferramentas: x"]],
+    [historyEntry("PreToolUse", { tool_name: "mcp__notion__search", tool_input: {} }), ["mcp__notion__search", "search"]],
+    [historyEntry("PreToolUse", { tool_name: "mcp__claude-in-chrome__navigate", tool_input: { url: "http://x" } }), ["mcp__claude-in-chrome__navigate", "abriu a página: http://x"]],
     [runnerTool("Read", { file_path: "/repo/server.test.js" }), ["Read", "Ler /repo/server.test.js"]],
     [runnerTool("Agent", { subagent_type: "Explore", prompt: "p" }), ["Agent", "Delegar para Explore"]],
   ];

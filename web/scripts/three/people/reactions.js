@@ -27,4 +27,17 @@ export const REACTIONS = {
   stretching: reaction("stretching"),
   playing: { ...reaction("playing", null, "paddle"), hasRally: true },
   gaming: reaction("gaming"),
+  snacking: reaction("snacking"),
+  studying: reaction("reading", null, "paper"),
+  browsingShelf: reaction("reaching"),
+  freshAir: reaction("basking"),
+
+  permissionInLine: reaction("queueing", "alert", "paper"),
+  askingInLine: reaction("queueing", "question", "paper"),
+  checkingServers: reaction("inspecting", "cross"),
+  maintaining: reaction("inspecting"),
+  handlingBooks: reaction("handlingBooks", null, "books"),
+  sweeping: reaction("sweeping", null, "broom"),
+  wipingGlass: reaction("wipingGlass", null, "cloth"),
+  raking: reaction("raking", null, "rake"),
 };

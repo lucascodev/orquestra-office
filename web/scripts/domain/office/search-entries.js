@@ -4,8 +4,14 @@ import { statusOf } from "./agent-status.js";
 const ACTIONS = [
   { id: "go-to-request", label: "Ir para o pedido", isOffered: ({ pendingCount }) => pendingCount > 0 },
   { id: "new-session", label: "Nova sessão", isOffered: ({ isRunnerAvailable }) => isRunnerAvailable },
+  { id: "memory", label: "Abrir a memória dos projetos", isOffered: () => true },
+  { id: "library", label: "Documentação dos projetos", isOffered: () => true },
+  { id: "toolbox", label: "Agentes e skills dos projetos", isOffered: () => true },
+  { id: "plugins", label: "Plugins do Claude Code", isOffered: ({ isRunnerAvailable }) => isRunnerAvailable },
   { id: "frame-whole", label: "Enquadrar a Sede inteira", isOffered: () => true },
   { id: "stop-following", label: "Parar de seguir com a câmera", isOffered: ({ isFollowing }) => isFollowing },
+  { id: "shortcuts", label: "Teclas de atalho", isOffered: () => true },
+  { id: "site", label: "Abrir o site do Orquestra Office", isOffered: () => true },
 ];
 
 const agentEntry = (agent, room) => ({

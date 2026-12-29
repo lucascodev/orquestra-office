@@ -67,8 +67,8 @@ describe("plan waiting for approval", () => {
       for (const tag of ["<button", "<style", "<textarea", "<img", 'data-decide="', 'name="reason"']) assert.ok(!plan.includes(tag), tag);
       assert.equal(count(html, /<textarea/g), 1);
       assert.equal(count(html, /data-decision-bar/g), 1);
-      assert.equal(count(html, /data-decide="/g), 3);
-      assert.equal(count(decisionBarOf(html), /data-decide="/g), 3);
+      assert.equal(count(html, /data-decide="/g), 4);
+      assert.equal(count(decisionBarOf(html), /data-decide="/g), 4);
     }
   });
 
@@ -86,9 +86,18 @@ describe("plan waiting for approval", () => {
     assert.ok(html.includes('<article class="hq-plan md" aria-label="Plano proposto" tabindex="0">'));
     assert.ok(html.includes("Encadear"));
     assert.ok(html.includes('data-decide="deny" aria-keyshortcuts="N">Continuar planejando <kbd aria-hidden="true">N</kbd>'));
-    assert.ok(html.includes('data-decide="allow">Aprovar plano</button>'));
+    assert.ok(html.includes('data-decide="plan-accepting-edits">Aprovar e aceitar edições</button>'));
+    assert.ok(html.includes('data-decide="plan-reviewing-edits">Aprovar e revisar cada edição</button>'));
+    assert.ok(!html.includes('data-decide="allow"'));
     assert.ok(!html.includes('aria-keyshortcuts="A"'));
     assert.ok(html.includes('data-decide="terminal"'));
+  });
+
+  it("offers no way back to a terminal the session does not have", () => {
+    for (const html of [renderAlertBody(planRequest(), { hasTerminal: false }), renderPendingCard(planRequest(), "Heitor", { hasTerminal: false })]) {
+      assert.ok(!html.includes('data-decide="terminal"'));
+      assert.ok(html.includes('data-decide="plan-accepting-edits"'));
+    }
   });
 
   it("says when the plan was cut and when it never arrived", () => {
@@ -113,13 +122,17 @@ describe("plan waiting for approval", () => {
     assert.equal(canApprovePlan({ kind: "permission", toolName: "Bash" }), false);
   });
 
-  it("disables Aprovar plano for a plan cut or missing, says why, and keeps Continuar planejando and the terminal", () => {
-    const allowOf = (html) => /<button[^>]*data-decide="allow"[^>]*>/.exec(html)[0];
+  it("disables both ways to approve a plan cut or missing, says why, and keeps Continuar planejando and the terminal", () => {
+    const approvalsOf = (html) => html.match(/<button[^>]*data-decide="plan-[a-z-]+"[^>]*>/g);
+    const allowOf = (html) => approvalsOf(html).join("");
     for (const request of [planRequest({ isPlanTruncated: true }), planRequest({ plan: null }), planRequest({ plan: undefined })]) {
       for (const [html, whyId] of [[renderAlertBody(request), "hq-plan-why"], [renderPendingCard(request, "Heitor"), "plan-why"]]) {
         const bar = decisionBarOf(html);
-        assert.ok(allowOf(bar).includes(" disabled"), "approve disabled");
-        assert.ok(allowOf(bar).includes(`aria-describedby="${whyId}"`));
+        assert.equal(approvalsOf(bar).length, 2);
+        for (const approval of approvalsOf(bar)) {
+          assert.ok(approval.includes(" disabled"), "approve disabled");
+          assert.ok(approval.includes(`aria-describedby="${whyId}"`));
+        }
         assert.ok(bar.includes(`<p class="plan-why" id="${whyId}">Para aprovar, leia o plano inteiro no terminal e decida lá. Daqui dá para continuar planejando.</p>`));
         assert.ok(!/data-decide="deny"[^>]*disabled/.test(bar) && !/data-decide="terminal"[^>]*disabled/.test(bar));
       }

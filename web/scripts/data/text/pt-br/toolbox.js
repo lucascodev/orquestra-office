@@ -1,0 +1,28 @@
+const plural = (count, one, many) => `${count.toLocaleString("pt-BR")} ${count === 1 ? one : many}`;
+
+export const TOOLBOX_TEXT = {
+  kindFilter: "Tipo",
+  kindChoice: { all: "Tudo", agent: "Agentes", skill: "Skills" },
+  kindName: { agent: "Agente", skill: "Skill" },
+  originFilter: "Origem",
+  originChoice: { all: "Qualquer origem", project: "Do projeto", user: "Seus", plugin: "Plugins" },
+  originTitle: { project: "Do projeto", user: "Seus", plugin: "Plugin" },
+  noDescription: "Sem descrição.",
+  noDescriptionHelp: "O arquivo não diz para que serve, então o Claude Code também não sabe quando usar.",
+  does: "O que faz",
+  when: "Quando usar",
+  call: "Como chamar",
+  callHelp: { agent: "Escreva na mensagem da sessão, com o pedido ao lado.", skill: "Digite na sessão. Se a descrição combinar com o pedido, a skill também entra sozinha." },
+  place: "Onde fica",
+  placeOf: { project: (from) => `${from}, na pasta do projeto`, user: (from) => `${from}, na sua pasta de usuário`, plugin: (from) => `plugin ${from}` },
+  tool: { codex: "Codex", claude: "Claude Code" },
+  back: "Voltar à lista",
+  summary: (count, updated) => [plural(count, "item", "itens"), updated ? `atualizado ${updated}` : ""].filter(Boolean).join(" · "),
+  nothingYet: "Ainda não há lista. Ela chega quando a próxima sessão do Claude Code começar em um projeto.",
+  nothingFound: "Nada com essas palavras e esses filtros.",
+  clearFilters: "Limpar busca e filtros",
+  everyProject: "Todos os projetos",
+  loading: "Carregando…",
+  outdatedCollector: "O coletor em execução é de antes desta tela. Reconstrua-o com docker compose up -d --build e abra uma sessão nova do Claude Code.",
+  failed: "Não deu para ler a lista de agentes e skills.",
+};

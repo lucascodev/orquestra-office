@@ -62,7 +62,7 @@ describe("activity reported by the collector", () => {
 });
 
 function terminalToolFor(toolName, toolInput) {
-  const { entry } = claudeHistoryEntry({ hook_event_name: "PreToolUse", session_id: SESSION_ID, tool_name: toolName, tool_input: toolInput });
+  const { entry } = claudeHistoryEntry({ hook_event_name: "PreToolUse", session_id: SESSION_ID, cwd: "C:\\Users\\dev\\meu projeto", tool_name: toolName, tool_input: toolInput });
   return { entry, tool: describeToolEntry(entry) };
 }
 
@@ -71,7 +71,7 @@ describe("tool entries recorded by the collector", () => {
     const { tool } = terminalToolFor("Write", { file_path: "C:\\Users\\dev\\meu projeto\\src\\main.ts", content: "const a = 1;" });
     assert.deepEqual(
       [tool.toolName, tool.summary, tool.kind, tool.format, tool.language],
-      ["Write", "Escrever C:\\Users\\dev\\meu projeto\\src\\main.ts", "write", "code", "typescript"],
+      ["Write", "Escrever src/main.ts", "write", "code", "typescript"],
     );
   });
 
@@ -122,6 +122,8 @@ describe("who can receive messages", () => {
 
 describe("decisions sent from the office", () => {
   const permission = { kind: "permission", toolName: "Bash" };
+  const remembering = { ...permission, rememberRules: ["Bash(npm test:*)"] };
+  const plan = { kind: "permission", toolName: "ExitPlanMode" };
   const question = { kind: "question", questions: [{ question: "Qual motor?" }, { question: "Qual cena?" }] };
   const bothAnswered = [
     { question: "Qual motor?", picked: ["Rapier"], other: "" },
@@ -132,6 +134,9 @@ describe("decisions sent from the office", () => {
     ["allowing a permission", permission, "allow", {}, { behavior: "allow" }],
     ["denying a permission with a reason", permission, "deny", { reason: "  agora não " }, { behavior: "deny", message: "agora não" }],
     ["denying a permission without a reason", permission, "deny", {}, { behavior: "deny", message: "" }],
+    ["allowing and not asking again for what Claude Code suggested", remembering, "allow-always", {}, { behavior: "allow", remember: true }],
+    ["approving a plan and accepting the edits", plan, "plan-accepting-edits", {}, { behavior: "allow", mode: "acceptEdits" }],
+    ["approving a plan and reviewing each edit", plan, "plan-reviewing-edits", {}, { behavior: "allow", mode: "default" }],
     ["answering every question", question, "answer", { questions: bothAnswered }, { answers: { "Qual motor?": "Rapier", "Qual cena?": "a do porto" } }],
   ];
 
@@ -147,6 +152,11 @@ describe("decisions sent from the office", () => {
   it("send a request back to the terminal the way the collector expects, for permissions and questions", () => {
     assert.equal(decisionAnswerOf(permission, buildDecision("terminal")), null);
     assert.equal(decisionAnswerOf(question, buildDecision("terminal", { questions: bothAnswered })), null);
+  });
+
+  it("are not built for an action no button offers", () => {
+    assert.equal(buildDecision("bypass"), null);
+    assert.equal(buildDecision("__proto__"), null);
   });
 
   it("are not sent with an unanswered question, which the collector would refuse", () => {
@@ -211,5 +221,27 @@ describe("the day's timeline published by the collector", () => {
     assert.equal(day.totals.workingMs, 35 * MINUTE_MS);
     assert.equal(day.totals.needsYouMs, 5 * MINUTE_MS);
     assert.ok(Math.abs(day.totals.costUsd - 0.6) < COST_TOLERANCE, `cost was ${day.totals.costUsd}`);
+  });
+});
+
+describe("attachments", () => {
+  it("the page offers exactly the file types and the size the collector accepts", async () => {
+    const { ATTACHMENT_BYTES_LIMIT: COLLECTOR_LIMIT, KIND_BY_EXTENSION } = await import("../../collector/src/attachments/domain/attachment-rules.js");
+    const { ATTACHMENT_BYTES_LIMIT, ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS } = await import("../scripts/data/attachment-types.js");
+    assert.deepEqual([...ATTACHMENT_EXTENSIONS].sort(), Object.keys(KIND_BY_EXTENSION).sort());
+    assert.deepEqual(IMAGE_EXTENSIONS, Object.keys(KIND_BY_EXTENSION).filter((extension) => KIND_BY_EXTENSION[extension] === "image"));
+    assert.equal(ATTACHMENT_BYTES_LIMIT, COLLECTOR_LIMIT);
+  });
+});
+
+describe("session options", () => {
+  it("the page offers exactly the models and modes the runner accepts, each with a name in Portuguese", async () => {
+    const runner = await import("../../runner/src/sessions/session-options.js");
+    const page = await import("../scripts/data/session-options.js");
+    const { SESSION_OPTION_TEXT } = await import("../scripts/data/text/pt-br/session-options.js");
+    assert.deepEqual(page.SESSION_MODELS, [...runner.SESSION_MODELS]);
+    assert.deepEqual(page.PERMISSION_MODES, [...runner.PERMISSION_MODES]);
+    assert.deepEqual(Object.keys(SESSION_OPTION_TEXT.model.values), page.SESSION_MODELS);
+    assert.deepEqual(Object.keys(SESSION_OPTION_TEXT.mode.values), page.PERMISSION_MODES);
   });
 });

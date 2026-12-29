@@ -3,9 +3,18 @@ export const TOOL_SUMMARY = Object.freeze({
   WRITE_FILE: "write-file",
   EDIT_FILE: "edit-file",
   READ_FILE: "read-file",
+  SEARCH_CODE: "search-code",
+  FIND_FILES: "find-files",
   OPEN_PAGE: "open-page",
   SEARCH_WEB: "search-web",
   DELEGATE: "delegate",
+  SEND_MESSAGE: "send-message",
   USE_TOOL: "use-tool",
   ASK_QUESTION: "ask-question",
+  PRESENT_PLAN: "present-plan",
+  // A tool from an MCP server, such as a browser's: the page names the server and the action, this says what it was for.
+  MCP_ACTION: "mcp-action",
+  LOAD_TOOLS: "load-tools",
+  STOP_TASK: "stop-task",
+  READ_TASK_OUTPUT: "read-task-output",
 });

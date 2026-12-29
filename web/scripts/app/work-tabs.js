@@ -106,6 +106,12 @@ export function createWorkTabs({ sheet, control, view, clockNow }) {
     sheet.querySelector(`[data-work-tab="${id}"]`)?.focus();
   }
 
+  // Brings the Agora tab forward without moving the focus, for a request that waits in its terminal.
+  function showNow() {
+    wanted = FIRST_TAB;
+    if (agent) render(agent);
+  }
+
   function open(agentKey) {
     if (agentKey !== shownAgentKey) wanted = FIRST_TAB;
     shownAgentKey = agentKey;
@@ -133,5 +139,5 @@ export function createWorkTabs({ sheet, control, view, clockNow }) {
     select(tabs[next].dataset.workTab);
   });
 
-  return { open, render, close };
+  return { open, render, showNow, close };
 }

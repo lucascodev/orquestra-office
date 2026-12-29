@@ -1,13 +1,6 @@
-const NEEDS_YOU = "needs_you";
-const DIACRITICS = /\p{Diacritic}/gu;
-const SPACES = /\s+/;
+import { matchesAll, wordsOf } from "./word-match.js";
 
-const normalized = (text) => (text ?? "").normalize("NFD").replace(DIACRITICS, "").toLocaleLowerCase("pt-BR");
-const wordsOf = (query) => normalized(query).split(SPACES).filter(Boolean);
-const matchesAll = (words, fields) => {
-  const haystack = normalized(fields.join(" "));
-  return words.every((word) => haystack.includes(word));
-};
+const NEEDS_YOU = "needs_you";
 
 const needsYouFirst = (a, b) => Number(b.status === NEEDS_YOU) - Number(a.status === NEEDS_YOU) || a.name.localeCompare(b.name, "pt-BR");
 
