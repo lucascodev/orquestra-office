@@ -1,6 +1,7 @@
 import { SHORTCUT_TEXT } from "../data/text/pt-br/shortcuts.js";
 import { WHOLE_ROOM } from "../domain/camera/whole-room.js";
 import { layoutHeadquarters } from "../domain/headquarters/headquarters-layout.js";
+import { withAgentChanges } from "../domain/office/agent-changes.js";
 import { withBuildingAgentNames } from "../domain/office/agent-names.js";
 import { areaCensus } from "../domain/office/area-census.js";
 import { createCollectorClock } from "../domain/office/collector-clock.js";
@@ -170,7 +171,7 @@ export function createHeadquartersPage({ hud, headquarters, source, newSessionDi
 
   function receive(next) {
     collectorClock.observe(next, Date.now());
-    state = { ...next, projects: withBuildingAgentNames(next.projects) };
+    state = { ...next, projects: withAgentChanges(withBuildingAgentNames(next.projects), next.changes) };
     headquarters?.show(state.projects, state.outbox, { noteCounts: state.memory.counts, docCounts: state.library.counts });
     panels.render();
     pendingAlert.update(state);

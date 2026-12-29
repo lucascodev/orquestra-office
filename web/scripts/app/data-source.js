@@ -2,6 +2,8 @@ import { liveAgentsOf, liveOptionsOf, liveSessionOf } from "../domain/office/liv
 
 const NO_MEMORY = Object.freeze({ counts: {}, version: 0 });
 const NO_LIBRARY = Object.freeze({ counts: {} });
+// A collector older than this page tells nothing about changes.
+const NO_CHANGES = Object.freeze({});
 
 export function createDataSource(onState) {
   let backend = null;
@@ -16,6 +18,7 @@ export function createDataSource(onState) {
       accounts: office.accounts ?? null, timeline: office.timeline ?? null, generatedAt: office.generatedAt ?? null, security: office.security ?? null,
       memory: office.memory ?? NO_MEMORY,
       library: office.library ?? NO_LIBRARY,
+      changes: office.changes ?? NO_CHANGES,
       runner: { isAvailable: runner.isAvailable, liveAgents: liveAgentsOf(runner.sessions), liveOptions: liveOptionsOf(runner.sessions) },
     });
   }
@@ -49,6 +52,7 @@ export function createDataSource(onState) {
     uploadAttachment: async (file) => backend.uploadAttachment(file),
     loadHistory: async (agent) => backend.loadHistory(agent),
     loadPlan: async (agent) => backend.loadPlan(agent),
+    loadChanges: async (agent) => backend.loadChanges(agent),
     closeProject: async (projectKey) => backend.closeProject(projectKey),
     openSession: async (cwd, prompt) => backend.openSession(cwd, prompt),
     watchTerminal,

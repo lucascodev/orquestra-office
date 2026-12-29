@@ -41,7 +41,7 @@ Keys that work anywhere on the page, except while you type or with a dialog open
 
 To widen the drawer, hover over its left edge and drag. The browser remembers the width; a double click on the edge resets it, and with focus on the edge the arrow keys change the width too.
 
-The sheet has four tabs: Now (Agora), Tasks (Tarefas), Plan (Plano) and Tests (Testes). Now holds the status, the terminal and the message box, described below. The other three are in [Checklist, plan and tests](#checklist-plan-and-tests).
+The sheet has five tabs: Now (Agora), Tasks (Tarefas), Plan (Plano), Tests (Testes) and Changes (Mudanças). Now holds the status, the terminal and the message box, described below. The others are in [Checklist, plan and tests](#checklist-plan-and-tests) and [What changed](#what-changed).
 
 The terminal in the agent sheet:
 
@@ -76,7 +76,7 @@ When Claude Code is about to ask for a permission or ask a question, the hook ho
 
 When the office tab is hidden or out of focus, the office calls you. The Notices (Avisos) button at the top chooses when and how; the search (Ctrl K) opens the screen too.
 
-- **When:** an agent needs you, a turn of more than a minute ends, a session stops with an error or a test run fails. Each one can be turned off. A subagent only calls you when it needs you or when its tests fail.
+- **When:** an agent needs you, a turn of more than a minute ends, a session stops with an error, a test run fails or two sessions change the same file. Each one can be turned off. A subagent only calls you when it needs you or when its tests fail.
 - **How:** the page title always counts who is waiting for you. The system notification starts once you tick the option and the browser allows it. The short sound is off at first.
 - A click on the notification brings the tab forward and opens the agent's sheet. The decision stays inside the office: the notification has no allow button.
 - The notification shows only the agent, the project and the reason, never the command, because it may show on a locked screen.
@@ -94,6 +94,7 @@ The tag over the character shows one sign at a time, the first one that applies:
 | Sign | When |
 |---|---|
 | ⚗ testing 0:12 (testando 0:12) | tests are running; the clock counts the time |
+| ⇄ same file (mesmo arquivo) | another session changed the same file less than 30 minutes ago (see [What changed](#what-changed)) |
 | ✕ 2 failed (2 falharam) | the last run failed, until the next run |
 | ✓ 250 passed (250 passaram) | the last run passed, for 1 minute after it ends |
 | ✎ writing test (escrevendo teste) | the last file the agent created or edited is a test file, for up to 1 minute |
@@ -145,6 +146,15 @@ When the last run failed and the tab is not open, the tab gets a red dot.
 <p><img src="images/tests-tab.png" width="640" alt="Agent sheet on the Tests tab, with tests running, the last run with 2 named failures and the session's test files"><br><sub>Tests (Testes) tab: the run in progress, the last run with each failure and the test files.</sub></p>
 
 The office never keeps the whole test output: only the counts and up to 10 failures. Secrets in the command, the failures, the plan and the checklist are masked, and the checklist, the failures and the plan text never reach the disk. The README's [What is stored](../README.md#what-is-stored) has the details.
+
+## What changed
+
+The Changes (Mudanças) tab lists the files the agent changed in the session, the last one first, with the lines added and removed. A click on a file opens its diff, with the number of each line. What the subagents changed counts for the main agent and shows in each one's own sheet too.
+
+- **Two sessions in the same file.** When two open sessions change the same file within 30 minutes of each other, both get the ⇄ sign on the map and a dot on the tab, and the file says who else is in it. The office can also [call you outside the tab](#notices-outside-the-tab). The same file in two worktrees does not count, because those are two copies.
+- **In the island sheet.** The section Changes of the sessions (Mudanças das sessões) adds up what the project's sessions changed and lists the files where they met.
+- **What does not show.** The diff comes from Claude Code's editing tools; the office does not open the projects' folders. A file changed by a terminal command, such as `sed -i` or a script, is left out. Codex does not report what it changes.
+- **Big changes.** Up to 400 lines of each edit are kept, and up to 8,000 of each session; the oldest lose their lines first. The totals count everything.
 
 ## Sending messages
 

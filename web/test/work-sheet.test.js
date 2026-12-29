@@ -150,8 +150,8 @@ describe("tabs of the agent's sheet", () => {
   it("shows the list's progress on Tarefas and marks Testes while the last round failed and it is closed", () => {
     const agent = claudeAgent({ checklist: checklist("completed", "in_progress", "pending"), tests: { lastRun: failedRun } });
     const tabs = workTabs(agent, "now");
-    assert.deepEqual(tabs.map((tab) => tab.id), ["now", "todos", "plan", "tests"]);
-    assert.deepEqual(tabs.map((tab) => tab.isSelected), [true, false, false, false]);
+    assert.deepEqual(tabs.map((tab) => tab.id), ["now", "todos", "plan", "tests", "changes"]);
+    assert.deepEqual(tabs.map((tab) => tab.isSelected), [true, false, false, false, false]);
     assert.deepEqual(tabs[1].progress, { done: 1, total: 3 });
     assert.equal(tabs[3].hasAlert, true);
     assert.equal(workTabs(agent, "tests")[3].hasAlert, false);
@@ -161,7 +161,7 @@ describe("tabs of the agent's sheet", () => {
   it("keeps working with damaged fields from a saved state", () => {
     for (const value of DAMAGED) {
       const tabs = workTabs(claudeAgent({ checklist: value, plan: value, tests: value }), "todos");
-      assert.equal(tabs.length, 4);
+      assert.equal(tabs.length, 5);
       assert.equal(tabs[1].progress, null);
     }
   });

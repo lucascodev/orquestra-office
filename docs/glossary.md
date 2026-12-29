@@ -58,7 +58,7 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | drawer | gaveta | The side panel on the right. It holds one sheet at a time. |
 | agents and skills | agentes e skills | The screen that lists what a session of a project has at hand, and the list itself. In code, the "toolbox": the project's own items plus the shared ones, from the user's folder and from the plugins. |
 | agent sheet | ficha do agente | The agent's details, live terminal and message box, shown in the drawer. |
-| Now, Tasks, Plan and Tests tabs | abas Agora, Tarefas, Plano e Testes | The four tabs of the agent sheet. |
+| Now, Tasks, Plan, Tests and Changes tabs | abas Agora, Tarefas, Plano, Testes e Mudanças | The five tabs of the agent sheet. |
 | tag | etiqueta | The label over a character with its name, title and status color. |
 | sign | sinal | The mark on the tag of an agent at work: ⚗ testing, ✓ or ✕ test result, ✎ writing a test, ☰ checklist. |
 | checklist | checklist | The agent's own task list, in the Tasks (Tarefas) tab and as ☰ 4/7 on the tag. |

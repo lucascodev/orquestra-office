@@ -7,6 +7,7 @@ export const NOTICES_TEXT = {
     "turn-finished": { label: "um turno de mais de um minuto termina", notice: "{name} terminou" },
     error: { label: "uma sessão para com erro", notice: "{name} parou com um erro" },
     "tests-failed": { label: "os testes falham", notice: "Os testes de {name} falharam" },
+    "same-file": { label: "duas sessões mudam o mesmo arquivo", notice: "{name} mudaram o mesmo arquivo" },
   },
   channelsTitle: "Como avisar",
   system: "Notificação do sistema",

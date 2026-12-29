@@ -58,6 +58,11 @@ export const officeApi = {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   },
+  async loadChanges(agentKey) {
+    const response = await fetch(`/api/agents/changes?key=${encodeURIComponent(agentKey)}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(String(response.status));
+    return (await response.json()).files;
+  },
   async loadMemory() {
     const response = await fetch("/api/memory", { cache: "no-store" });
     if (!response.ok) throw new Error(String(response.status));

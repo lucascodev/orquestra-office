@@ -24,11 +24,11 @@ import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { clockTime } from "../shared/format.js";
 import { copyButton, renderNumberedLines } from "./code-lines.js";
+import { renderDiffLine } from "./diff-line.js";
 import { renderCommand, renderOutput } from "./command-view.js";
 import { clampedBlock, clampedLines } from "./line-clamp.js";
 import { codeBlock, renderMarkdown } from "./terminal-markdown.js";
 
-const DIFF_SIGNS = { add: "+", del: "−", same: " " };
 const SHELL_KIND = "shell";
 const READ_KIND = "read";
 const MCP_KIND = "mcp";
@@ -40,7 +40,7 @@ const stamp = (at) => (at ? `<time class="stamp" datetime="${new Date(at).toISOS
 const entryKeyOf = (entry) => entry.toolUseId ?? `${entry.kind}-${entry.at ?? ""}`;
 
 function renderDiff(detail, key) {
-  const rows = diffLines(detail).map((line) => `<span class="diff-line ${line.kind}"><span class="diff-sign" aria-hidden="true">${DIFF_SIGNS[line.kind]}</span>${esc(line.text)}</span>`);
+  const rows = diffLines(detail).map(({ kind, text }) => renderDiffLine({ kind, text }));
   return clampedLines(rows, LINE_PREVIEWS.diff, { key: `${key}:diff`, className: "is-code diff" });
 }
 

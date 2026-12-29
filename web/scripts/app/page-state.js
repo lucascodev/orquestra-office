@@ -8,4 +8,5 @@ export const EMPTY_STATE = Object.freeze({
   runner: { isAvailable: false, liveAgents: {}, liveOptions: {} },
   memory: { counts: {}, version: 0 },
   library: { counts: {} },
+  changes: {},
 });

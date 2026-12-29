@@ -1,4 +1,4 @@
-import { renderIslandDay, renderIslandIdentity, renderIslandMemory, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
+import { renderIslandChanges, renderIslandDay, renderIslandIdentity, renderIslandMemory, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
 
 const THEME_FIELD = 'input[name="island-theme"]';
 const CLOSED_ANNOUNCEMENT = "fechada. Ela volta quando uma sessão desta pasta trabalhar de novo.";
@@ -45,6 +45,7 @@ export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose =
     setSlot("identity", renderIslandIdentity(facts));
     setSlot("team", renderIslandTeam(facts.team));
     setSlot("day", renderIslandDay(facts.day));
+    setSlot("changes", renderIslandChanges(facts.changes));
     setSlot("memory", renderIslandMemory(context.memoryCount ?? 0));
     showTheme(facts.themeId);
     sheet.querySelector("[data-new-session-here]").hidden = !context.canOpenSession;

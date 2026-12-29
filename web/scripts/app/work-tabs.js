@@ -5,9 +5,11 @@ import { planStatus } from "../domain/work-sheet/plan-status.js";
 import { runningElapsedMs } from "../domain/work-sheet/running-elapsed.js";
 import { FIRST_TAB, workTabs } from "../domain/work-sheet/work-tabs.js";
 import { clockText } from "../domain/work-signals/clock-text.js";
+import { createChangesTab } from "./changes-tab.js";
 
 const CLOCK_TICK_MS = 1_000;
 const PLAN_TAB = "plan";
+const CHANGES_TAB = "changes";
 const LOAD = { loading: "loading", failed: "failed", missing: "missing", ready: "ready" };
 const NO_PLAN_LOADED = { agentKey: null, stamp: null, loading: LOAD.loading, text: null };
 const NO_PLAN_DRAWN = { element: null, agentKey: null, stamp: null, loaded: null };
@@ -26,6 +28,8 @@ export function createWorkTabs({ sheet, control, view, clockNow }) {
   let clock = 0;
 
   const slot = (name) => sheet.querySelector(`[data-slot="${name}"]`);
+
+  const changesTab = createChangesTab({ elementOf: () => slot("changes"), control, view });
 
   function setHtml(element, html) {
     if (!element || rendered.get(element) === html) return false;
@@ -97,6 +101,8 @@ export function createWorkTabs({ sheet, control, view, clockNow }) {
     if (!slot("work-tabs")) return;
     selectedTab = showTabs(current);
     if (selectedTab === PLAN_TAB) refreshPlan(current);
+    if (selectedTab === CHANGES_TAB) changesTab.show(current);
+    else changesTab.hide();
     showPanels(current);
   }
 
@@ -121,6 +127,7 @@ export function createWorkTabs({ sheet, control, view, clockNow }) {
 
   function close() {
     clearInterval(clock);
+    changesTab.hide();
     agent = null;
   }
 

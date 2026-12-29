@@ -1,4 +1,5 @@
 import { ownValueOf } from "../../domain/shared/own-value.js";
+import { demoChangesOf, demoChangeSummaries } from "../demo/demo-changes.js";
 import { demoDay } from "../demo/demo-day.js";
 import { demoDevices, demoPairingCode } from "../demo/demo-devices.js";
 import { demoDoc, demoDocCounts, demoLibrary, searchDemoDocs } from "../demo/demo-library.js";
@@ -23,7 +24,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
   let devices = demoDevices(Date.now());
   const memory = createDemoMemory();
 
-  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view(), library: { counts: demoDocCounts(world.projects) } }, runner: world.runner });
+  const publish = () => notify({ mode: "demo", office: { ...world, memory: memory.view(), library: { counts: demoDocCounts(world.projects) }, changes: demoChangeSummaries(world.projects, Date.now()) }, runner: world.runner });
 
   async function start(onChange) {
     notify = onChange;
@@ -93,6 +94,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     uploadAttachment,
     loadHistory: async (agent) => demoHistory(agent),
     loadPlan: async (agent) => demoPlanDocument(agent),
+    loadChanges: async (agent) => demoChangesOf(agent.key, Date.now()),
     closeProject,
     openSession: async () => ({ error: DEMO_ONLY }),
     watchTerminal,

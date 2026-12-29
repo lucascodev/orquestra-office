@@ -96,18 +96,18 @@ describe("tabs of the agent's sheet", () => {
 
   it("draws real tabs, each controlling its panel, with the selection, the count and the failure said in words", () => {
     const html = renderWorkTabs(workTabs(agent, "now"));
-    assert.equal(count(html, /role="tab"/g), 4);
+    assert.equal(count(html, /role="tab"/g), 5);
     assert.ok(html.includes('id="work-tab-now" aria-controls="work-panel-now" aria-selected="true" tabindex="0"'));
     assert.ok(html.includes('id="work-tab-tests" aria-controls="work-panel-tests" aria-selected="false" tabindex="-1"'));
     assert.ok(html.includes('<span class="work-tab-count" aria-hidden="true">1/3</span><span class="sr-only">, 1 de 3 feitas</span>'));
-    assert.ok(html.includes('<span class="work-tab-alert" aria-hidden="true"></span><span class="sr-only">, a última rodada falhou</span>'));
+    assert.ok(html.includes('<span class="work-tab-alert" data-alert="tests" aria-hidden="true"></span><span class="sr-only">, a última rodada falhou</span>'));
   });
 
   it("wraps what the drawer had in the Agora panel and adds one panel per tab, the others hidden", () => {
     const html = renderDrawerShell({ agentName: "Heitor", canReceiveMessages: true, isLive: false, isFollowed: false, hasWorkTabs: true });
     assert.ok(html.includes('role="tablist" aria-label="Seções da ficha" data-slot="work-tabs"'));
     assert.ok(html.includes('role="tabpanel" id="work-panel-now" aria-labelledby="work-tab-now" data-work-panel="now"'));
-    for (const id of ["todos", "plan", "tests"]) assert.ok(html.includes(`id="work-panel-${id}" aria-labelledby="work-tab-${id}" tabindex="0" data-work-panel="${id}" hidden><div data-slot="${id}"></div>`));
+    for (const id of ["todos", "plan", "tests", "changes"]) assert.ok(html.includes(`id="work-panel-${id}" aria-labelledby="work-tab-${id}" tabindex="0" data-work-panel="${id}" hidden><div data-slot="${id}"></div>`));
     assert.ok(html.indexOf("work-panel-now") < html.indexOf('data-action="follow"'));
     assert.ok(!renderDrawerShell({ agentName: "Ana", canReceiveMessages: true, isLive: false, isFollowed: false }).includes("tablist"));
   });

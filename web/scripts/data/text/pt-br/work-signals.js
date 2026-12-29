@@ -4,6 +4,7 @@ export const WORK_SIGNALS = {
     failed: { one: "1 falhou", other: "{count} falharam", unknown: "testes falharam" },
     passed: { one: "1 passou", other: "{count} passaram", unknown: "testes passaram" },
     writing: "escrevendo teste",
+    conflict: "mesmo arquivo",
     checklist: "{done}/{total}",
   },
   legend: {
@@ -12,6 +13,7 @@ export const WORK_SIGNALS = {
     testing: "rodando testes",
     writing: "escrevendo",
     results: "resultado dos testes",
+    conflict: "mesmo arquivo, outra sessão",
   },
   island: {
     checklist: "{done}/{total}",

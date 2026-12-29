@@ -1,4 +1,6 @@
 import { claudeActorOf, normalizeClaudeEvent } from "../claude/claude-event.js";
+import { claudeFileChangeOf } from "../claude/claude-file-change.js";
+import { claudeSessionIdOf } from "../claude/claude-session-id.js";
 import { claudeHistoryEntry } from "../claude/claude-history-entry.js";
 import { decidedElsewhereSignalOf } from "../claude/decided-elsewhere-signal.js";
 import { rememberRulesOf } from "../claude/remember-rules.js";
@@ -16,12 +18,14 @@ const LEGACY_ANSWER = Object.freeze({});
 const NO_NARRATION = () => null;
 const INBOX_ROUTE = "/mod/inbox";
 const NOTHING_TO_RELEASE = () => 0;
+const NO_CHANGES = () => undefined;
 
-export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION, moreActivity = {}, moreSigned = {}, modRoutes = {} }) {
+export function createHookRoutes({ store, activity, holdPermission, holdQuestion, deliverQueuedMessages, takeInbox = () => null, releaseDecidedElsewhere = NOTHING_TO_RELEASE, hookAuth, legacyHooks, narrationOf = NO_NARRATION, recordChange = NO_CHANGES, moreActivity = {}, moreSigned = {}, modRoutes = {} }) {
   const actorOf = (payload) => (payload?.session_id ? claudeActorOf(payload) : null);
   // Every hook also tells whether a request still held in the office was already decided in the terminal.
   function record(payload) {
     activity.record(normalizeClaudeEvent(payload), claudeHistoryEntry(payload), payload?.session_id ? narrationOf(payload) : null);
+    if (payload?.session_id) recordChange(claudeFileChangeOf(payload, { root: store.projectKeyOfSession(claudeSessionIdOf(payload)) }));
     releaseDecidedElsewhere(decidedElsewhereSignalOf(payload));
   }
 

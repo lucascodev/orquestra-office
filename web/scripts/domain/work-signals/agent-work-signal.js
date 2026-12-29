@@ -1,5 +1,6 @@
 import { WORK_MARKS } from "../../data/work-marks.js";
 import { WORK_SIGNALS } from "../../data/text/pt-br/work-signals.js";
+import { conflictsOf } from "../office/agent-changes.js";
 import { countPhrase } from "../text/count-phrase.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 import { checklistProgress } from "../work-sheet/checklist-progress.js";
@@ -28,6 +29,8 @@ function failedSignal({ lastRun }) {
   return signal("tests-failed", countPhrase(TEXT.failed, lastRun.headlineCount));
 }
 
+const conflictSignal = (agent) => (conflictsOf(agent).length > 0 ? signal("conflict", TEXT.conflict) : null);
+
 function passedSignal({ lastRun }, now) {
   if (!lastRun?.isOk || !isRecent(lastRun.finishedAt, now, PASSED_SHOWN_MS)) return null;
   return signal("tests-passed", countPhrase(TEXT.passed, lastRun.headlineCount));
@@ -55,10 +58,11 @@ function workOf(agent) {
 }
 
 // What the tag over the figure says about the agent's tests and checklist, the first that applies in this order: tests
-// running, the last run failed (until the next one), the last run passed (for a minute), writing a test, open checklist items.
+// running, another session in the same file, the last run failed (until the next one), the last run passed (for a minute), writing a test, open checklist items.
 export function agentWorkSignalOf(agent, now) {
   const work = workOf(agent);
   return testingSignal(work, now)
+    ?? conflictSignal(agent)
     ?? failedSignal(work)
     ?? passedSignal(work, now)
     ?? writingSignal(work, now)
