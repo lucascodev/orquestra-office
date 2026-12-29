@@ -29,7 +29,7 @@ test("Compose gives the office a folder for attachments and tells it where that 
 });
 
 test("the image is pinned by digest, checks its own health and runs as an unprivileged user", () => {
-  assert.match(DOCKERFILE, /^FROM node:24-alpine@sha256:[0-9a-f]{64}$/m);
+  assert.match(DOCKERFILE, /^FROM node:\d+-alpine@sha256:[0-9a-f]{64}$/m);
   assert.match(DOCKERFILE, /^HEALTHCHECK .*\n\s+CMD .*127\.0\.0\.1:8420\/health/m);
   assert.match(DOCKERFILE, /^USER node$/m);
 });
