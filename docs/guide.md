@@ -83,6 +83,14 @@ When the office tab is hidden or out of focus, the office calls you. The Notices
 - With several office tabs open, only one calls you, and none does while you are looking at another of them.
 - A tab must be open. On a phone over the local network the address is `http` and the browser allows no notifications; the count in the title and the sound remain.
 
+## While you were away
+
+When you come back after 10 minutes or more, a card on the right sums up what happened: who is waiting for you now, who stopped with an error or failing tests and who finished, in that order, with the requests, the test runs and the cost of the period. A click on a line opens the agent's sheet; the **×** closes the summary (Enquanto você estava fora).
+
+- **What counts as away:** the office tab hidden, out of focus or closed, or the computer asleep. Each browser remembers its own last visit.
+- Each agent shows once, by where it ended up: an error it already got over does not count against it.
+- If nothing happened, the card does not show. The collector keeps 48 hours, so a longer absence shows only that much.
+
 ## Checklist, plan and tests
 
 Claude Code reports the agent's task list, its plan and its test runs. The office shows them in the agent sheet and over the character. Codex only reports the end of each turn, so none of this shows for Codex agents. In demo mode (`?modo=demo`), the sample agents show all of it.

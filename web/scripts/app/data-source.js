@@ -52,6 +52,7 @@ export function createDataSource(onState) {
     uploadAttachment: async (file) => backend.uploadAttachment(file),
     loadHistory: async (agent) => backend.loadHistory(agent),
     loadPlan: async (agent) => backend.loadPlan(agent),
+    loadJournal: async (since) => backend.loadJournal(since),
     loadChanges: async (agent) => backend.loadChanges(agent),
     closeProject: async (projectKey) => backend.closeProject(projectKey),
     openSession: async (cwd, prompt) => backend.openSession(cwd, prompt),

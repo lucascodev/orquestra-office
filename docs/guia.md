@@ -83,6 +83,14 @@ Quando a aba do escritório está escondida ou sem foco, ele chama você. O bot�
 - Com várias abas do escritório abertas, só uma avisa, e nenhuma avisa enquanto você olha para outra delas.
 - É preciso uma aba aberta. No celular pela rede local, o endereço é `http` e o navegador não permite notificação; ficam o número no título e o som.
 
+## Enquanto você estava fora
+
+Quando você volta depois de 10 minutos ou mais, um cartão à direita resume o que aconteceu: quem espera você agora, quem parou com erro ou com testes falhando e quem terminou, nessa ordem, com os pedidos, as rodadas de testes e o custo do período. Um clique numa linha abre a ficha do agente; o **×** fecha o resumo.
+
+- **O que é estar fora:** a aba do escritório escondida, sem foco ou fechada, ou o computador dormindo. A última visita fica guardada em cada navegador.
+- Cada agente aparece uma vez, pelo estado em que ficou: um erro que ele já resolveu não conta contra ele.
+- Se nada aconteceu, o cartão não aparece. O coletor guarda 48 horas, então uma ausência maior mostra só esse período.
+
 ## Checklist, plano e testes
 
 O Claude Code avisa a lista de tarefas do agente, o plano dele e cada rodada de testes. O escritório mostra tudo isso na ficha do agente e em cima do boneco. O Codex só avisa o fim de cada turno, então nada disso aparece para os agentes do Codex. No modo demo (`?modo=demo`), os agentes de exemplo mostram tudo.

@@ -1,6 +1,6 @@
 import { conflictsOf } from "../office/agent-changes.js";
 import { newArrivals, requesterOf } from "../office/pending-queue.js";
-import { isWorking, statusOf } from "../office/agent-status.js";
+import { isWorking, NEEDS_YOU_STATUS as NEEDS_YOU, statusOf } from "../office/agent-status.js";
 import { joinNames } from "../text/join-names.js";
 import { lastTestRunOf } from "../work-sheet/test-fields.js";
 
@@ -11,7 +11,6 @@ const LONG_TURN_MS = 60_000;
 // The status and the request of one same question reach the page as two states, a moment apart.
 const SAME_QUESTION_MS = 5_000;
 const PROMPT_ACTION = "prompt-received";
-const NEEDS_YOU = "needs_you";
 const BLOCKED = "blocked";
 const TURN_END_STATUSES = new Set(["break", "waiting"]);
 const OFFICE_OF_MODE = { live: "live", offline: "live", demo: "demo" };

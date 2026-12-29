@@ -21,6 +21,11 @@ const RUNNER_TICKET_ROUTE = "/api/runner-ticket";
 const NO_PLAN = Object.freeze({ plan: null });
 const ATTACHMENT_FILE_ROUTE = /^\/api\/attachments\/([\w.-]+)$/;
 
+function sinceOf(url) {
+  const since = Number(url.searchParams.get("since"));
+  return Number.isFinite(since) ? since : 0;
+}
+
 const NO_MEMORY = Object.freeze({ handlesGet: () => false, handlesPost: () => false });
 const NO_TOOLBOX = Object.freeze({ handlesGet: () => false });
 const NO_LIBRARY = Object.freeze({ handlesGet: () => false });
@@ -68,6 +73,7 @@ export function createOfficeApiRoutes({ store, history, images, stream, officeVi
     "/api/stream": (req, res, url, session) => stream.subscribe(req, res, session.device.id),
     "/api/agents/history": (req, res, url) => sendJson(res, 200, { entries: historyOf(url.searchParams.get("key") ?? "") }),
     "/api/agents/plan": (req, res, url) => sendJson(res, 200, store.planOf(url.searchParams.get("key") ?? "") ?? NO_PLAN),
+    "/api/journal": (req, res, url) => sendJson(res, 200, { entries: store.journalSince(sinceOf(url)) }),
     "/api/history-images": (req, res, url) => {
       const image = images.get(url.searchParams.get("id") ?? "");
       return image ? sendImage(res, image.mediaType, Buffer.from(image.data, "base64")) : sendJson(res, 404, {});

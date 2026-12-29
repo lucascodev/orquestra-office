@@ -1,8 +1,8 @@
+import { isLooking, onLookingChange } from "./page-looking.js";
+
 const LOOKING_LOCK = "orquestra-office.looking";
 const NOTICE_LOCK = "orquestra-office.notice";
 const NOTICE_HOLD_MS = 5_000;
-
-const isLooking = () => document.visibilityState === "visible" && document.hasFocus();
 
 /**
  * Knows whether the person is looking at the office in this tab or in another one, and lets a single tab give each notice.
@@ -39,8 +39,7 @@ export function createTabAttention() {
     });
   }
 
-  for (const change of ["focus", "blur"]) window.addEventListener(change, refresh);
-  document.addEventListener("visibilitychange", refresh);
+  onLookingChange(refresh);
   refresh();
 
   return { isAway, claim };

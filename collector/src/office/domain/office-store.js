@@ -1,6 +1,7 @@
 import { agentKeyOf, mainAgentKey, sessionIdOfKey } from "./agent-key.js";
 import { hasAgentExpired, hasSessionStalled, hasSubagentGoneQuiet, isBackAfterEnd, isBreakOver, isRoomAbandoned } from "./agent-expiry.js";
 import { freshStats, growthOf } from "./daily-stats.js";
+import { addCostToJournal, addToJournal, journalEntriesOf, journalWithoutProject, pruneJournal } from "./day-journal.js";
 import { dictionaryOf } from "./dictionary.js";
 import { officeStateFrom } from "./office-state.js";
 import { baseName } from "./path-name.js";
@@ -95,6 +96,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
       stats.tokens = (stats.tokens ?? 0) + growthOf(previous.tokens, reading.tokens);
       stats.costUsd = (stats.costUsd ?? 0) + costGrowth;
       state.timeline = addCost(state.timeline, reading.at, costGrowth);
+      state.journal = addCostToJournal(state.journal, { at: reading.at, projectKey: project.key, costUsd: costGrowth });
     }
     state.meters[reading.sessionId] = { tokens: reading.tokens, costUsd: reading.costUsd };
     if (reading.rateLimits) state.usage = { rateLimits: reading.rateLimits, updatedAt: reading.at };
@@ -143,7 +145,9 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     const isPlainProgress = event.actionId === null;
     const wasNeedingYou = agent.status === NEEDS_YOU_STATUS;
     if (!isLate && event.status && (!isPlainProgress || wasNeedingYou)) agent.status = event.status;
-    if (!wasNeedingYou && agent.status === NEEDS_YOU_STATUS) state.timeline = markNeedsYou(state.timeline, event.at);
+    const startedNeedingYou = !wasNeedingYou && agent.status === NEEDS_YOU_STATUS;
+    if (startedNeedingYou) state.timeline = markNeedsYou(state.timeline, event.at);
+    state.journal = pruneJournal(addToJournal(state.journal, journalEntriesOf(event, { agentKey: agent.key, projectKey: project.key, startedNeedingYou })), event.at);
     if (!isLate && event.activity) agent.activity = event.activity;
     if (event.team) project.team = event.team;
     if (event.transcriptPath && agent.transcriptPath !== event.transcriptPath) agent.transcriptPath = event.transcriptPath;
@@ -215,6 +219,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     // Time passing alone is no change: the page closes the open stretch with the collector's clock, so only a sweep
     // that changed an agent makes a new frame and a save.
     advanceTimelineTo(now);
+    state.journal = pruneJournal(state.journal, now);
     if (changed) emit();
   }
 
@@ -230,6 +235,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     if (!state.projects[projectKey]) return false;
     Object.keys(state.projects[projectKey].agents).forEach(work.forget);
     delete state.projects[projectKey];
+    state.journal = journalWithoutProject(state.journal, projectKey);
     for (const [sessionId, key] of Object.entries(state.sessions)) {
       if (key !== projectKey) continue;
       delete state.sessions[sessionId];
@@ -266,6 +272,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     closeProject,
     findAgent,
     planOf,
+    journalSince: (since) => state.journal.filter(({ at }) => at >= since).map((entry) => ({ ...entry })),
     projectKeyOfSession: (sessionId) => state.sessions[sessionId] ?? null,
     projectKeys: () => Object.keys(state.projects),
     projectNameOf: (projectKey) => (Object.hasOwn(state.projects, projectKey) ? state.projects[projectKey].name : null),

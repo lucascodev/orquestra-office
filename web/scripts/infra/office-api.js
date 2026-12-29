@@ -58,6 +58,11 @@ export const officeApi = {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   },
+  // Null from a collector older than the journal: the page then has nothing to sum up.
+  async loadJournal(since) {
+    const response = await fetch(`/api/journal?since=${since}`, { cache: "no-store" });
+    return response.ok ? (await response.json()).entries : null;
+  },
   async loadChanges(agentKey) {
     const response = await fetch(`/api/agents/changes?key=${encodeURIComponent(agentKey)}`, { cache: "no-store" });
     if (!response.ok) throw new Error(String(response.status));
