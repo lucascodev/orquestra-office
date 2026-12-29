@@ -19,6 +19,8 @@ export function createNameTag(key, onPick) {
   tag.type = "button";
   tag.className = "name-tag";
   tag.dataset.agentTag = key;
+  // Without a place yet it would show at the corner of the screen; the next frame places and shows it.
+  tag.hidden = true;
   const text = document.createElement("span");
   const name = document.createElement("b");
   const title = document.createElement("small");

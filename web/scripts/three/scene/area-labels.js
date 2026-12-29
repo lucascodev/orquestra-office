@@ -47,6 +47,8 @@ function shelfEntries(shelves) {
 function labelOf({ kind, text, detail = "" }) {
   const label = document.createElement("span");
   label.className = `area-label is-${kind}`;
+  // Hidden until "place" says where it goes, or it would show at the corner of the screen.
+  label.hidden = true;
   label.textContent = text;
   if (detail) {
     const extra = document.createElement("span");
