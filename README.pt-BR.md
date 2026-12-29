@@ -2,7 +2,7 @@
 
 # Orquestra Office
 
-Um escritório em pixel art para os seus agentes de código: cada sessão do Claude Code e do Codex ganha uma mesa, mostra o que está fazendo e espera a sua resposta no navegador, em vez do terminal.
+Um escritório 3D para os seus agentes de código: cada sessão do Claude Code e do Codex ganha uma mesa, mostra o que está fazendo e espera a sua resposta no navegador, em vez do terminal.
 
 [![CI](https://github.com/lucascodev/orquestra-office/actions/workflows/ci.yml/badge.svg)](https://github.com/lucascodev/orquestra-office/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

@@ -2,7 +2,7 @@
 
 # Orquestra Office
 
-A pixel-art office for your coding agents: every Claude Code and Codex session gets a desk, shows what it is doing, and waits for your answer in the browser instead of the terminal.
+A 3D office for your coding agents: every Claude Code and Codex session gets a desk, shows what it is doing, and waits for your answer in the browser instead of the terminal.
 
 [![CI](https://github.com/lucascodev/orquestra-office/actions/workflows/ci.yml/badge.svg)](https://github.com/lucascodev/orquestra-office/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
