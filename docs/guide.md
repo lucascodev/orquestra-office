@@ -72,6 +72,17 @@ When Claude Code is about to ask for a permission or ask a question, the hook ho
 - With the agent's sheet open, the alert at the top only says the request is in the sheet, so the same request is not shown twice.
 - A session the office opened (through the runner) has no terminal. Its requests have no Decide in the terminal, and a request nobody decides is denied, with the reason for the agent.
 
+## Notices outside the tab
+
+When the office tab is hidden or out of focus, the office calls you. The Notices (Avisos) button at the top chooses when and how; the search (Ctrl K) opens the screen too.
+
+- **When:** an agent needs you, a turn of more than a minute ends, a session stops with an error or a test run fails. Each one can be turned off. A subagent only calls you when it needs you or when its tests fail.
+- **How:** the page title always counts who is waiting for you. The system notification starts once you tick the option and the browser allows it. The short sound is off at first.
+- A click on the notification brings the tab forward and opens the agent's sheet. The decision stays inside the office: the notification has no allow button.
+- The notification shows only the agent, the project and the reason, never the command, because it may show on a locked screen.
+- With several office tabs open, only one calls you, and none does while you are looking at another of them.
+- A tab must be open. On a phone over the local network the address is `http` and the browser allows no notifications; the count in the title and the sound remain.
+
 ## Checklist, plan and tests
 
 Claude Code reports the agent's task list, its plan and its test runs. The office shows them in the agent sheet and over the character. Codex only reports the end of each turn, so none of this shows for Codex agents. In demo mode (`?modo=demo`), the sample agents show all of it.

@@ -72,6 +72,17 @@ Quando o Claude Code vai pedir uma permissão ou fazer uma pergunta, o hook segu
 - Com a ficha do agente aberta, o alerta no alto só avisa que o pedido está na ficha, para não mostrar o mesmo pedido duas vezes.
 - Uma sessão aberta pelo escritório (pelo executor) não tem terminal. Por isso o pedido dela não tem **Decidir no terminal**, e um pedido que ninguém decide é negado, com o motivo para o agente.
 
+## Avisos fora da aba
+
+Quando a aba do escritório está escondida ou sem foco, ele chama você. O botão **Avisos**, no alto, escolhe quando e como; a busca (Ctrl K) também abre a tela.
+
+- **Quando:** um agente precisa de você, um turno de mais de um minuto termina, uma sessão para com erro ou uma rodada de testes falha. Cada um pode ser desligado. Subagente só avisa quando precisa de você ou quando os testes dele falham.
+- **Como:** o título da página conta quem espera você, sempre. A notificação do sistema começa a valer quando você marca a opção e o navegador permite. O som curto vem desligado.
+- Um clique na notificação traz a aba e abre a ficha do agente. A decisão continua dentro do escritório: a notificação não tem botão de permitir.
+- A notificação mostra só o agente, o projeto e o motivo, nunca o comando, porque pode aparecer com a tela bloqueada.
+- Com várias abas do escritório abertas, só uma avisa, e nenhuma avisa enquanto você olha para outra delas.
+- É preciso uma aba aberta. No celular pela rede local, o endereço é `http` e o navegador não permite notificação; ficam o número no título e o som.
+
 ## Checklist, plano e testes
 
 O Claude Code avisa a lista de tarefas do agente, o plano dele e cada rodada de testes. O escritório mostra tudo isso na ficha do agente e em cima do boneco. O Codex só avisa o fim de cada turno, então nada disso aparece para os agentes do Codex. No modo demo (`?modo=demo`), os agentes de exemplo mostram tudo.

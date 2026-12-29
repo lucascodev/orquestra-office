@@ -3,8 +3,8 @@ export const PHONE = Object.freeze({ width: 390, height: 844, isPhone: true });
 const DEMO_PATH = "/?modo=demo";
 
 /** The office in demo mode, once the agents are listed. */
-export async function openDemoOffice({ browser, office, viewport }) {
-  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport });
+export async function openDemoOffice({ browser, office, viewport, beforeLoad }) {
+  const page = await browser.open({ url: `${office.url}${DEMO_PATH}`, viewport, beforeLoad });
   await page.waitFor("the demo agents", () => document.querySelector('[data-slot="agents"] [data-agent]') !== null);
   return page;
 }
@@ -19,6 +19,12 @@ export const waitUntilHidden = (page, selector) =>
 /** The title of the open sheet, of an agent or of an island. */
 export const waitForSheet = (page) =>
   page.waitFor("the sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
+
+/** Runs in the page: whether two panels do not touch each other. */
+export function areApart(first, second) {
+  const [a, b] = [first, second].map((selector) => document.querySelector(selector).getBoundingClientRect());
+  return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+}
 
 /** How many different colours the map has, without the panels over it. A map that was not drawn has one or two. */
 export async function countMapColors(page) {

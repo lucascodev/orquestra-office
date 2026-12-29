@@ -70,6 +70,7 @@ The product terms in English and Brazilian Portuguese. The README, the community
 | live terminal | terminal ao vivo | The terminal of a session opened by the runner, which accepts messages and can be interrupted. |
 | read-only terminal | terminal somente leitura | The history of a session that was not opened by the runner. |
 | permission alert | alerta de permissão | The alert at the top of the screen with Allow (Permitir) and Deny (Negar). It also shows an agent's questions. |
+| notice | aviso | What calls you when the office tab is not in front of you: the count in the title, a system notification or a short sound. Set on the Notices (Avisos) screen. |
 | request | pedido | A permission request or a question from an agent. The header button is Requests (Pedidos). |
 | decide in the terminal | decidir no terminal | Send the request back to the session's own terminal. |
 | search | busca | Opened with `Ctrl K` (or `Cmd K`). Finds agents, rooms and actions. Not "command palette" in docs. |
