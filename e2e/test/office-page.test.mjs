@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { launchBrowser } from "../support/browser.mjs";
 import { findChrome } from "../support/chrome-path.mjs";
-import { countMapColors, findOverflow, openDemoOffice, PHONE, waitUntilClosed, waitUntilOpen } from "../support/office-page.mjs";
+import { countMapColors, findOverflow, openDemoOffice, PHONE, waitForSheet, waitUntilClosed, waitUntilHidden, waitUntilOpen } from "../support/office-page.mjs";
 import { startOffice } from "../support/office-server.mjs";
 
 const MIN_MAP_COLORS = 500;
@@ -16,6 +16,9 @@ const DIALOGS = [
 const PHONE_TABS = ["agents", "rooms", "day", "accounts", "legend"];
 const PHONE_DIALOGS = DIALOGS.filter(({ name }) => name === "documentation" || name === "agents and skills");
 const FIRST_AGENT = '[data-slot="agents"] [data-agent]';
+const FIRST_ISLAND = '[data-slot="rooms"] [data-project]';
+const DRAWER = '[data-slot="drawer"]';
+const FOLLOWING = '[data-slot="following"]';
 
 const chromePath = findChrome();
 const isOptional = !process.env.CI;
@@ -51,11 +54,42 @@ describe("the office page in a real browser", { skip }, () => {
 
   test("opens an agent's sheet and closes it with Esc", () => withPage(undefined, async (page) => {
     await page.click(FIRST_AGENT);
-    const title = await page.waitFor("the agent's sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title')?.textContent.trim());
+    const title = await waitForSheet(page);
     const agentText = await page.evaluate((selector) => document.querySelector(selector).textContent, FIRST_AGENT);
     assert.ok(agentText.includes(title), `the sheet shows "${title}", the button says "${agentText}"`);
     await page.press("Escape");
-    await page.waitFor("the drawer to close", () => document.querySelector('[data-slot="drawer"]').hidden);
+    await waitUntilHidden(page, DRAWER);
+  }));
+
+  test("a room of the list opens its island's sheet and becomes the current one", () => withPage(undefined, async (page) => {
+    await page.click('[data-dock-tab="rooms"]');
+    const name = await page.evaluate((selector) => document.querySelector(`${selector} .hq-room-name`).textContent, FIRST_ISLAND);
+    await page.click(FIRST_ISLAND);
+    assert.ok((await waitForSheet(page)).includes(name));
+    await page.waitFor("the room to be the current one", (selector) => document.querySelector(selector).getAttribute("aria-current") === "true", FIRST_ISLAND);
+    await page.press("Escape");
+    await page.click('[data-camera="whole"]');
+    await page.waitFor("the whole Sede to be the current one", () => document.querySelector('[data-frame="whole"]').getAttribute("aria-current") === "true");
+  }));
+
+  test("the search opens an agent and follows it, and F stops following", () => withPage(undefined, async (page) => {
+    const name = await page.evaluate((selector) => document.querySelector(`${selector} .hq-agent-name`).textContent, FIRST_AGENT);
+    await page.click("[data-open-search]");
+    await waitUntilOpen(page, '[data-slot="search"]');
+    await page.write(name);
+    await page.press("Enter");
+    assert.equal(await waitForSheet(page), name);
+    await page.waitFor("the camera to follow", (selector) => !document.querySelector(selector).hidden, FOLLOWING);
+    await page.press("f");
+    await waitUntilHidden(page, FOLLOWING);
+  }));
+
+  test("P goes to the request that waits and ? shows the keys", () => withPage(undefined, async (page) => {
+    await page.waitFor("a request", () => !document.querySelector('[data-slot="alert"]').hidden);
+    await page.press("p");
+    await page.waitFor("the focus on the request", () => document.activeElement === document.querySelector('[data-slot="alert"]'));
+    await page.press("?");
+    await waitUntilOpen(page, "#shortcuts");
   }));
 
   test("opens and closes every dialog", () => withPage(undefined, async (page) => {
@@ -85,7 +119,7 @@ describe("the office page in a real browser", { skip }, () => {
     }
     await page.click('[data-tab="agents"]');
     await page.click(FIRST_AGENT);
-    await page.waitFor("the agent's sheet", () => document.querySelector('[data-slot="sheet"]:not([hidden]) #sheet-title') !== null);
+    await waitForSheet(page);
     assert.deepEqual(await findOverflow(page), [], "the agent's sheet");
   }));
 });

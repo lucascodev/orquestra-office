@@ -3,7 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const WAIT_TIMEOUT_MS = 20_000;
 const POLL_MS = 100;
 const DESKTOP = Object.freeze({ width: 1280, height: 800, isPhone: false });
-const KEYS = { Escape: 27 };
+const KEY_CODES = { Escape: 27, Enter: 13 };
 
 const describeException = ({ exceptionDetails: details }) => details.exception?.description ?? details.text;
 const describeConsole = ({ args }) => args.map((arg) => arg.value ?? arg.description ?? arg.type).join(" ");
@@ -64,10 +64,12 @@ export async function openPage(connection, { url, viewport = DESKTOP }) {
   }
 
   async function press(key) {
-    const params = { key, code: key, windowsVirtualKeyCode: KEYS[key] };
+    const params = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0) };
     await send("Input.dispatchKeyEvent", { type: "keyDown", ...params });
     await send("Input.dispatchKeyEvent", { type: "keyUp", ...params });
   }
+
+  const write = (text) => send("Input.insertText", { text });
 
   async function screenshot() {
     const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -82,7 +84,7 @@ export async function openPage(connection, { url, viewport = DESKTOP }) {
   if (errorText) throw new Error(`could not open ${url}: ${errorText}`);
 
   return {
-    evaluate, waitFor, click, press, screenshot,
+    evaluate, waitFor, click, press, write, screenshot,
     problems: () => [...problems],
     close: () => connection.send("Target.closeTarget", { targetId }),
   };
