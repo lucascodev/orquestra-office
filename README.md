@@ -8,17 +8,17 @@ A pixel-art office for your coding agents: every Claude Code and Codex session g
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 22 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Zero npm dependencies](https://img.shields.io/badge/npm%20dependencies-zero-brightgreen.svg)](CONTRIBUTING.md#no-npm-dependencies)
-[![Live demo](https://img.shields.io/badge/live%20demo-open-e8936a.svg)](https://lucascodev.github.io/orquestra-office/demo/?modo=demo)
+[![Live demo](https://img.shields.io/badge/live%20demo-open-e8936a.svg)](https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=en)
 
 <p align="center">
-  <a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo">
+  <a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=en">
     <img src="docs/images/sede.gif" width="920" alt="The Sede (HQ) in demo mode: agents typing at their desks, walking to the pantry and raising a hand for a permission request">
   </a>
   <br>
-  <sub><a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo">Open the live demo</a> (sample data, nothing to install) · <a href="https://lucascodev.github.io/orquestra-office/en/">Project page</a></sub>
+  <sub><a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=en">Open the live demo</a> (sample data, nothing to install) · <a href="https://lucascodev.github.io/orquestra-office/en/">Project page</a></sub>
 </p>
 
-> The office interface is in Portuguese only. This README names buttons in English with the on-screen label in parentheses, for example Allow (Permitir).
+> The office speaks English and Portuguese. It follows your browser's language, and a button on the page switches it. The pictures here show the Portuguese screen.
 
 ## What you can do
 
@@ -38,9 +38,9 @@ Each project folder gets an island of desks in the Sede (HQ), a single open-plan
 | Tokens and cost for the day | yes | no |
 | Checklist, plan and tests in the agent sheet and on the map | yes | no |
 
-Click a character, or its name in the island sheet or in search (`Ctrl K`, `Cmd K` on a Mac), to open its agent sheet in the drawer on the right. That is where the answer options, the message box and the history live. Permission requests also show up in the permission alert at the top of the screen, with Allow (Permitir) and Deny (Negar).
+Click a character, or its name in the island sheet or in search (`Ctrl K`, `Cmd K` on a Mac), to open its agent sheet in the drawer on the right. That is where the answer options, the message box and the history live. Permission requests also show up in the permission alert at the top of the screen, with Allow and Deny.
 
-The agent sheet has five tabs: Now (Agora), with the status, the terminal and the message box; Tasks (Tarefas), with the agent's checklist; Plan (Plano), with the plan it proposed; Tests (Testes), with every test run and its failures by name; and Changes (Mudanças), with the files it changed and the diff of each one. The office recognizes test runs in any language, from jest and pytest to `go test`, `cargo test` and `dotnet test`, and shows a sign over the character: ⚗ while tests run, then ✓ or ✕ with the count. When the agent finishes a plan, the permission alert shows it, and only a click approves it.
+The agent sheet has five tabs: Now, with the status, the terminal and the message box; Tasks, with the agent's checklist; Plan, with the plan it proposed; Tests, with every test run and its failures by name; and Changes, with the files it changed and the diff of each one. The office recognizes test runs in any language, from jest and pytest to `go test`, `cargo test` and `dotnet test`, and shows a sign over the character: ⚗ while tests run, then ✓ or ✕ with the count. When the agent finishes a plan, the permission alert shows it, and only a click approves it.
 
 <table>
   <tr>
@@ -52,11 +52,11 @@ The agent sheet has five tabs: Now (Agora), with the status, the terminal and th
     <td><img src="docs/images/search.png" width="420" alt="Search listing agents grouped by project, with the ones that need you first"><br><sub>Search finds agents, rooms and actions, with whoever needs you first.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/permission-alert.png" width="420" alt="Permission alert for a command, with Deny, Allow and Decide in the terminal"><br><sub>Permission alert: Allow (Permitir), Deny (Negar) or Decide in the terminal (Decidir no terminal).</sub></td>
+    <td><img src="docs/images/permission-alert.png" width="420" alt="Permission alert for a command, with Deny, Allow and Decide in the terminal"><br><sub>Permission alert: Allow, Deny or Decide in the terminal.</sub></td>
     <td><img src="docs/images/mobile.png" width="420" alt="The office on two phone screens: the map with the alert, and the bottom sheet with the rooms"><br><sub>On a phone, the map fills the screen and the panels move to a bottom sheet.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/tests-tab.png" width="420" alt="Agent sheet on the Tests tab, with tests running, the last run with 2 named failures and the session's test files"><br><sub>Tests (Testes) tab: the run in progress, the last run with each failure and the test files.</sub></td>
+    <td><img src="docs/images/tests-tab.png" width="420" alt="Agent sheet on the Tests tab, with tests running, the last run with 2 named failures and the session's test files"><br><sub>Tests tab: the run in progress, the last run with each failure and the test files.</sub></td>
     <td><img src="docs/images/work-tags.png" width="420" alt="Characters on the map with the five signs over them: one running tests, one whose tests just passed, one whose tests failed, one writing a test and one with a checklist at 4/7, next to the legend"><br><sub>Signs over the characters: ⚗ testing, ✓ passed, ✕ failed, ✎ writing a test and ☰ checklist.</sub></td>
   </tr>
 </table>
@@ -82,7 +82,7 @@ flowchart LR
 - **Collector.** A small Node server with no dependencies, running in Docker on `http://127.0.0.1:8420`. It receives the events, keeps the state and serves the page.
 - **Claude Code hooks.** The installer writes them to `~/.claude/settings.json`, so they apply to every project. Activity goes through the system `curl` in the background, without slowing tools down. Permission requests, questions and the end of a turn go through `hooks/office-decision.mjs`, which signs the request and only accepts a reply signed by the collector. The office status line (`hooks/office-statusline.mjs`) passes plan usage, tokens and cost on to the collector.
 - **Codex notify hook.** Codex reports the end of each turn through `notify` in `~/.codex/config.toml`. That is all Codex reports, so it shows less detail than Claude Code.
-- **Runner.** Optional. A small Node process that runs on your machine, outside Docker, and opens Claude Code sessions from the office. Only those sessions get the live terminal, instant messages, Interrupt (Interromper) and End session (Encerrar sessão). `node orquestra.mjs` already starts it.
+- **Runner.** Optional. A small Node process that runs on your machine, outside Docker, and opens Claude Code sessions from the office. Only those sessions get the live terminal, instant messages, Interrupt and End session. `node orquestra.mjs` already starts it.
 - **Page.** The Sede, plain HTML, CSS and ES modules with no build step. Every browser that opens it must be [paired](#pair-your-browser).
 
 Hooks, collector and runner trust each other through a secret that the installer creates in `~/.orquestra-office/secret`.
@@ -140,7 +140,7 @@ The last command does everything: it installs the Claude Code and Codex hooks, o
 
 - Claude Code and Codex sessions opened **after** the install show up on their own.
 - **After a reboot** the collector comes back with Docker. The runner only comes back by itself with `autostart`, which adds it to your user's login items, with no administrator needed.
-- **Why is the runner outside Docker?** It opens Claude Code in your folders and with your login, and a container reaches neither. The office works without it, but with no live terminal, instant messages or New session (Nova sessão).
+- **Why is the runner outside Docker?** It opens Claude Code in your folders and with your login, and a container reaches neither. The office works without it, but with no live terminal, instant messages or New session.
 - The runner's log is in `~/.orquestra-office/runner.log`.
 - The container only watches: it runs as an unprivileged user on a read-only file system, with no Linux capabilities and no way to gain privileges. It can write only to its `office-data` volume and to `~/.orquestra-office/attachments`; it reads `~/.claude/projects` and nothing else of yours. Its health check (`/health`) makes `docker ps` show it as unhealthy when it stops answering.
 
@@ -152,14 +152,14 @@ The installers only change what the office wrote and record it in `orquestra-off
 
 ## Pair your browser
 
-Every browser needs a pairing cookie to see or decide anything. The cookie lasts 90 days and is renewed every time the page loads. Without it, the page shows "This browser is not paired" (Este navegador não está pareado).
+Every browser needs a pairing cookie to see or decide anything. The cookie lasts 90 days and is renewed every time the page loads. Without it, the page shows "This browser is not paired".
 
 - **On this computer.** Run `node hooks/open-office.mjs` in the office folder. It asks the collector for a single-use challenge, valid for 30 seconds, then for a pairing code, with a request signed with the secret. Then it opens the paired office in your default browser at `http://orquestra.localhost:8420`. For another browser, copy the address the command prints; it works once, for 2 minutes.
 - **The address.** `orquestra.localhost` is always this machine: Chrome, Edge and Firefox already know the name, with no change to the `hosts` file. The browser may look for it at `127.0.0.1` or at `::1`, so Compose publishes the port on both, and no other process can answer on either. The command only uses the name when your office answers on both; otherwise it opens `http://127.0.0.1:8420`, which keeps working. That is also what happens with Safari on a macOS that does not know the name.
 - **One pairing per address.** The cookie and the page's preferences only apply to the address they were saved on. If you already used `127.0.0.1`, it stays paired, and the name needs its own pairing.
 - **Without IPv6.** If Docker cannot publish on `::1`, write `OFFICE_IPV6_LOOPBACK=127.0.0.2` in the `.env` of the office folder and start it again. The office then opens at `127.0.0.1`.
-- **On another device.** In a paired browser, click Devices (Aparelhos), then Pair device (Parear aparelho). Scan the QR code with the other device or open the link on it. It also works once, for 2 minutes.
-- **Revoke.** In Devices (Aparelhos), Revoke (Revogar) disconnects a device right away, and Sign out this one (Sair deste) disconnects the current browser.
+- **On another device.** In a paired browser, click Devices, then Pair device. Scan the QR code with the other device or open the link on it. It also works once, for 2 minutes.
+- **Revoke.** In Devices, Revoke disconnects a device right away, and Sign out here disconnects the current browser.
 - **Rotate the secret.** `node hooks/install-claude-hooks.mjs --rotate-secret` is the panic button: it invalidates every paired device, every runner token and every hook that still has the old secret. Then run `docker compose restart office`, because the mounted file does not change inside a running container.
 
 ## The office's plugin: memory, skills and mid-turn messages (optional)
@@ -197,11 +197,11 @@ If the container is stopped, activity is lost silently, decisions go back to the
 
 ## Updating from the `http` hooks
 
-Earlier versions used hooks of type `http`. They no longer work: the new collector answers them without effect, and the page shows "There are hooks from an old version on this computer" (Há hooks de uma versão antiga neste computador). The warning goes away 10 minutes after the last request from an old hook. To migrate:
+Earlier versions used hooks of type `http`. They no longer work: the new collector answers them without effect, and the page shows "There are hooks from an old version on this computer". The warning goes away 10 minutes after the last request from an old hook. To migrate:
 
 1. Run `node hooks/install-claude-hooks.mjs` once for each Claude Code configuration folder you use (with `CLAUDE_CONFIG_DIR` pointing to it), and `node hooks/install-codex-notify.mjs`. The installer replaces the `http` entries with the new ones, creates the secret and says it migrated. If a `~/.orquestra-office/secret` already exists and you did not create it with the installer, or you are not sure where it came from, run the first installer with `--rotate-secret`: it replaces the key before the collector starts using it.
 2. Rebuild the collector with `docker compose up -d --build`. It reads the secret from `~/.orquestra-office/secret`; if the file does not exist, run the installer first.
-3. Run `node hooks/open-office.mjs` to pair your browser. Pair your phone with the QR code in Devices (Aparelhos).
+3. Run `node hooks/open-office.mjs` to pair your browser. Pair your phone with the QR code in Devices.
 4. Restart the runner, if you use it: stop the one that is running and start it again with `node orquestra.mjs runner`.
 
 Sessions that are already open keep the old hooks until they are closed.
@@ -222,9 +222,9 @@ Sessions that are already open keep the old hooks until they are closed.
 
 **What the agent writes between its tools** comes from the session's transcript. Compose mounts `~/.claude/projects` read only into the container (`/claude-projects`), and on each hook the collector reads only the lines added to that session's file since the last hook. It takes the text the agent wrote to you and leaves out thinking, tool inputs and results, and your own messages. It only opens files below that folder, with the name the hook gave. To turn it off, point `CLAUDE_PROJECTS_HOST_DIR` in `.env` to an empty folder.
 
-**A folder's recent conversations**, on the New session (Nova sessão) screen, come from the runner, which reads the start and the end of the records in `~/.claude/projects` on the spot and takes the title, the folder, the git branch and the time. With no title, the start of your last message stands in. The runner shows this only to a paired page and keeps none of it.
+**A folder's recent conversations**, on the New session screen, come from the runner, which reads the start and the end of the records in `~/.claude/projects` on the spot and takes the title, the folder, the git branch and the time. With no title, the start of your last message stands in. The runner shows this only to a paired page and keeps none of it.
 
-**Test output is never stored whole.** The collector reads the counts and up to 10 failures (name, place and message, each cut to 300 characters) and drops the rest. Before it keeps the test command (in memory only), the failures, the plan or the checklist, it masks tokens, keys, JWTs, credentials in URLs and `password=` or `token=` values. The same masking applies to command output, to the lines on the Changes (Mudanças) tab and to what the agent writes between its tools.
+**Test output is never stored whole.** The collector reads the counts and up to 10 failures (name, place and message, each cut to 300 characters) and drops the rest. Before it keeps the test command (in memory only), the failures, the plan or the checklist, it masks tokens, keys, JWTs, credentials in URLs and `password=` or `token=` values. The same masking applies to command output, to the lines on the Changes tab and to what the agent writes between its tools.
 
 **In your home folder** (`~/.orquestra-office`, created by the installer and readable only by your user): `secret`, the key shared by hooks, collector and runner, and `activity.header`, the header with the activity token that `curl` reads. The `attachments` folder holds the files you attach to a message (images, PDFs and text files up to 8 MB); the message gives the agent each file's path, the agent opens it from there, and the collector deletes files older than three days. The token lives in a file, not on the command line, because on macOS and Linux any user can see the command line of running processes.
 
@@ -244,14 +244,14 @@ Then start the collector with `compose.lan.yaml`, which adds the port and allows
 node orquestra.mjs --lan
 ```
 
-Pair the phone with the QR code (Devices (Aparelhos), then Pair device (Parear aparelho), in a paired browser). The QR link already points to `http://<OFFICE_LAN_IP>:8420`. To go back to local only, run `node orquestra.mjs` without `--lan`.
+Pair the phone with the QR code (Devices, then Pair device, in a paired browser). The QR link already points to `http://<OFFICE_LAN_IP>:8420`. To go back to local only, run `node orquestra.mjs` without `--lan`.
 
 - A device on the network that was not paired sees nothing: every `/api/*` route answers `401`, also for requests that send `Host: localhost`. Hook routes require the token or the signature.
-- A paired device has full control: it sees the sessions, approves permissions and sends messages. Revoke a lost device in Devices (Aparelhos).
+- A paired device has full control: it sees the sessions, approves permissions and sends messages. Revoke a lost device in Devices.
 - LAN mode is plain HTTP: anyone who can sniff the network can copy the cookie of a paired device. Only turn it on in a network you trust.
 - Only paired pages count as viewers; a random page opened on the network does not hold permission requests away from the terminal.
 - If the machine's IP changes, update `OFFICE_LAN_IP` in `.env` and start the collector again.
-- The runner stays on `127.0.0.1` only. New session (Nova sessão), the live terminal, interrupt and end do not work from the phone.
+- The runner stays on `127.0.0.1` only. New session, the live terminal, interrupt and end do not work from the phone.
 
 ## Development
 

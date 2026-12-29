@@ -1,42 +1,20 @@
+import { CHECKOUT_STEPS, NOTIFY_STEPS, PHYSICS_STEPS } from "./text/checklists.js";
+
 const MIN = 60_000;
+const DONE = "completed";
+const DOING = "in_progress";
+const TO_DO = "pending";
 
-const item = (id, text, status, activeText) => ({ id: String(id), text, status, activeText });
-
-export function notifyChecklist(now) {
-  return {
-    updatedAt: now - MIN / 2,
-    items: [
-      item(1, "Ler como o instalador trata o notify de outro programa", "completed", "Lendo o instalador"),
-      item(2, "Criar codex-chain.mjs com montagem e leitura do comando", "completed", "Criando codex-chain.mjs"),
-      item(3, "Encadear no applyNotify e no instalador", "completed", "Encadeando no applyNotify"),
-      item(4, "Escrever office-codex-notify.mjs", "completed", "Escrevendo office-codex-notify.mjs"),
-      item(5, "Rodar a suíte de hooks", "in_progress", "Rodando os testes de hooks…"),
-      item(6, "Atualizar o guia em inglês e em português", "pending", "Atualizando o guia"),
-      item(7, "Commit e push", "pending", "Fazendo o commit"),
-    ],
-  };
+function statusAt(index, doneCount) {
+  if (index < doneCount) return DONE;
+  return index === doneCount ? DOING : TO_DO;
 }
 
-export function checkoutChecklist(now) {
-  return {
-    updatedAt: now - 4 * MIN,
-    items: [
-      item(1, "Reproduzir o erro do frete no carrinho", "completed", "Reproduzindo o erro"),
-      item(2, "Corrigir o arredondamento do frete", "completed", "Corrigindo o arredondamento"),
-      item(3, "Aplicar as migrações do banco", "in_progress", "Aplicando as migrações"),
-      item(4, "Rodar os testes do checkout", "pending", "Rodando os testes"),
-      item(5, "Abrir o pull request", "pending", "Abrindo o pull request"),
-    ],
-  };
-}
+const checklist = (steps, doneCount, updatedAt) => ({
+  updatedAt,
+  items: steps.map(([text, activeText], index) => ({ id: String(index + 1), text, status: statusAt(index, doneCount), activeText })),
+});
 
-export function physicsChecklist(now) {
-  return {
-    updatedAt: now - 2 * MIN,
-    items: [
-      item(1, "Escrever os testes de colisão", "completed", "Escrevendo os testes de colisão"),
-      item(2, "Fazer os testes de pulo passarem", "in_progress", "Corrigindo o pulo"),
-      item(3, "Medir o quadro com 200 plataformas", "pending", "Medindo o quadro"),
-    ],
-  };
-}
+export const notifyChecklist = (now) => checklist(NOTIFY_STEPS, 4, now - MIN / 2);
+export const checkoutChecklist = (now) => checklist(CHECKOUT_STEPS, 2, now - 4 * MIN);
+export const physicsChecklist = (now) => checklist(PHYSICS_STEPS, 1, now - 2 * MIN);

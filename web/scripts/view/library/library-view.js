@@ -1,4 +1,4 @@
-import { LIBRARY_TEXT } from "../../data/text/pt-br/library.js";
+import { LIBRARY_TEXT } from "../../data/text/library.js";
 import { readableMarkdown } from "../../domain/library/readable-markdown.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";

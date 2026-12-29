@@ -1,4 +1,4 @@
-import { PLUGINS_TEXT } from "../../data/text/pt-br/plugins.js";
+import { PLUGINS_TEXT } from "../../data/text/plugins.js";
 import { esc } from "../shared/escape-html.js";
 
 function renderOfficeItems() {

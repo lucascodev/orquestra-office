@@ -1,4 +1,4 @@
-import { DESKTOP_TEXT } from "../../data/text/pt-br/agent-desktop.js";
+import { DESKTOP_TEXT } from "../../data/text/agent-desktop.js";
 import { pageNameOf } from "../../domain/desktop/browser-visit.js";
 import { hashOf, rng } from "../../domain/shared/seeded-random.js";
 

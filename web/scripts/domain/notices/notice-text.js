@@ -1,4 +1,4 @@
-import { NOTICES_TEXT } from "../../data/text/pt-br/notices.js";
+import { NOTICES_TEXT } from "../../data/text/notices.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 
 export const noticeText = ({ kind, agentName, projectName }) => ({

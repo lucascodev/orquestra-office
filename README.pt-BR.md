@@ -8,17 +8,17 @@ Um escritório em pixel art para os seus agentes de código: cada sessão do Cla
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 22 ou mais novo](https://img.shields.io/badge/node-%E2%89%A5%2022-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Sem dependências npm](https://img.shields.io/badge/npm%20dependencies-zero-brightgreen.svg)](CONTRIBUTING.pt-BR.md#sem-dependências-npm)
-[![Demo ao vivo](https://img.shields.io/badge/live%20demo-open-e8936a.svg)](https://lucascodev.github.io/orquestra-office/demo/?modo=demo)
+[![Demo ao vivo](https://img.shields.io/badge/live%20demo-open-e8936a.svg)](https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=pt-br)
 
 <p align="center">
-  <a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo">
+  <a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=pt-br">
     <img src="docs/images/sede.gif" width="920" alt="A Sede em modo demo: agentes digitando nas mesas, indo para a copa e levantando a mão num pedido de permissão">
   </a>
   <br>
-  <sub><a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo">Abrir a demo ao vivo</a> (dados de exemplo, nada a instalar) · <a href="https://lucascodev.github.io/orquestra-office/">Página do projeto</a></sub>
+  <sub><a href="https://lucascodev.github.io/orquestra-office/demo/?modo=demo&idioma=pt-br">Abrir a demo ao vivo</a> (dados de exemplo, nada a instalar) · <a href="https://lucascodev.github.io/orquestra-office/">Página do projeto</a></sub>
 </p>
 
-> A interface do escritório é só em português. Os nomes dos botões neste README são os mesmos da tela, por exemplo **Permitir**.
+> A tela do escritório fala português e inglês. Ela segue o idioma do navegador, e um botão na página troca.
 
 ## O que dá para fazer
 

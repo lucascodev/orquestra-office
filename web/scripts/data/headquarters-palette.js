@@ -1,3 +1,5 @@
+import { MAP_TEXT } from "./text/places.js";
+
 export const HEADQUARTERS_PALETTE = {
   floors: {
     meeting: "#c9cfdc", pantry: "#ebe4d6", games: "#3a3f5c", lounge: "#c4a882", corridor: "#e3ddd0", work: "#ddd6c8", reception: "#d9d4c7",
@@ -26,7 +28,7 @@ export const HEADQUARTERS_PALETTE = {
 };
 
 export const NEUTRAL_ISLAND_THEME = {
-  id: "sede", name: "Ilha livre",
+  id: "sede", name: MAP_TEXT.freeIsland,
   cabinet: "#eef1f5", leg: "#c9ced6", chair: "#9aa2b4", screen: "#4fb7e8", keyboard: "#e9edf2", desk: "#ece7dc", rug: "#cfc8b8", divider: "#b9b0a0",
   items: ["#3a6ab0", "#e85a3a", "#f2c94c", "#47b85e", "#8a4ab0", "#2b2f3a", "#e8ecf3", "#ff7aa8"],
 };

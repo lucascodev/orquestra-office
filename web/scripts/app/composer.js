@@ -1,4 +1,4 @@
-import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
+import { COMPOSER_TEXT } from "../data/text/composer.js";
 import { attachmentProblemOf, isImageName } from "../domain/composer/attachment-check.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { renderAttachmentChips } from "../view/sheet/composer-view.js";

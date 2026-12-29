@@ -1,6 +1,6 @@
 import {
   TEST_COUNTS, TEST_FILE_ACTIONS, TEST_FILE_RESULTS, TEST_RUN_FALLBACK_LABEL, TEST_RUN_WITHOUT_COUNTS, TEST_VERDICTS, TESTS_TEXT,
-} from "../../data/text/pt-br/work-sheet.js";
+} from "../../data/text/work-sheet.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";

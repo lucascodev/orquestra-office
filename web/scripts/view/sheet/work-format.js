@@ -1,3 +1,5 @@
+import { formatDecimal } from "../shared/format.js";
+
 const SECOND_MS = 1_000;
 const MINUTE_SECONDS = 60;
 
@@ -5,7 +7,7 @@ const MINUTE_SECONDS = 60;
 export function formatTestDuration(ms) {
   if (!Number.isFinite(ms)) return "";
   const seconds = ms / SECOND_MS;
-  if (seconds < MINUTE_SECONDS) return `${seconds.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s`;
+  if (seconds < MINUTE_SECONDS) return `${formatDecimal(seconds)} s`;
   const whole = Math.round(seconds);
   return `${Math.floor(whole / MINUTE_SECONDS)} min ${String(whole % MINUTE_SECONDS).padStart(2, "0")} s`;
 }

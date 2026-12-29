@@ -1,0 +1,23 @@
+export const ISLAND_SHEET_TEXT = {
+  label: "Sheet of the island {name}",
+  team: "Who is on this island",
+  nobody: "Nobody working here right now. Open Claude Code or Codex in this folder and the team shows up.",
+  subagent: "subagent",
+  today: "Today on this island",
+  day: {
+    sessions: "Open sessions",
+    needsYou: "Need you",
+    prompts: "Requests",
+    tools: "Tools",
+    turns: "Turns",
+    tokens: "Tokens",
+    cost: "Cost",
+  },
+  costNote: "Claude Code's own estimate, at list price.",
+  theme: "Island theme",
+  newSession: "New session in this folder",
+  closeRoom: "Close room",
+  closeNote: "Closing takes the island off the map. It comes back by itself when a session in this folder works again.",
+  closed: "Room {name} closed. It comes back when a session in this folder works again.",
+  closeFailed: "Could not close the room {name}.",
+};

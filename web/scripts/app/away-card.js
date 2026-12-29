@@ -1,4 +1,4 @@
-import { AWAY_TEXT } from "../data/text/pt-br/away.js";
+import { AWAY_TEXT } from "../data/text/away.js";
 import { awaySummary, MIN_AWAY_MS } from "../domain/away/away-summary.js";
 import { readPreference, writePreference } from "../infra/local-preferences.js";
 import { isLooking, onLookingChange } from "../infra/page-looking.js";

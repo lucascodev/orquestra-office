@@ -1,4 +1,4 @@
-import { CHANGES_TEXT } from "../../data/text/pt-br/changes.js";
+import { CHANGES_TEXT } from "../../data/text/changes.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
 import { splitFilePath } from "../../domain/terminal/file-path.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";

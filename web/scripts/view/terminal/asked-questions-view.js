@@ -1,4 +1,4 @@
-import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { HISTORY_TEXT } from "../../data/text/terminal-history.js";
 import { askedQuestionsOf } from "../../domain/terminal/asked-questions.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";

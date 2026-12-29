@@ -3,19 +3,19 @@ import { THEMES } from "../../data/themes.js";
 const MIN = 60_000;
 const ROOT = "c:/projetos/temas";
 const CREW = [
-  ["Claude Code", "working", "editando o layout"],
-  ["code-reviewer", "reviewing", "lendo o diff"],
-  ["Codex", "waiting", "terminou o turno e espera você"],
-  ["test-engineer", "idle", "sem tarefa no momento"],
+  ["Claude Code", "working", "editing", "layout.css"],
+  ["code-reviewer", "reviewing", "reading", "README.md"],
+  ["Codex", "waiting", "turn-finished-waiting", null],
+  ["test-engineer", "idle", "no-task", null],
 ];
 const ROLES = ["tech-writer", "security-engineer"];
 
-function crewMember(projectIndex, memberIndex, [label, status, action]) {
+function crewMember(projectIndex, memberIndex, [label, status, actionId, subject]) {
   const at = Date.now() - (projectIndex + memberIndex) * MIN;
   return {
-    key: `demo:temas-${projectIndex}-${memberIndex}`, label, status, action, activity: null, source: label === "Codex" ? "codex" : "claude",
+    key: `demo:temas-${projectIndex}-${memberIndex}`, label, status, actionId, subject, activity: null, source: label === "Codex" ? "codex" : "claude",
     kind: "main", parentKey: null, startedAt: at - 30 * MIN + memberIndex, updatedAt: at, endedAt: null, tools: 10 + memberIndex,
-    log: [{ at, text: action }],
+    log: [{ at, actionId, subject }],
   };
 }
 

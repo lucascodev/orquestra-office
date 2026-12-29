@@ -1,3 +1,18 @@
 export const PENDING_ALERT_TEXT = {
   decideInDrawer: "O pedido está aberto na ficha ao lado. Decida por lá.",
+  unknownAgent: "Um agente",
+  countdown: { none: "sem prazo para voltar ao terminal", over: "voltando ao terminal", left: "volta ao terminal em {time}" },
+  arrival: "{who} {intent}.",
+  arrivalFrom: "{who}, em {project}, {intent}.",
+  arrivals: "{count} pedidos novos. {first}",
+  requestsLabel: { one: "Pedidos: 1 esperando você", other: "Pedidos: {count} esperando você", none: "Pedidos: nenhum esperando você" },
+  warning: "Faltam 30 segundos para o pedido de {who} voltar ao terminal.",
+  previous: "Pedido anterior",
+  next: "Próximo pedido",
+  nextArrived: "Próximo pedido: {arrival}",
+  inProject: "em {project}",
+  request: "pedido",
+  position: "{position} de {total}",
+  moreQuestions: "e mais {count}",
+  openToAnswer: "Abrir a ficha e responder",
 };

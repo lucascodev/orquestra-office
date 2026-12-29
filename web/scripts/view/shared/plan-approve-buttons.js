@@ -1,4 +1,4 @@
-import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
+import { PLAN_APPROVAL_TEXT } from "../../data/text/plan-approval.js";
 import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 
 // The two ways the terminal offers to approve a plan, and the line that explains why they are off when the plan arrived

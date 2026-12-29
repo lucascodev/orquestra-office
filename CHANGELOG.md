@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Added
 
+- **The page in English.** The office follows the browser's language, in English or Portuguese, and a button next to the shortcut keys switches it. The demo, the dates and the numbers follow too. What the agents write and the office plugin's skills stay as they were written. The runner now answers a refused session with an id, and the page has the words for it.
 - **Go on with a closed conversation.** The New session (Nova sessão) screen lists the recent Claude Code conversations of the folder, with title, time and git branch, and resumes the one you choose under the same session. A conversation still open in a terminal or in the office shows as open and cannot be resumed. The runner reads the list from Claude Code's own records (`GET /sessions/recent?cwd=`) and only accepts an id that is on it. Restart the runner to use it.
 - **While you were away.** Coming back to the office after 10 minutes or more, a card sums up who is waiting for you, who stopped with an error or failing tests and who finished, with the requests, the test runs and the cost of the period. Each line opens the agent's sheet, and the card does not show when nothing happened. The collector keeps a 48-hour journal for it, on disk, with kinds, times and numbers and no text; `GET /api/journal?since=` reads it from a paired page.
 - **What changed.** A fifth tab in the agent sheet, Changes (Mudanças), lists the files the agent changed in the session with the lines added and removed, and opens each one on its diff with line numbers. The island sheet adds up the project's sessions. When two open sessions change the same file within 30 minutes, both get a ⇄ sign on the map, the file says who else is in it and the office can call you; two worktrees do not count. The diff comes from Claude Code's editing tools, is kept in memory only with secrets masked, and is read back from the session's transcript after a restart. A file changed by a terminal command does not show, and Codex does not report changes.
@@ -62,6 +63,7 @@ All notable changes to this project are documented in this file, following [Keep
 
 ### Fixed
 
+- **The tabs of the agent sheet disappeared under a long plan.** With a plan taller than the sheet, the row of tabs was squeezed until none could be clicked.
 - **The Today tab ran off the side on a phone.** The hidden table that describes the chart to screen readers widened the page.
 - **The office page has its icon.** The browser asked for one that did not exist.
 - **The message box ran off the agent sheet.** In a session opened from the office, the model and mode pickers pushed the send button out of the drawer.

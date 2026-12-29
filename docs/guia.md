@@ -7,6 +7,7 @@ Como o escritório se comporta depois de instalado. Instalar, parear e desinstal
 ## A Sede
 
 - O nome **Orquestra Office**, no canto, abre o site do projeto em outra aba.
+- A tela fala português e inglês. Ela segue o idioma do navegador, com português para qualquer outro, e o botão **EN** ao lado das teclas de atalho troca; no celular, ele fica na aba **Contas**. A escolha fica guardada em cada navegador. O que os agentes escrevem, as notas e as skills do plugin do escritório continuam no idioma em que foram escritos.
 - Todos os projetos dividem a mesma Sede, um escritório térreo aberto visto de cima. Cada projeto ganha uma ilha de 6 lugares na área de trabalho; um projeto com mais gente ganha mais de uma ilha. As sessões e seus subagentes sentam juntos, e os lugares livres ficam à vista.
 - A ilha aparece quando a primeira sessão do projeto começa e some quando o último agente dele sai da Sede, o que leva até 30 minutos depois de a sessão encerrar. O tema escolhido fica guardado: o projeto volta com ele na próxima sessão, a menos que você tenha fechado a sala ou ele fique 30 dias parado.
 - Cada ilha tem um dos 7 temas, que pinta o tapete, as mesas e as cadeiras dela: Laboratório, Café, Biblioteca, Garagem, Estação espacial, Jardim e Fliperama. O tema se escolhe na ficha da ilha, aberta pelo nome do projeto na lista de salas ou com um clique na ilha.

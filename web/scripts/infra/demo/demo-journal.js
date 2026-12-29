@@ -1,7 +1,6 @@
+import { ORQUESTRA, PLATFORMER, STORE } from "./demo-projects.js";
+
 const MIN = 60_000;
-const ORQUESTRA = "c:/projetos/orquestra";
-const STORE = "c:/projetos/loja-online";
-const PLATFORMER = "c:/projetos/jogo-de-plataforma";
 
 // How a stretch of the example office went, in minutes before now.
 const HAPPENED = [

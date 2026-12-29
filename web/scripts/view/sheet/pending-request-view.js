@@ -1,5 +1,6 @@
-import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
-import { PLAN_APPROVAL_TEXT } from "../../data/text/pt-br/plan-approval.js";
+import { DECISION_TEXT } from "../../data/text/agent-sheet.js";
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/permission-approval.js";
+import { PLAN_APPROVAL_TEXT } from "../../data/text/plan-approval.js";
 import { DECISION_ACTION } from "../../domain/office/decision-body.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { toolLabelOf } from "../../domain/terminal/terminal-format.js";
@@ -28,7 +29,7 @@ function allowAlwaysButton(request) {
 }
 
 function permissionCard(request, agentName, { hasTerminal }) {
-  return `<h3 class="card-title">${esc(agentName)} quer usar ${esc(toolLabelOf(request.toolName ?? ""))}</h3>
+  return `<h3 class="card-title">${esc(fillPhrase(DECISION_TEXT.wantsToUse, { name: agentName, tool: toolLabelOf(request.toolName ?? "") }))}</h3>
     <p class="pending-what">${esc(toolSummaryText(request, { withServer: true }))}</p>
     ${request.detail ? `<pre class="mono pending-detail">${esc(request.detail)}</pre>` : ""}
     <div class="pending-decision" data-decision-bar data-reason-field="${DENY_REASON_FIELD}">${renderRememberedRules(request.rememberRules)}
@@ -49,18 +50,18 @@ function questionBlock(item, index) {
   return `<fieldset class="question" data-question="${esc(item.question)}" data-multi="${item.multiSelect}">
     <legend>${item.header ? `<span class="badge">${esc(item.header)}</span>` : ""}<span>${esc(shownQuestion(item.question))}</span></legend>
     <div class="choices">${options}</div>
-    <div class="field"><label for="other-${index}">Outra resposta</label><input class="input" id="other-${index}" type="text" maxlength="1000" autocomplete="off"></div>
+    <div class="field"><label for="other-${index}">${esc(DECISION_TEXT.otherAnswer)}</label><input class="input" id="other-${index}" type="text" maxlength="1000" autocomplete="off"></div>
   </fieldset>`;
 }
 
 function questionCard(request, agentName, { hasTerminal }) {
-  return `<h3 class="card-title">${esc(agentName)} tem uma pergunta</h3>
+  return `<h3 class="card-title">${esc(fillPhrase(DECISION_TEXT.hasQuestion, { name: agentName }))}</h3>
     <div class="pending-decision" data-decision-bar>
     ${request.questions.map(questionBlock).join("")}
     <div class="pending-actions">
-      ${hasTerminal ? `<button class="btn btn-ghost" type="button" data-decide="${DECISION_ACTION.TERMINAL}">Responder no terminal</button>` : ""}
+      ${hasTerminal ? `<button class="btn btn-ghost" type="button" data-decide="${DECISION_ACTION.TERMINAL}">${esc(DECISION_TEXT.answerInTerminal)}</button>` : ""}
       <span class="spacer"></span>
-      <button class="btn btn-primary" type="button" data-decide="${DECISION_ACTION.ANSWER}">Enviar resposta</button>
+      <button class="btn btn-primary" type="button" data-decide="${DECISION_ACTION.ANSWER}">${esc(DECISION_TEXT.sendAnswer)}</button>
     </div>
     </div>`;
 }
@@ -88,7 +89,7 @@ function cardBody(request, agentName, options) {
 
 export function renderPendingCard(request, agentName, { hasTerminal = true } = {}) {
   return `<section class="card pending-card" data-pending="${esc(request.id)}">
-    <p class="pending-flag"><span aria-hidden="true">●</span> aguardando você · ${hasTerminal ? "volta para o terminal" : "sem resposta, é negado"} às ${clockTime(request.expiresAt)}</p>
+    <p class="pending-flag"><span aria-hidden="true">●</span> ${esc(fillPhrase(hasTerminal ? DECISION_TEXT.waitingWithTerminal : DECISION_TEXT.waitingWithoutTerminal, { time: clockTime(request.expiresAt) }))}</p>
     ${cardBody(request, agentName, { hasTerminal })}
     ${FAILED_DECISION_ALERT}
   </section>`;

@@ -1,4 +1,4 @@
-import { LIBRARY_TEXT } from "../data/text/pt-br/library.js";
+import { LIBRARY_TEXT } from "../data/text/library.js";
 import { firstDocOf, libraryIndex } from "../domain/library/library-index.js";
 import { librarySummary, renderLibraryList, renderLibraryProjects } from "../view/library/library-view.js";
 import { createLibraryPage } from "./library-page.js";

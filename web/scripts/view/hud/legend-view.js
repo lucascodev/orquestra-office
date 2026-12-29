@@ -1,5 +1,6 @@
+import { STATUS_TEXT } from "../../data/text/statuses.js";
 import { WORK_MARKS } from "../../data/work-marks.js";
-import { WORK_SIGNALS } from "../../data/text/pt-br/work-signals.js";
+import { WORK_SIGNALS } from "../../data/text/work-signals.js";
 import { esc } from "../shared/escape-html.js";
 import { STATUS } from "../office/status-display.js";
 
@@ -7,17 +8,9 @@ const WORK_TEXT = WORK_SIGNALS.legend;
 const MARK_SEPARATOR = " · ";
 const RESULT_SEPARATOR = " / ";
 
-const MEANINGS = [
-  ["working", "trabalhando, fica na mesa"],
-  ["reviewing", "lendo ou pesquisando, fica na mesa"],
-  ["needs_you", "precisa de você agora"],
-  ["waiting", "terminou e espera sua resposta"],
-  ["blocked", "parou com um erro"],
-  ["break", "em pausa, pela Sede"],
-  ["idle", "livre"],
-];
+const EXPLAINED = ["working", "reviewing", "needs_you", "waiting", "blocked", "break", "idle"];
 
-const meaningItem = ([status, text]) => `<li><span class="hq-glyph" style="color:${esc(STATUS[status].color)}" aria-hidden="true">${esc(STATUS[status].glyph)}</span>${esc(text)}</li>`;
+const meaningItem = (status) => `<li><span class="hq-glyph" style="color:${esc(STATUS[status].color)}" aria-hidden="true">${esc(STATUS[status].glyph)}</span>${esc(STATUS_TEXT[status].meaning)}</li>`;
 
 const workMark = (kind, text = WORK_MARKS[kind]) => `<span class="work-mark" data-signal="${esc(kind)}" aria-hidden="true">${esc(text)}</span>`;
 
@@ -29,6 +22,6 @@ const WORK_ITEMS = [
 ];
 
 export function renderLegend() {
-  return `<h2 class="hq-heading" id="hq-legend-title">O que cada cor quer dizer</h2>
-    <ul class="hq-legend-list">${MEANINGS.map(meaningItem).join("")}${WORK_ITEMS.join("")}</ul>`;
+  return `<h2 class="hq-heading" id="hq-legend-title">${esc(WORK_TEXT.title)}</h2>
+    <ul class="hq-legend-list">${EXPLAINED.map(meaningItem).join("")}${WORK_ITEMS.join("")}</ul>`;
 }

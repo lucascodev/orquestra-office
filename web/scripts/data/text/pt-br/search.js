@@ -1,0 +1,20 @@
+export const SEARCH_TEXT = {
+  roomKinds: { project: "ilha", area: "área comum" },
+  rooms: "Salas",
+  actions: "Ações",
+  nothing: "Nada encontrado. Tente o nome de um agente, de uma sala ou de uma ação.",
+  results: { one: "1 resultado", other: "{count} resultados", none: "Nenhum resultado" },
+  actionLabels: {
+    "go-to-request": "Ir para o pedido",
+    "new-session": "Nova sessão",
+    memory: "Abrir a memória dos projetos",
+    library: "Documentação dos projetos",
+    toolbox: "Agentes e skills dos projetos",
+    plugins: "Plugins do Claude Code",
+    "frame-whole": "Enquadrar a Sede inteira",
+    "stop-following": "Parar de seguir com a câmera",
+    notices: "Avisos fora desta aba",
+    shortcuts: "Teclas de atalho",
+    site: "Abrir o site do Orquestra Office",
+  },
+};

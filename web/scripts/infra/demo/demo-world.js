@@ -1,16 +1,15 @@
 import { PERSONAL_ACCOUNT, WORK_ACCOUNT } from "./demo-accounts.js";
 import { checkoutChecklist, notifyChecklist, physicsChecklist } from "./demo-checklists.js";
 import { approvedPlan, approvePlan, isDemoPlanRequest, planRequest, proposedPlan } from "./demo-plans.js";
+import { COMPANY_SITE, ORQUESTRA, PLATFORMER, PROJECT_NAMES, SHOWCASE, STORE } from "./demo-projects.js";
 import { HOOKS_SUITE } from "./demo-test-suites.js";
 import {
   keepJustPassed, testsBeingWritten, testsDoneLongAgo, testsJustPassed, testsRunningSince, testsThatFailed, tickTestRunner, tickTestWriter,
 } from "./demo-tests.js";
+import { DEMO_REQUESTS, SHOWCASE_LABELS } from "./text/world.js";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
-const ORQUESTRA = "c:/projetos/orquestra";
-const PLATFORMER = "c:/projetos/jogo-de-plataforma";
-const STORE = "c:/projetos/loja-online";
 const PLANNER = "claude:e2";
 const TEST_RUNNER = "claude:d2";
 const HOOKS_RUNNER = "claude:a2";
@@ -48,30 +47,29 @@ function project(key, name, template, minutesAgo, agents, team = []) {
 // The Claude Code sessions of a folder and their subagents run on the account installed there; Codex has no Claude account.
 const onAccount = (account, agents) => agents.map((a) => (a.source === "claude" ? { ...a, accountId: account.id } : a));
 
-const SHOWCASE = "c:/projetos/demo/reacoes";
 const WALKER = "claude:r-walker";
 const NO_TASK = did("no-task");
 const TURN_FINISHED = did("turn-finished");
 const SHOWCASE_CAST = [
-  ["digitando código", "working", "editing", did("editing", "room-layout.js")],
-  ["lendo um arquivo", "reviewing", "reading", did("reading", "README.md")],
-  ["pesquisando na web", "reviewing", "web", did("searching-web")],
-  ["rodando um comando", "working", "terminal", did("running", "npm")],
-  ["pensando", "working", "thinking", did("prompt-received")],
-  ["delegando", "working", "delegating", did("delegating", "code-reviewer")],
-  ["organizando tarefas", "working", "planning", did("updating-todos")],
-  ["ferramenta falhou", "working", "failed", did("tool-failed", "Bash")],
-  ["pedindo permissão", "needs_you", "terminal", did("permission-requested", "Bash")],
-  ["com uma pergunta", "needs_you", "asking", did("asking-question")],
-  ["esperando você", "waiting", null, did("waiting-for-reply")],
-  ["bloqueado", "blocked", null, did("api-error")],
-  ["em pausa", "break", null, TURN_FINISHED],
-  ["em pausa", "break", null, TURN_FINISHED],
-  ["em pausa", "break", null, TURN_FINISHED],
-  ["livre", "idle", null, NO_TASK],
-  ["livre", "idle", null, NO_TASK],
-  ["livre", "idle", null, NO_TASK],
-  ["livre", "idle", null, NO_TASK],
+  [SHOWCASE_LABELS.typing, "working", "editing", did("editing", "room-layout.js")],
+  [SHOWCASE_LABELS.reading, "reviewing", "reading", did("reading", "README.md")],
+  [SHOWCASE_LABELS.web, "reviewing", "web", did("searching-web")],
+  [SHOWCASE_LABELS.running, "working", "terminal", did("running", "npm")],
+  [SHOWCASE_LABELS.thinking, "working", "thinking", did("prompt-received")],
+  [SHOWCASE_LABELS.delegating, "working", "delegating", did("delegating", "code-reviewer")],
+  [SHOWCASE_LABELS.planning, "working", "planning", did("updating-todos")],
+  [SHOWCASE_LABELS.failed, "working", "failed", did("tool-failed", "Bash")],
+  [SHOWCASE_LABELS.permission, "needs_you", "terminal", did("permission-requested", "Bash")],
+  [SHOWCASE_LABELS.question, "needs_you", "asking", did("asking-question")],
+  [SHOWCASE_LABELS.waiting, "waiting", null, did("waiting-for-reply")],
+  [SHOWCASE_LABELS.blocked, "blocked", null, did("api-error")],
+  [SHOWCASE_LABELS.break, "break", null, TURN_FINISHED],
+  [SHOWCASE_LABELS.break, "break", null, TURN_FINISHED],
+  [SHOWCASE_LABELS.break, "break", null, TURN_FINISHED],
+  [SHOWCASE_LABELS.idle, "idle", null, NO_TASK],
+  [SHOWCASE_LABELS.idle, "idle", null, NO_TASK],
+  [SHOWCASE_LABELS.idle, "idle", null, NO_TASK],
+  [SHOWCASE_LABELS.idle, "idle", null, NO_TASK],
 ];
 const WALKER_ROUTINE = [
   ["working", "editing", did("editing", "people.js")], ["working", "terminal", did("running", "npm")], ["break", null, TURN_FINISHED],
@@ -81,23 +79,17 @@ const WALKER_ROUTINE = [
 
 function showcaseProject() {
   const cast = SHOWCASE_CAST.map(([label, status, activity, doing], i) => agent(`claude:r${String(i).padStart(2, "0")}`, label, status, doing, 1 + i, { activity }));
-  const walker = agent(WALKER, "andando pela sala", "working", did("editing", "people.js"), 0, { activity: "editing" });
-  return project(SHOWCASE, "reações", "startup", 0, [...cast, walker]);
+  const walker = agent(WALKER, SHOWCASE_LABELS.walker, "working", did("editing", "people.js"), 0, { activity: "editing" });
+  return project(SHOWCASE, PROJECT_NAMES[SHOWCASE], "startup", 0, [...cast, walker]);
 }
 
 function pendingRequests() {
   const now = Date.now();
   const hold = { createdAt: now, expiresAt: now + 2 * MIN };
   return [
-    { ...hold, id: "demo-permission", kind: "permission", agentKey: "claude:c1", toolName: "Bash", summaryId: "run-command", subject: "Aplicar as migrações do banco", detail: "npx prisma migrate deploy", rememberRules: ["Bash(npx prisma migrate:*)"] },
+    { ...hold, id: "demo-permission", kind: "permission", agentKey: "claude:c1", toolName: "Bash", summaryId: "run-command", subject: DEMO_REQUESTS.migration, detail: "npx prisma migrate deploy", rememberRules: ["Bash(npx prisma migrate:*)"] },
     { ...hold, id: "demo-question", kind: "question", agentKey: "claude:d1", toolName: "AskUserQuestion", summaryId: "ask-question", subject: null, detail: "",
-      questions: [{
-        question: "Qual motor de física usar no protótipo?", header: "Física", multiSelect: false,
-        options: [
-          { label: "Rapier", description: "Rápido e determinístico, bom para replays." },
-          { label: "Física própria", description: "Menos dependências, mais trabalho." },
-        ],
-      }] },
+      questions: [{ ...DEMO_REQUESTS.engine, multiSelect: false }] },
     planRequest(PLANNER, now),
   ];
 }
@@ -157,24 +149,24 @@ export function demoState() {
     usage: { updatedAt: Date.now(), rateLimits: { fiveHour: { usedPercentage: 37, resetsAt: Date.now() + 2 * HOUR }, sevenDay: { usedPercentage: 84, resetsAt: Date.now() + 70 * HOUR } } },
     projects: {
       [SHOWCASE]: showcaseProject(),
-      [ORQUESTRA]: project(ORQUESTRA, "orquestra", "startup", 0, onAccount(PERSONAL_ACCOUNT, [
+      [ORQUESTRA]: project(ORQUESTRA, PROJECT_NAMES[ORQUESTRA], "startup", 0, onAccount(PERSONAL_ACCOUNT, [
         mainAgent(now),
         hooksRunner(now),
         sub("claude:a1", "s1", "code-reviewer", "reviewing", did("reading", "server.js"), 1),
         sub("claude:a1", "s2", "security-engineer", "reviewing", did("reading"), 2),
         agent("codex:b1", "Codex", "waiting", did("turn-finished-waiting"), 4, { source: "codex" }),
       ]), ["code-reviewer", "security-engineer", "test-engineer", "tech-writer", "board-keeper"]),
-      [STORE]: project(STORE, "loja-online", "cafe", 3, onAccount(WORK_ACCOUNT, [
+      [STORE]: project(STORE, PROJECT_NAMES[STORE], "cafe", 3, onAccount(WORK_ACCOUNT, [
         checkoutAgent(now),
         testWriter(now),
         sub("claude:c1", "s3", "Explore", "break", did("task-delivered"), 6),
       ])),
-      [PLATFORMER]: project(PLATFORMER, "jogo-de-plataforma", "fliperama", 12, onAccount(PERSONAL_ACCOUNT, [
+      [PLATFORMER]: project(PLATFORMER, PROJECT_NAMES[PLATFORMER], "fliperama", 12, onAccount(PERSONAL_ACCOUNT, [
         agent("claude:d1", "Claude Code", "needs_you", did("asking-question"), 2, NO_WORK_YET),
         testRunner(now),
         justPassed(now),
       ])),
-      "c:/projetos/site-institucional": project("c:/projetos/site-institucional", "site-institucional", "jardim", 0, onAccount(WORK_ACCOUNT, [
+      [COMPANY_SITE]: project(COMPANY_SITE, PROJECT_NAMES[COMPANY_SITE], "jardim", 0, onAccount(WORK_ACCOUNT, [
         agent("claude:e1", "Claude Code", "idle", did("session-closed"), 40),
         plannerAgent(now),
       ])),

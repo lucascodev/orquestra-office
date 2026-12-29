@@ -1,5 +1,5 @@
-import { MCP_TEXT } from "../../data/text/pt-br/mcp-actions.js";
-import { TOOL_SUMMARIES } from "../../data/text/pt-br/tool-summaries.js";
+import { MCP_TEXT } from "../../data/text/mcp-actions.js";
+import { TOOL_SUMMARIES } from "../../data/text/tool-summaries.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { clipText } from "../text/clip-text.js";
 import { fillPhrase } from "../text/fill-phrase.js";

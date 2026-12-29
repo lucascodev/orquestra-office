@@ -1,11 +1,10 @@
+import { SEARCH_TEXT } from "../../data/text/search.js";
+import { countPhrase } from "../../domain/text/count-phrase.js";
 import { STATUS } from "../office/status-display.js";
 import { esc } from "../shared/escape-html.js";
 
 const OPTION_PREFIX = "hq-search-option-";
 const GROUP_PREFIX = "hq-search-group-";
-const ROOM_KINDS = { project: "ilha", area: "área comum" };
-const ROOMS_TITLE = "Salas";
-const ACTIONS_TITLE = "Ações";
 
 export const optionIdAt = (index) => `${OPTION_PREFIX}${index}`;
 
@@ -21,7 +20,7 @@ function agentOption(agent, index) {
 
 const roomOption = (room, index) => `<div class="hq-search-option" role="option" id="${optionIdAt(index)}" aria-selected="false" data-kind="room" data-room="${esc(room.kind)}" data-id="${esc(room.id)}">
       <span class="hq-search-main"><b>${esc(room.name)}</b></span>
-      <span class="hq-search-detail">${esc(ROOM_KINDS[room.kind] ?? "")}</span>
+      <span class="hq-search-detail">${esc(SEARCH_TEXT.roomKinds[room.kind] ?? "")}</span>
     </div>`;
 
 const actionOption = (action, index) => `<div class="hq-search-option" role="option" id="${optionIdAt(index)}" aria-selected="false" data-kind="action" data-id="${esc(action.id)}">
@@ -39,14 +38,11 @@ export function renderSearchResults({ agentGroups, rooms, actions }) {
   const numbered = (items, render) => items.map((item) => render(item, index++)).join("");
   const sections = [
     ...agentGroups.map(({ room, agents }) => [room, numbered(agents, agentOption)]),
-    ...(rooms.length > 0 ? [[ROOMS_TITLE, numbered(rooms, roomOption)]] : []),
-    ...(actions.length > 0 ? [[ACTIONS_TITLE, numbered(actions, actionOption)]] : []),
+    ...(rooms.length > 0 ? [[SEARCH_TEXT.rooms, numbered(rooms, roomOption)]] : []),
+    ...(actions.length > 0 ? [[SEARCH_TEXT.actions, numbered(actions, actionOption)]] : []),
   ];
-  if (sections.length === 0) return `<div class="hq-empty hq-search-empty" role="presentation">Nada encontrado. Tente o nome de um agente, de uma sala ou de uma ação.</div>`;
+  if (sections.length === 0) return `<div class="hq-empty hq-search-empty" role="presentation">${esc(SEARCH_TEXT.nothing)}</div>`;
   return sections.map(([title, options], groupIndex) => group(title, groupIndex, options)).join("");
 }
 
-export function resultCountText(count) {
-  if (count === 0) return "Nenhum resultado";
-  return count === 1 ? "1 resultado" : `${count} resultados`;
-}
+export const resultCountText = (count) => countPhrase(SEARCH_TEXT.results, count);

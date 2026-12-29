@@ -2,14 +2,15 @@
 
 # Guide
 
-How the office behaves once it is installed. Installing, pairing and uninstalling are in the [README](../README.md). The interface is in Portuguese only, so buttons are named in English with the on-screen label in parentheses.
+How the office behaves once it is installed. Installing, pairing and uninstalling are in the [README](../README.md).
 
 ## The Sede (HQ)
 
 - The Orquestra Office name in the corner opens the project's site in another tab.
+- The page speaks English and Portuguese. It follows the browser's language, with Portuguese for any other, and the **PT** button next to the shortcut keys switches it; on a phone, the button is in the Accounts tab. The choice is kept in each browser. What the agents write, the notes and the office plugin's skills stay in the language they were written in.
 - Every project shares the same Sede, a single-storey open-plan building seen from above. Each project gets an island of 6 desks in the work area; a project with more people gets more than one island. Sessions and their subagents sit together, and free desks stay visible.
 - The island shows up when the project's first session starts and goes away when its last agent leaves the Sede, which takes up to 30 minutes after the session ends. The theme you chose is kept: the project comes back with it on the next session, unless you closed the room or it stays quiet for 30 days.
-- Each island has one of 7 themes, which paints its carpet, desks and chairs: Lab (Laboratório), Café, Library (Biblioteca), Garage (Garagem), Space station (Estação espacial), Garden (Jardim) and Arcade (Fliperama). Pick the theme in the island sheet, which opens from the project name in the rooms list or with a click on the island.
+- Each island has one of 7 themes, which paints its carpet, desks and chairs: Lab, Café, Library, Garage, Space station, Garden and Arcade. Pick the theme in the island sheet, which opens from the project name in the rooms list or with a click on the island.
 - Around the islands are the common areas, shared by every project: meeting room, pantry, game room, lounge and reception, the east wing with the server room, your room and the reading room, plus the yard in front of the building, with a garden, a fountain and benches.
 - The building has a staff of its own, who are nobody's agents: reception at the counter, IT between the console and the racks, the caretaker sweeping, wiping the glass and watering the plants, the librarian putting books away, the gardener in the yard, the guard who looks after the building at night, and you, seated at the desk of your room.
 - Everyone on the staff keeps hours, by your computer's clock: they arrive, do their round every so often, rest in between, have lunch and go home. The guard works from 6 pm to 7 am.
@@ -18,7 +19,7 @@ How the office behaves once it is installed. Installing, pairing and uninstallin
 - The bookcases of the reading room hold the projects' documentation (see [Project documentation](#project-documentation)). Each book is a document: the librarian takes books off a shelf, leaves them on the table and returns the previous pile, each book to its own slot.
 - Four robot vacuums look after the corridor, the pantry, the work area and the reception, and a mower looks after the lawn. Dirt (dust, crumbs, coffee, paper, leaves, tall grass) builds up little by little, somewhere else each time. Every so often the robot leaves its base, cleans it all, goes back and charges until the next round. It steers around furniture and around whoever is in the way; with no room to pass, it waits with a red light.
 - Computers that are on show a Linux desktop with what the agent is doing: the terminal with its commands and their output, a browser with the search or the page it opened, an editor with the change, the file it is reading, its checklist, or the request waiting for you. Zoom in to read it, or rest the mouse on the character. The commands, searches, addresses and changes are the ones in the history; the search results and the content of the pages are only drawn.
-- In the server room, each project has a server of its own, in the color of its theme, even when nobody is working on it. The blue bars rise as the project's memory grows. Up close you see the name and how many notes it holds, and a click opens the Memory screen (Memória) filtered to the project. There are nine racks: with more projects than that, the ones with someone in them stay, then the most recent. A free rack only shows an orange light.
+- In the server room, each project has a server of its own, in the color of its theme, even when nobody is working on it. The blue bars rise as the project's memory grows. Up close you see the name and how many notes it holds, and a click opens the Memory screen filtered to the project. There are nine racks: with more projects than that, the ones with someone in them stay, then the most recent. A free rack only shows an orange light.
 - Every character wears a tag with its name, its title and the color of its status. Characters with queued messages show how many on the tag and in the island sheet. While an agent tests or works through its checklist, the tag also shows a sign (see [Signs over the character](#signs-over-the-character)).
 - A session opened in a git worktree joins the island of the main repository.
 - Roles defined in the project's `.claude/agents` get a named desk even when nobody is in that role. For this, only the file names are read. The full list, with descriptions, is on the [Agents and skills](#agents-and-skills) screen.
@@ -28,7 +29,7 @@ How the office behaves once it is installed. Installing, pairing and uninstallin
 
 Click a character, or its name in the island sheet or in search (`Ctrl K`, `Cmd K` on a Mac), to open its agent sheet in the drawer on the right. It holds the answer options, the message box and the history.
 
-In the history, a long path of your machine shows only its end, starting with `…/`, and a file the agent wrote inside a command shows apart, by its name. The **copiar** (copy) button gives the command as the agent typed it.
+In the history, a long path of your machine shows only its end, starting with `…/`, and a file the agent wrote inside a command shows apart, by its name. The **copy** button gives the command as the agent typed it.
 
 To peek without opening the sheet, rest the mouse on a character: a card shows its computer screen, what it is doing now, its tests, its checklist and its queued messages. A double click on the character opens the sheet and makes the camera follow the agent.
 
@@ -41,7 +42,7 @@ Keys that work anywhere on the page, except while you type or with a dialog open
 
 To widen the drawer, hover over its left edge and drag. The browser remembers the width; a double click on the edge resets it, and with focus on the edge the arrow keys change the width too.
 
-The sheet has five tabs: Now (Agora), Tasks (Tarefas), Plan (Plano), Tests (Testes) and Changes (Mudanças). Now holds the status, the terminal and the message box, described below. The others are in [Checklist, plan and tests](#checklist-plan-and-tests) and [What changed](#what-changed).
+The sheet has five tabs: Now, Tasks, Plan, Tests and Changes. Now holds the status, the terminal and the message box, described below. The others are in [Checklist, plan and tests](#checklist-plan-and-tests) and [What changed](#what-changed).
 
 The terminal in the agent sheet:
 
@@ -49,8 +50,8 @@ The terminal in the agent sheet:
 - The agent's replies are rendered as markdown, with lists, bold, links and code blocks with syntax colors.
 - An edit shows as a diff, with removed lines in red and added lines in green. A written file shows with its language's colors, and a command shows with `$` in front. Details longer than 12 lines start collapsed.
 - In a git command, a commit shows by its message and the hash it made, with the files it took one click away; a `git diff` shows in diff colors and a `git status` with its marks colored.
-- A command's output keeps its first 12 and last 12 lines; in between, the terminal says how many were left out. A command left in the background shows as running in the background (rodando em segundo plano).
-- Tools from other services (MCP), such as the browser, show by the service's name and what they did ("Chrome · abriu a página: …"), grouped when they come in a row; the screenshots and images they return show as thumbnails. Claude Code's own bookkeeping, such as loading tools, shows quieter.
+- A command's output keeps its first 12 and last 12 lines; in between, the terminal says how many were left out. A command left in the background shows as running in the background.
+- Tools from other services (MCP), such as the browser, show by the service's name and what they did ("Chrome · opened the page: …"), grouped when they come in a row; the screenshots and images they return show as thumbnails. Claude Code's own bookkeeping, such as loading tools, shows quieter.
 - If the collector restarts, the sheet reads what happened before back from the session's transcript when it opens.
 - Commands and code blocks have a copy button.
 - If you scroll up to read, the terminal does not pull you back down: "↓ new lines" (↓ novas linhas) shows up when something new arrives.
@@ -62,19 +63,19 @@ When Claude Code is about to ask for a permission or ask a question, the hook ho
 
 - A request is only held if a paired office page is open. Without one, it goes straight to the terminal, as usual.
 - Only a paired page decides. If the collector's reply is not signed with this machine's secret (an old collector, or the collector stopped and another program on port 8420), the request goes to the terminal. An approval from the office never rewrites the command. The office only picks among closed choices; the hook, on your machine, builds the answer Claude Code reads.
-- The collector holds a request for up to 120 seconds (the container's `OFFICE_HOLD_SECONDS` variable). With no answer by then, or if you click Decide in the terminal (Decidir no terminal), the request goes back to the terminal.
+- The collector holds a request for up to 120 seconds (the container's `OFFICE_HOLD_SECONDS` variable). With no answer by then, or if you click Decide in the terminal, the request goes back to the terminal.
 - While a request is held, the terminal shows "Esperando você no escritório" (waiting for you in the office).
 - The choices are the terminal's:
-  - Allow (Permitir, the A key) allows this once.
-  - Allow and don't ask again (Permitir e não perguntar de novo) shows up when Claude Code itself suggested a rule for the request, and shows that rule, such as `Bash(npm test:*)`. The hook saves exactly the suggestions Claude Code sent with the request, where the terminal would save them; nothing from the office becomes a rule.
-  - Deny (Negar, the N key), with the "what to do instead" field (O que fazer em vez disso). The agent reads what you write.
+  - Allow (the A key) allows this once.
+  - Allow and don't ask again shows up when Claude Code itself suggested a rule for the request, and shows that rule, such as `Bash(npm test:*)`. The hook saves exactly the suggestions Claude Code sent with the request, where the terminal would save them; nothing from the office becomes a rule.
+  - Deny (the N key), with the "what to do instead" field. The agent reads what you write.
 - If you decide in the terminal while the request is in the office, it leaves the office as soon as the session moves on: when the same tool runs, when the turn ends, when the session closes or when the agent asks for another plan.
 - With the agent's sheet open, the alert at the top only says the request is in the sheet, so the same request is not shown twice.
 - A session the office opened (through the runner) has no terminal. Its requests have no Decide in the terminal, and a request nobody decides is denied, with the reason for the agent.
 
 ## Notices outside the tab
 
-When the office tab is hidden or out of focus, the office calls you. The Notices (Avisos) button at the top chooses when and how; the search (Ctrl K) opens the screen too.
+When the office tab is hidden or out of focus, the office calls you. The Notices button at the top chooses when and how; the search (Ctrl K) opens the screen too.
 
 - **When:** an agent needs you, a turn of more than a minute ends, a session stops with an error, a test run fails or two sessions change the same file. Each one can be turned off. A subagent only calls you when it needs you or when its tests fail.
 - **How:** the page title always counts who is waiting for you. The system notification starts once you tick the option and the browser allows it. The short sound is off at first.
@@ -85,7 +86,7 @@ When the office tab is hidden or out of focus, the office calls you. The Notices
 
 ## While you were away
 
-When you come back after 10 minutes or more, a card on the right sums up what happened: who is waiting for you now, who stopped with an error or failing tests and who finished, in that order, with the requests, the test runs and the cost of the period. A click on a line opens the agent's sheet; the **×** closes the summary (Enquanto você estava fora).
+When you come back after 10 minutes or more, a card on the right sums up what happened: who is waiting for you now, who stopped with an error or failing tests and who finished, in that order, with the requests, the test runs and the cost of the period. A click on a line opens the agent's sheet; the **×** closes the summary.
 
 - **What counts as away:** the office tab hidden, out of focus or closed, or the computer asleep. Each browser remembers its own last visit.
 - Each agent shows once, by where it ended up: an error it already got over does not count against it.
@@ -101,14 +102,14 @@ The tag over the character shows one sign at a time, the first one that applies:
 
 | Sign | When |
 |---|---|
-| ⚗ testing 0:12 (testando 0:12) | tests are running; the clock counts the time |
-| ⇄ same file (mesmo arquivo) | another session changed the same file less than 30 minutes ago (see [What changed](#what-changed)) |
-| ✕ 2 failed (2 falharam) | the last run failed, until the next run |
-| ✓ 250 passed (250 passaram) | the last run passed, for 1 minute after it ends |
-| ✎ writing test (escrevendo teste) | the last file the agent created or edited is a test file, for up to 1 minute |
+| ⚗ testing 0:12 | tests are running; the clock counts the time |
+| ⇄ same file | another session changed the same file less than 30 minutes ago (see [What changed](#what-changed)) |
+| ✕ 2 failed | the last run failed, until the next run |
+| ✓ 250 passed | the last run passed, for 1 minute after it ends |
+| ✎ writing a test | the last file the agent created or edited is a test file, for up to 1 minute |
 | ☰ 4/7 | the checklist has open items: 4 of 7 done |
 
-With none of them, the tag shows only the name, the title and the status. The legend (Legenda) explains the signs. The island sheet shows, for each agent, the checklist count and the result of the last run. The timeline in the Today panel (Hoje) lists each test run and each approved plan, for example "ran the tests: 2 failed, 248 passed" (rodou os testes: 2 falharam, 248 passaram).
+With none of them, the tag shows only the name, the title and the status. The legend explains the signs. The island sheet shows, for each agent, the checklist count and the result of the last run. The timeline in the Today panel lists each test run and each approved plan, for example "ran the tests: 2 failed, 248 passed" (rodou os testes: 2 falharam, 248 passaram).
 
 When a run ends, whoever is at the desk reacts for 5 seconds: celebrates with confetti if the tests passed, or puts both hands to the head if something failed. With "reduce motion" turned on, only the sign on the tag changes.
 
@@ -116,23 +117,23 @@ When a run ends, whoever is at the desk reacts for 5 seconds: celebrates with co
 
 ### Tasks
 
-The Tasks (Tarefas) tab shows the agent's own checklist, the one it builds with Claude Code's task tools. Each item has its status: to do (a fazer), in progress (em andamento) or done (feito). The count, such as "4 of 7 done" (4 de 7 feitas), also shows on the tab. The list only changes when the agent updates it.
+The Tasks tab shows the agent's own checklist, the one it builds with Claude Code's task tools. Each item has its status: to do, in progress or done. The count, such as "4 of 7 done", also shows on the tab. The list only changes when the agent updates it.
 
-<p><img src="images/checklist-tab.png" width="640" alt="Agent sheet on the Tasks tab, with a checklist of 7 items and 4 done"><br><sub>Tasks (Tarefas) tab: the agent's checklist, with 4 of 7 done.</sub></p>
+<p><img src="images/checklist-tab.png" width="640" alt="Agent sheet on the Tasks tab, with a checklist of 7 items and 4 done"><br><sub>Tasks tab: the agent's checklist, with 4 of 7 done.</sub></p>
 
 ### Plan
 
-When the agent finishes a plan in plan mode and asks to go ahead, the permission alert at the top shows the plan itself, under the agent's name and "finished the plan and wants your approval" (terminou o plano e quer sua aprovação).
+When the agent finishes a plan in plan mode and asks to go ahead, the permission alert at the top shows the plan itself, under the agent's name and "finished the plan and wants your approval".
 
-- Approve and accept edits (Aprovar e aceitar edições) approves and lets the session accept file edits without asking, and Approve and review each edit (Aprovar e revisar cada edição) approves and keeps asking at every edit. They are the two ways the terminal offers. Both only work with a click: they have no keyboard shortcut, so nobody approves a plan without reading it.
-- Keep planning (Continuar planejando), or the N key, denies the request and sends what you wrote in the field to the agent, which goes back to planning with it.
-- Decide in the terminal (Decidir no terminal) sends the request back to the terminal, like any other permission request.
+- Approve and accept edits approves and lets the session accept file edits without asking, and Approve and review each edit approves and keeps asking at every edit. They are the two ways the terminal offers. Both only work with a click: they have no keyboard shortcut, so nobody approves a plan without reading it.
+- Keep planning, or the N key, denies the request and sends what you wrote in the field to the agent, which goes back to planning with it.
+- Decide in the terminal sends the request back to the terminal, like any other permission request.
 - A plan longer than 60,000 characters arrives cut; the rest is in the terminal, and only there can it be approved.
 - A session the office opened can also work in plan mode and ask for the plan's approval.
 
-The Plan (Plano) tab shows the latest version, its state (waiting for your approval, approved, or replaced by a new version) and the time. It fetches the text from the collector when you open it. The text only lives in the collector's memory: after a restart, the tab says the collector no longer has it.
+The Plan tab shows the latest version, its state (waiting for your approval, approved, or replaced by a new version) and the time. It fetches the text from the collector when you open it. The text only lives in the collector's memory: after a restart, the tab says the collector no longer has it.
 
-<p><img src="images/plan-approval.png" width="640" alt="Permission alert at the top of the Sede with a plan to approve, the field for what to change, Keep planning, Approve and review each edit and Approve and accept edits"><br><sub>Plan in the permission alert: Approve and accept edits (Aprovar e aceitar edições) or Approve and review each edit (Aprovar e revisar cada edição), by click only, or Keep planning (Continuar planejando) with a comment.</sub></p>
+<p><img src="images/plan-approval.png" width="640" alt="Permission alert at the top of the Sede with a plan to approve, the field for what to change, Keep planning, Approve and review each edit and Approve and accept edits"><br><sub>Plan in the permission alert: Approve and accept edits or Approve and review each edit, by click only, or Keep planning with a comment.</sub></p>
 
 ### Tests
 
@@ -142,7 +143,7 @@ The office recognizes a test run in any language, in three ways:
 - **By the output.** The summary of 15 frameworks gives the passed, failed and skipped counts: jest, vitest, pytest, node:test and TAP, go, cargo, dotnet, maven, gradle, mocha, rspec, phpunit, mix and playwright. Jest, vitest, pytest, node:test, TAP, go, cargo and rspec also give each failure's name, file and line, and message. Without a summary it knows, the office only says whether the command ended well or with an error.
 - **By the test files.** Names such as `*.test.*`, `*.spec.*`, `__tests__/`, `test_*.py`, `*_test.go`, `*Test.java`, `*Tests.cs`, `*_spec.rb` and `*Test.php`, and the `test/`, `tests/` and `spec/` folders.
 
-The Tests (Testes) tab shows:
+The Tests tab shows:
 
 - the run in progress, with its clock;
 - the last run, with the passed, failed and skipped counts and up to 10 failures with name, file and line, and message;
@@ -151,16 +152,16 @@ The Tests (Testes) tab shows:
 
 When the last run failed and the tab is not open, the tab gets a red dot.
 
-<p><img src="images/tests-tab.png" width="640" alt="Agent sheet on the Tests tab, with tests running, the last run with 2 named failures and the session's test files"><br><sub>Tests (Testes) tab: the run in progress, the last run with each failure and the test files.</sub></p>
+<p><img src="images/tests-tab.png" width="640" alt="Agent sheet on the Tests tab, with tests running, the last run with 2 named failures and the session's test files"><br><sub>Tests tab: the run in progress, the last run with each failure and the test files.</sub></p>
 
 The office never keeps the whole test output: only the counts and up to 10 failures. Secrets in the command, the failures, the plan and the checklist are masked, and the checklist, the failures and the plan text never reach the disk. The README's [What is stored](../README.md#what-is-stored) has the details.
 
 ## What changed
 
-The Changes (Mudanças) tab lists the files the agent changed in the session, the last one first, with the lines added and removed. A click on a file opens its diff, with the number of each line. What the subagents changed counts for the main agent and shows in each one's own sheet too.
+The Changes tab lists the files the agent changed in the session, the last one first, with the lines added and removed. A click on a file opens its diff, with the number of each line. What the subagents changed counts for the main agent and shows in each one's own sheet too.
 
 - **Two sessions in the same file.** When two open sessions change the same file within 30 minutes of each other, both get the ⇄ sign on the map and a dot on the tab, and the file says who else is in it. The office can also [call you outside the tab](#notices-outside-the-tab). The same file in two worktrees does not count, because those are two copies.
-- **In the island sheet.** The section Changes of the sessions (Mudanças das sessões) adds up what the project's sessions changed and lists the files where they met.
+- **In the island sheet.** The section Changes by the sessions adds up what the project's sessions changed and lists the files where they met.
 - **What does not show.** The diff comes from Claude Code's editing tools; the office does not open the projects' folders. A file changed by a terminal command, such as `sed -i` or a script, is left out. Codex does not report what it changes.
 - **Big changes.** Up to 400 lines of each edit are kept, and up to 8,000 of each session; the oldest lose their lines first. The totals count everything.
 
@@ -175,18 +176,18 @@ The office keeps short notes for each project: decisions, conventions, commands 
 - **In the session.** Every new session of the project, opened in the terminal or from the office, receives at the start the pinned notes and the most recent ones, up to about 9,500 characters. They reach the model as information, not orders.
 - **By the agent.** With the office's plugin, the agent has the tools `memoria_buscar` (search), `memoria_salvar` (save) and `memoria_esquecer` (forget), the skill `/orquestra-office:memoria`, which explains when to use each, and `/orquestra-office:passar-o-bastao`, which leaves a handover for the next session. The `memorialista` agent reviews a session and tidies the memory.
 - **From Claude Code itself.** What Claude Code remembers of each project on its own, in `~/.claude/projects/<project>/memory`, shows on the same screen and in the agent's search. The office only reads those notes: Claude Code writes them and already hands them to the sessions. To change or delete one, ask an agent of the project.
-- **On the Memory screen.** The Memory (Memória) button at the top opens every project's memory. Filter by project and by kind of note, and search the titles, texts and tags, with or without accents. The map draws the notes as a brain:
+- **On the Memory screen.** The Memory button at the top opens every project's memory. Filter by project and by kind of note, and search the titles, texts and tags, with or without accents. The map draws the notes as a brain:
   - projects are the big nodes, and notes sit around their project;
   - notes that name another with `[[Title]]` are tied together;
   - notes with the same tag meet at it.
 
   Drag to move, use the wheel to zoom and click a note to read, edit, pin or forget it. Clicking a project filters by it, and clicking a tag searches for it. The list beside it holds the same notes, for the keyboard and screen readers; on a phone, the screen is just the list.
-- **In the island sheet.** The Project memory (Memória do projeto) section shows how many notes the project has and opens the screen filtered to it.
+- **In the island sheet.** The Project memory section shows how many notes the project has and opens the screen filtered to it.
 - Each note says who wrote it: an agent, a person or Claude Code. Secrets are masked before saving and, in Claude Code's notes, before showing. The limits are 300 notes per project and 4,000 characters per note.
 
 ## Agents and skills
 
-The Agents and skills (Agentes e skills) button at the top opens the list of what a session of each project has at hand. The search (Ctrl K) opens the screen too.
+The Agents and skills button at the top opens the list of what a session of each project has at hand. The search (Ctrl K) opens the screen too.
 
 - **Project:** choose the room. The list joins what belongs only to the project with what every project shares, grouped by where it comes from: **From the project** (`.claude/agents`, `.claude/skills`, `.agents/skills` and `.codex/agents` in the project folder), **Yours** (the same folders in your user folder) and **Plugin** (what each installed plugin that is turned on brings).
 - **Search** looks in the name, the description and the folder or plugin. The filters tell agents from skills and one origin from another, each with its count.
@@ -198,10 +199,10 @@ The list is rebuilt every time a Claude Code session starts, without delaying th
 
 ## Project documentation
 
-The Documentation (Documentação) button at the top opens each project's Markdown documents, to read without leaving the office. The search (Ctrl K) opens the screen too, and a click on a bookcase in the reading room opens it at that project.
+The Documentation button at the top opens each project's Markdown documents, to read without leaving the office. The search (Ctrl K) opens the screen too, and a click on a bookcase in the reading room opens it at that project.
 
 - **Project:** choose the room. **Search** looks in the title, the file name and inside the text, shows the line it found and opens the document there.
-- **Reading:** a link to another document of the project opens right there, with a button to go back. On this page (Nesta página) lists the sections and marks the one on screen.
+- **Reading:** a link to another document of the project opens right there, with a button to go back. On this page lists the sections and marks the one on screen.
 - **What goes in:** the `.md` and `.mdx` files at the root of the project and in the `docs`, `doc` and `documentation` folders, up to 300 documents and 1.5 MB per project. From a file over 200 KB, only the beginning goes in.
 - **Bookcases:** there are five. With more projects than that, the ones with someone in them stay, then the most recent.
 
@@ -211,9 +212,9 @@ The documents are read again every time a Claude Code session starts, without de
 
 With the runner on, the Plugins button at the top opens the screen of Claude Code's plugins:
 
-- **Installed (Instalados):** each plugin with a switch to turn it on and off, and how many agents and skills it brings. See (Ver) opens the list of them on the [Agents and skills](#agents-and-skills) screen. The office's own plugin comes first.
-- **Discover (Descobrir):** a search over the marketplaces you already added, with Install (Instalar). Installing runs `claude plugin install` for your user and applies from the next session on. A plugin runs code on your machine, so install only from people you trust.
-- **Add another marketplace (Adicionar outro marketplace):** a GitHub repository (`owner/repo`) or an https address.
+- **Installed:** each plugin with a switch to turn it on and off, and how many agents and skills it brings. See opens the list of them on the [Agents and skills](#agents-and-skills) screen. The office's own plugin comes first.
+- **Discover:** a search over the marketplaces you already added, with Install. Installing runs `claude plugin install` for your user and applies from the next session on. A plugin runs code on your machine, so install only from people you trust.
+- **Add another marketplace:** a GitHub repository (`owner/repo`) or an https address.
 
 If the office's plugin is not installed, sessions opened by the runner load it anyway, straight from this repository.
 
@@ -225,7 +226,7 @@ Hooks only observe a session you opened in the terminal. For a live terminal and
 node orquestra.mjs runner
 ```
 
-The install command, `node orquestra.mjs`, already starts it in the background, and `node orquestra.mjs autostart` makes it start with the computer. With the runner on, the page shows New session (Nova sessão) at the top and in each island sheet. You give the project folder and the first message, and the runner opens Claude Code in that folder in streaming mode. The agent sheet then shows the live terminal (text arrives while the agent writes), Interrupt (Interromper) and End session (Encerrar sessão). Permission requests from these sessions reach the office like any other.
+The install command, `node orquestra.mjs`, already starts it in the background, and `node orquestra.mjs autostart` makes it start with the computer. With the runner on, the page shows New session at the top and in each island sheet. You give the project folder and the first message, and the runner opens Claude Code in that folder in streaming mode. The agent sheet then shows the live terminal (text arrives while the agent writes), Interrupt and End session. Permission requests from these sessions reach the office like any other.
 
 - It is Claude Code in non-interactive mode, not the terminal UI: there are no slash commands and no Claude Code interface, only the conversation.
 - The runner listens on `127.0.0.1:8421` and only serves requests that carry one of its tokens. A paired page gets the token on its own: it asks the runner for a challenge, the collector signs the challenge with the secret, and the runner exchanges the signature for a 12-hour token. Any other process on the machine, without the secret, cannot open a session or send a message.
@@ -234,10 +235,10 @@ The install command, `node orquestra.mjs`, already starts it in the background, 
 
 ### Going on with a closed conversation
 
-With the folder filled in, the New session (Nova sessão) screen lists its recent conversations, up to 20, with the title, when it was and the git branch. Choose one, write the next message and click Continue conversation (Continuar conversa): Claude Code resumes the same session, with everything it already knew.
+With the folder filled in, the New session screen lists its recent conversations, up to 20, with the title, when it was and the git branch. Choose one, write the next message and click Continue conversation: Claude Code resumes the same session, with everything it already knew.
 
 - Conversations from the terminal, from VS Code and from the office are all there. Codex ones are not.
-- A conversation that is open now (aberta agora) shows in the list but cannot be chosen, so that two processes never write to the same record. If it is in the office, See sheet (Ver ficha) takes you to the agent.
+- A conversation that is open now shows in the list but cannot be chosen, so that two processes never write to the same record. If it is in the office, See sheet takes you to the agent.
 - The list only shows conversations that started in the folder you gave. One that started in a subfolder shows when you give the subfolder.
 
 ## Usage, tokens and cost
@@ -245,7 +246,7 @@ With the folder filled in, the New session (Nova sessão) screen lists its recen
 Claude Code only hands these numbers to the terminal status line. The installer sets up the office status line (`hooks/office-statusline.mjs`), which passes the numbers on to the collector and shows the model, the 5-hour and weekly usage and the session cost in the terminal.
 
 - The 5-hour and weekly windows show in the top corner of the page, one ring per account. They only exist for claude.ai subscribers, and only after the session's first reply.
-- Tokens and cost for the day are under "Today on this island" (Hoje nesta ilha), in each island sheet, and count what was spent while the office was on. The cost is Claude Code's own estimate, at list price.
+- Tokens and cost for the day are under "Today on this island", in each island sheet, and count what was spent while the office was on. The cost is Claude Code's own estimate, at list price.
 - If you already have a status line of your own, the installer leaves it alone and tells you. Without the office status line, these numbers stay empty.
 
 ## Life in the office

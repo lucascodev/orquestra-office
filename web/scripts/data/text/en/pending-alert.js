@@ -1,0 +1,18 @@
+export const PENDING_ALERT_TEXT = {
+  decideInDrawer: "The request is open in the sheet beside. Decide there.",
+  unknownAgent: "An agent",
+  countdown: { none: "no deadline to go back to the terminal", over: "going back to the terminal", left: "back to the terminal in {time}" },
+  arrival: "{who} {intent}.",
+  arrivalFrom: "{who}, in {project}, {intent}.",
+  arrivals: "{count} new requests. {first}",
+  requestsLabel: { one: "Requests: 1 waiting for you", other: "Requests: {count} waiting for you", none: "Requests: none waiting for you" },
+  warning: "30 seconds left before {who}'s request goes back to the terminal.",
+  previous: "Previous request",
+  next: "Next request",
+  nextArrived: "Next request: {arrival}",
+  inProject: "in {project}",
+  request: "request",
+  position: "{position} of {total}",
+  moreQuestions: "and {count} more",
+  openToAnswer: "Open the sheet and answer",
+};

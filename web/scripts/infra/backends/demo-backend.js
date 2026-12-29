@@ -1,3 +1,4 @@
+import { RUNNER_TEXT } from "../../data/text/runner.js";
 import { ownValueOf } from "../../domain/shared/own-value.js";
 import { demoChangesOf, demoChangeSummaries } from "../demo/demo-changes.js";
 import { demoDay } from "../demo/demo-day.js";
@@ -16,7 +17,6 @@ import { demoToolbox } from "../demo/demo-toolbox.js";
 import { demoState, queueDemoMessage, resolveDemoRequest, tickDemo } from "../demo/demo-world.js";
 
 const DEMO_TICK_MS = 4_000;
-const DEMO_ONLY = "Na prévia com dados de exemplo não dá para abrir sessões.";
 const SCENES = { temas: demoThemesState, estresse: demoStressState };
 
 export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
@@ -99,7 +99,7 @@ export function createDemoBackend({ scene = null, keepsAsking = false } = {}) {
     loadJournal: async (since) => demoJournal(since, Date.now()),
     loadChanges: async (agent) => demoChangesOf(agent.key, Date.now()),
     closeProject,
-    openSession: async () => ({ error: DEMO_ONLY }),
+    openSession: async () => ({ error: RUNNER_TEXT.demoOnly }),
     loadRecentSessions: async (cwd) => demoRecentSessions(cwd, Date.now()),
     watchTerminal,
     interruptSession: async () => false,

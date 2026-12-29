@@ -1,4 +1,4 @@
-import { NEW_SESSION_TEXT as TEXT } from "../../data/text/pt-br/new-session.js";
+import { NEW_SESSION_TEXT as TEXT } from "../../data/text/new-session.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";
 import { ago } from "../shared/format.js";

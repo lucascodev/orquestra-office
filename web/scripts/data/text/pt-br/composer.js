@@ -1,5 +1,6 @@
 export const COMPOSER_TEXT = {
   placeholder: "Mensagem para {name}",
+  attachments: "Anexos",
   attach: "Anexar imagem ou arquivo",
   send: "Enviar (Enter)",
   remove: "Tirar {name}",

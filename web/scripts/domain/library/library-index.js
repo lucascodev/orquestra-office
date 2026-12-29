@@ -1,3 +1,4 @@
+import { compareNames } from "../text/list-order.js";
 import { matchesAll, wordsOf } from "../office/word-match.js";
 
 const NO_PROJECTS = [];
@@ -5,14 +6,14 @@ const NO_HITS = new Map();
 const ROOT_FOLDER = "";
 const README = /^readme(\.[\w-]+)?\.mdx?$/i;
 
-const byName = (a, b) => a.name.localeCompare(b.name, "pt-BR");
+const byName = (a, b) => compareNames(a.name, b.name);
 const fileOf = (path) => path.slice(path.lastIndexOf("/") + 1);
 const folderOf = (path) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ROOT_FOLDER);
-const readmeFirst = (a, b) => Number(README.test(b.file)) - Number(README.test(a.file)) || a.file.localeCompare(b.file, "pt-BR", { numeric: true });
+const readmeFirst = (a, b) => Number(README.test(b.file)) - Number(README.test(a.file)) || compareNames(a.file, b.file, { numeric: true });
 
 function foldersOf(docs) {
   const folders = Map.groupBy(docs.map((doc) => ({ ...doc, file: fileOf(doc.path) })), ({ path }) => folderOf(path));
-  return [...folders].sort(([a], [b]) => a.localeCompare(b, "pt-BR")).map(([folder, found]) => ({ folder, docs: found.sort(readmeFirst) }));
+  return [...folders].sort(([a], [b]) => compareNames(a, b)).map(([folder, found]) => ({ folder, docs: found.sort(readmeFirst) }));
 }
 
 // A project that is gone falls back to the first one with something to read. The collector looks inside the texts: hits has

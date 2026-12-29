@@ -1,4 +1,4 @@
-import { TEST_FRAMEWORKS } from "../../data/text/pt-br/test-frameworks.js";
+import { TEST_FRAMEWORKS } from "../../data/text/test-frameworks.js";
 import { textOf } from "../shared/field-values.js";
 import { ownValueOf } from "../shared/own-value.js";
 

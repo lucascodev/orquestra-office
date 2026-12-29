@@ -1,4 +1,4 @@
-import { AWAY_TEXT } from "../../data/text/pt-br/away.js";
+import { AWAY_TEXT } from "../../data/text/away.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { esc } from "../shared/escape-html.js";

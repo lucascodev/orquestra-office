@@ -1,11 +1,16 @@
-export const STATUS = {
-  working: { label: "digitando", sentence: "Trabalhando", glyph: "⋯", color: "var(--accent)" },
-  reviewing: { label: "lendo", sentence: "Lendo ou pesquisando", glyph: "⋯", color: "var(--info)" },
-  needs_you: { label: "precisa de você", sentence: "Precisa de você agora", glyph: "●", color: "var(--warning)" },
-  waiting: { label: "esperando você", sentence: "Terminou e espera sua resposta", glyph: "●", color: "var(--info)" },
-  break: { label: "pausa", sentence: "Em pausa", glyph: "✓", color: "var(--success)" },
-  blocked: { label: "bloqueado", sentence: "Parou com um erro", glyph: "✗", color: "var(--danger)" },
-  idle: { label: "livre", sentence: "Livre, sem tarefa", glyph: "○", color: "var(--muted)" },
+import { STATUS_TEXT } from "../../data/text/statuses.js";
+
+const LOOKS = {
+  working: { glyph: "⋯", color: "var(--accent)" },
+  reviewing: { glyph: "⋯", color: "var(--info)" },
+  needs_you: { glyph: "●", color: "var(--warning)" },
+  waiting: { glyph: "●", color: "var(--info)" },
+  break: { glyph: "✓", color: "var(--success)" },
+  blocked: { glyph: "✗", color: "var(--danger)" },
+  idle: { glyph: "○", color: "var(--muted)" },
 };
+
+/** How each status looks and what it is called on the screen. */
+export const STATUS = Object.fromEntries(Object.entries(LOOKS).map(([status, look]) => [status, { label: STATUS_TEXT[status].label, sentence: STATUS_TEXT[status].sentence, ...look }]));
 
 export const describeStatus = (status) => (Object.hasOwn(STATUS, status) ? STATUS[status] : STATUS.idle).label;

@@ -1,3 +1,4 @@
+import { compareNames } from "../text/list-order.js";
 import { agentWorkSummaryOf } from "../work-signals/agent-work-summary.js";
 import { statusOf } from "./agent-status.js";
 import { STATUS_PRIORITY, statusGroupOf } from "./area-census.js";
@@ -9,7 +10,7 @@ const NO_STATS = {};
 
 const priorityOf = (status) => STATUS_PRIORITY.indexOf(statusGroupOf(status));
 const isOpenSession = (agent) => agent.kind !== "subagent" && !agent.endedAt;
-const mostUrgentFirst = (a, b) => priorityOf(a.status) - priorityOf(b.status) || a.name.localeCompare(b.name, "pt-BR");
+const mostUrgentFirst = (a, b) => priorityOf(a.status) - priorityOf(b.status) || compareNames(a.name, b.name);
 
 function dayOf(project, agents) {
   const stats = project.stats ?? NO_STATS;

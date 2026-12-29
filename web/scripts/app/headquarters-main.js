@@ -1,3 +1,4 @@
+import { MAP_TEXT } from "../data/text/places.js";
 import { deviceLabelOf } from "../domain/office/device-label.js";
 import { agentKeyOfSession } from "../domain/office/live-sessions.js";
 import { isLoopbackHost } from "../domain/office/loopback-host.js";
@@ -24,7 +25,6 @@ const DEMO_MODE = "demo";
 const SCENE_PARAM = "cena";
 const MEASURE_PARAM = "medir";
 const MEASURE_ON = "1";
-const NO_WEBGL = "Este navegador não conseguiu abrir a cena 3D da Sede.";
 
 const pairingCode = takePairingCode();
 reloadOnPairingLink();
@@ -48,7 +48,7 @@ const headquarters = createHeadquartersRenderer({
   onView: (view) => page.showView(view),
 });
 if (headquarters) office.prepend(headquarters.element);
-else office.textContent = NO_WEBGL;
+else office.textContent = MAP_TEXT.noWebgl;
 
 const source = createDataSource((state) => page.receive(state));
 const newSessionDialog = createNewSessionDialog({

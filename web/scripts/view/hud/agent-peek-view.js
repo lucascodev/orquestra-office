@@ -1,4 +1,4 @@
-import { PEEK_TEXT } from "../../data/text/pt-br/agent-peek.js";
+import { PEEK_TEXT } from "../../data/text/agent-peek.js";
 import { agentActionText } from "../../domain/office/agent-action-text.js";
 import { statusOf } from "../../domain/office/agent-status.js";
 import { queuedText } from "../../domain/office/queued-messages.js";

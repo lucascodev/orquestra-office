@@ -1,4 +1,4 @@
-import { PERMISSION_APPROVAL_TEXT } from "../../data/text/pt-br/permission-approval.js";
+import { PERMISSION_APPROVAL_TEXT } from "../../data/text/permission-approval.js";
 import { esc } from "./escape-html.js";
 
 // What "don't ask again" lets through from now on, in the words Claude Code suggested; nothing when it suggested none.

@@ -1,4 +1,4 @@
-import { AGENTS_CARD_TEXT } from "../../data/text/pt-br/agents-card.js";
+import { AGENTS_CARD_TEXT } from "../../data/text/agents-card.js";
 import { themeById } from "../../data/themes.js";
 import { renderAgentPortrait } from "../shared/agent-portrait.js";
 import { esc } from "../shared/escape-html.js";

@@ -1,8 +1,8 @@
+import { ISLAND_SHEET_TEXT } from "../data/text/island-sheet.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { renderIslandChanges, renderIslandDay, renderIslandIdentity, renderIslandMemory, renderIslandShell, renderIslandTeam } from "../view/sheet/island-sheet-view.js";
 
 const THEME_FIELD = 'input[name="island-theme"]';
-const CLOSED_ANNOUNCEMENT = "fechada. Ela volta quando uma sessão desta pasta trabalhar de novo.";
-const CLOSE_FAILED = "Não deu para fechar a sala";
 
 // The island's sheet: who works on the project, its day, its theme and closing the room. It lives in the same drawer as the
 // agent's sheet; the drawer decides which of the two is shown.
@@ -64,7 +64,7 @@ export function createIslandPanel({ sheet, control, onOpen = () => {}, onClose =
   async function closeRoom() {
     const closedName = projectName;
     const wasClosed = await control.closeProject(projectKey).catch(() => false);
-    announce(wasClosed ? `Sala ${closedName} ${CLOSED_ANNOUNCEMENT}` : `${CLOSE_FAILED} ${closedName}.`);
+    announce(fillPhrase(wasClosed ? ISLAND_SHEET_TEXT.closed : ISLAND_SHEET_TEXT.closeFailed, { name: closedName }));
   }
 
   sheet.addEventListener("click", (event) => {

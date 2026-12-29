@@ -1,6 +1,8 @@
+import { PENDING_ALERT_TEXT } from "../data/text/pending-alert.js";
 import { crossesWarning, newArrivals, pendingInFocus, requesterOf } from "../domain/office/pending-queue.js";
 import { requestIntentText } from "../domain/office/request-intent-text.js";
 import { isPlanRequest } from "../domain/work-sheet/plan-request.js";
+import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { arrivalsText, arrivalText, countdownText, renderAlertBody, renderAlertHead, renderDecidedInDrawer, warningText } from "../view/hud/pending-alert-view.js";
 import { decisionBarOf, decisionOf, submitDecision } from "./decision-form.js";
 import { listenForDecisionKeys } from "./keyboard-shortcuts.js";
@@ -8,7 +10,6 @@ import { listenForDecisionKeys } from "./keyboard-shortcuts.js";
 const COUNTDOWN_TICK_MS = 1_000;
 // A request that just took the place of the one decided ignores A and N for a moment, so a doubled key press does not decide it too.
 const SHORTCUT_GRACE_MS = 700;
-const NEXT_REQUEST = "Próximo pedido:";
 
 // The most urgent request floats over the map; the head (who, 1 of N, time left) and the body (command or question) are redrawn
 // apart, so the counter can change without moving the focus. A question is answered in the drawer of the agent who asks.
@@ -80,7 +81,7 @@ export function createPendingAlert({ element, announce, control, clockNow, onLea
       return;
     }
     const about = describe(focus.request);
-    if (shownId && focus.request.id !== shownId && isFocusInside()) announce(`${NEXT_REQUEST} ${arrivalText(about.requester, about.intent)}`);
+    if (shownId && focus.request.id !== shownId && isFocusInside()) announce(fillPhrase(PENDING_ALERT_TEXT.nextArrived, { arrival: arrivalText(about.requester, about.intent) }));
     shownId = focus.request.id;
     element.hidden = false;
     showHead(focus, about);

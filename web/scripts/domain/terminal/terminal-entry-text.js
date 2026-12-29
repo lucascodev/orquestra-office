@@ -1,4 +1,4 @@
-import { ANSWER_SEPARATOR, TERMINAL_NOTES } from "../../data/text/pt-br/terminal-notes.js";
+import { ANSWER_SEPARATOR, TERMINAL_NOTES } from "../../data/text/terminal-notes.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 import { toolSummaryText } from "./tool-summary-text.js";

@@ -1,4 +1,6 @@
-const LABELS = { idle: "Copiar", done: "Copiado", failed: "Não deu para copiar" };
+import { AGENT_SHEET_TEXT } from "../data/text/agent-sheet.js";
+
+const LABELS = AGENT_SHEET_TEXT.copy;
 const LABEL_MS = 1_600;
 
 // Over plain http on the local network the browser gives the page no clipboard; there the button is not offered.

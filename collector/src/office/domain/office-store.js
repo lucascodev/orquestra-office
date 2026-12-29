@@ -44,7 +44,7 @@ export function createOfficeStore(initial, { now: clock = Date.now } = {}) {
     if (!state.projects[key]) {
       state.projects[key] = {
         key,
-        name: baseName(key) || "sem nome",
+        name: baseName(key) || key,
         template: nextTemplate(state.projects),
         createdAt: event.at,
         updatedAt: event.at,

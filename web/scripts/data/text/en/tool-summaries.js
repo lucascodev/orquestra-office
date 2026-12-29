@@ -1,0 +1,20 @@
+export const TOOL_SUMMARIES = {
+  "run-command": { withSubject: "{subject}", withoutSubject: "Run a command" },
+  "write-file": "Write {subject}",
+  "edit-file": "Edit {subject}",
+  "read-file": "Read {subject}",
+  "search-code": { withSubject: "Search for “{subject}”", withoutSubject: "Search the code" },
+  "find-files": { withSubject: "Find files {subject}", withoutSubject: "Find files" },
+  "open-page": "Open a page",
+  "search-web": "Search the web",
+  delegate: { withSubject: "Delegate to {subject}", withoutSubject: "Delegate to a subagent" },
+  "send-message": { withSubject: "Message: {subject}", withoutSubject: "Send a message" },
+  "use-tool": { withSubject: "Use {subject}", withoutSubject: "Use a tool" },
+  "ask-question": "Has a question for you",
+  "present-plan": { withSubject: "Plan: {subject}", withoutSubject: "Plan to approve" },
+  // The page names the server and the action from the tool's name; this is the fallback with no name to read.
+  "mcp-action": { withSubject: "{subject}", withoutSubject: "Use a tool" },
+  "load-tools": { withSubject: "Loaded tools: {subject}", withoutSubject: "Loaded tools" },
+  "stop-task": { withSubject: "Stopped the task {subject}", withoutSubject: "Stopped a task" },
+  "read-task-output": { withSubject: "Read the output of the task {subject}", withoutSubject: "Read a task's output" },
+};

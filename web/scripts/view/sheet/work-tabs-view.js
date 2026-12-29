@@ -1,4 +1,4 @@
-import { WORK_TAB_HINTS, WORK_TAB_NAMES } from "../../data/text/pt-br/work-sheet.js";
+import { WORK_TAB_HINTS, WORK_TAB_NAMES } from "../../data/text/work-sheet.js";
 import { countPhrase } from "../../domain/text/count-phrase.js";
 import { fillPhrase } from "../../domain/text/fill-phrase.js";
 

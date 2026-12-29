@@ -1,5 +1,5 @@
 import { WORK_MARKS } from "../../data/work-marks.js";
-import { WORK_SIGNALS } from "../../data/text/pt-br/work-signals.js";
+import { WORK_SIGNALS } from "../../data/text/work-signals.js";
 import { countPhrase } from "../text/count-phrase.js";
 import { fillPhrase } from "../text/fill-phrase.js";
 import { planStatus } from "../work-sheet/plan-status.js";

@@ -1,3 +1,4 @@
+import { AGENT_SHEET_TEXT } from "../data/text/agent-sheet.js";
 import { logEntryText } from "../domain/office/agent-action-text.js";
 import { isWorking } from "../domain/office/agent-status.js";
 import { ownValueOf } from "../domain/shared/own-value.js";
@@ -5,26 +6,22 @@ import { ago } from "../view/shared/format.js";
 import { renderPendingCard } from "../view/sheet/pending-request-view.js";
 import { renderEntries, renderHistory } from "../view/terminal/terminal-entries.js";
 import { decisionOf, submitDecision, toggleOption } from "./decision-form.js";
-import { COMPOSER_TEXT } from "../data/text/pt-br/composer.js";
-import { SESSION_OPTION_TEXT } from "../data/text/pt-br/session-options.js";
+import { COMPOSER_TEXT } from "../data/text/composer.js";
+import { SESSION_OPTION_TEXT } from "../data/text/session-options.js";
 import { messageWithAttachments } from "../domain/composer/attachment-message.js";
+import { countPhrase } from "../domain/text/count-phrase.js";
 import { fillPhrase } from "../domain/text/fill-phrase.js";
 import { OPTION_ROUTE } from "../data/session-options.js";
 import { createComposer } from "./composer.js";
 import { createTerminalPane } from "./terminal-pane.js";
 import { createWorkTabs } from "./work-tabs.js";
 
-const LIVE_STATUS = { starting: "abrindo a sessão…", working: "trabalhando…", idle: "aguardando sua mensagem", ended: "sessão encerrada" };
 const LIVE_WORKING = "working";
-const WORKING_TEXT = "trabalhando…";
 const FIRST_ANSWER = "[data-pending] [data-option], [data-pending] input";
 
 const logAsHistory = (agent) => (agent.log ?? []).map((item) => ({ at: item.at, kind: "note", text: logEntryText(item), detail: "" }));
 
-function queueStatus(queued) {
-  if (!queued) return "";
-  return queued === 1 ? "1 mensagem na fila, esperando o fim do turno." : `${queued} mensagens na fila, esperando o fim do turno.`;
-}
+const queueStatus = (queued) => (queued ? countPhrase(AGENT_SHEET_TEXT.queue, queued) : "");
 
 // The agent's sheet, in the drawer over the map. The view draws it, onOpen and onClose place it on the page, and actions
 // answer the buttons a view adds with data-action.
@@ -131,13 +128,13 @@ export function createAgentPanel({ sheet, control, view, clockNow = Date.now, on
     const foot = slot("history-foot");
     if (isLive) {
       foot.toggleAttribute("data-working", context.liveStatus === LIVE_WORKING);
-      foot.textContent = ownValueOf(LIVE_STATUS, context.liveStatus) ?? "";
+      foot.textContent = ownValueOf(AGENT_SHEET_TEXT.liveStatus, context.liveStatus) ?? "";
       return;
     }
     // While the agent works, the foot says so with a moving mark, as the editor's panel does under its last line.
     const working = isWorking(agent);
     foot.toggleAttribute("data-working", working);
-    foot.textContent = [working ? WORKING_TEXT : "", `atualizado ${ago(agent.updatedAt)}`, `${agent.tools ?? 0} ferramentas`].filter(Boolean).join(" · ");
+    foot.textContent = [working ? AGENT_SHEET_TEXT.working : "", fillPhrase(AGENT_SHEET_TEXT.updated, { when: ago(agent.updatedAt) }), countPhrase(AGENT_SHEET_TEXT.tools, agent.tools ?? 0)].filter(Boolean).join(" · ");
     refreshHistory(agent);
   }
 

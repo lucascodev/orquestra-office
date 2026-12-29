@@ -148,7 +148,7 @@ describe("web module graph", () => {
 });
 
 const LAYER_IMPORTS = {
-  data: [],
+  data: ["data"],
   domain: ["domain", "data"],
   view: ["domain", "data", "view"],
   three: ["domain", "data", "three"],

@@ -1,4 +1,7 @@
+import { MAP_TEXT } from "../../data/text/places.js";
 import { ISLAND_SEATS } from "../../domain/headquarters/island-grid.js";
+import { countPhrase } from "../../domain/text/count-phrase.js";
+import { fillPhrase } from "../../domain/text/fill-phrase.js";
 import { worldPointOnScreen } from "./name-tags.js";
 
 const LABELED_AREAS = new Set(["meeting", "pantry", "games", "lounge", "work", "reception", "servers", "director", "library"]);
@@ -7,7 +10,7 @@ const AREA_LABEL_HEIGHT = 1.1;
 const ISLAND_LABEL_HEIGHT = 2.5;
 const SERVER_LABEL_RISE = 0.25;
 const SHELF_LABEL_RISE = 0.35;
-const FREE_ISLAND_TEXT = `ilha livre · ${ISLAND_SEATS} lugares`;
+const FREE_ISLAND_TEXT = fillPhrase(MAP_TEXT.freeIslandSeats, { seats: ISLAND_SEATS });
 
 function areaEntries(layout) {
   return layout.areas.filter((area) => LABELED_AREAS.has(area.id)).map((area) => ({
@@ -25,18 +28,18 @@ function islandEntries(layout) {
 }
 
 // Nothing to count says nothing: ten plates reading "no notes" only covered each other.
-const countText = (count, one, many) => (count === 0 ? "" : ` · ${count} ${count === 1 ? one : many}`);
+const countText = (forms, count) => (count === 0 ? "" : countPhrase(forms, count));
 
 function serverEntries(servers) {
   return servers.filter((server) => server.projectKey).map(({ rack, projectName, noteCount }) => ({
-    kind: "server", text: projectName, detail: countText(noteCount, "nota", "notas"),
+    kind: "server", text: projectName, detail: countText(MAP_TEXT.notes, noteCount),
     point: { x: rack.x + rack.w / 2, y: rack.height + SERVER_LABEL_RISE, z: rack.z + rack.d / 2 },
   }));
 }
 
 function shelfEntries(shelves) {
   return shelves.filter(({ projectKey }) => projectKey).map(({ shelf, projectName, docCount }) => ({
-    kind: "shelf", text: projectName, detail: countText(docCount, "documento", "documentos"),
+    kind: "shelf", text: projectName, detail: countText(MAP_TEXT.documents, docCount),
     point: { x: shelf.x + shelf.w / 2, y: shelf.height + SHELF_LABEL_RISE, z: shelf.z + shelf.d / 2 },
   }));
 }

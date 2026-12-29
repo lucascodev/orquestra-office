@@ -100,7 +100,7 @@ test("resumes a listed session under its own id, and only once at a time", () =>
   const { session } = resumeIn(registry, idOf(1));
   assert.equal(claude.processes[0].resume, idOf(1));
   assert.equal(session.summary().sessionId, idOf(1));
-  assert.match(resumeIn(registry, idOf(1)).error, /ainda está aberta/);
+  assert.equal(resumeIn(registry, idOf(1)).error, "conversation-open");
   session.stop();
   assert.ok(resumeIn(registry, idOf(1)).session);
   assert.equal(claude.processes.length, 2);
@@ -108,9 +108,9 @@ test("resumes a listed session under its own id, and only once at a time", () =>
 
 test("refuses what the list does not offer, without starting a process", () => {
   const { registry, claude } = registryWith([{ id: idOf(1), isOpen: true }]);
-  assert.match(resumeIn(registry, idOf(1)).error, /ainda está aberta/);
+  assert.equal(resumeIn(registry, idOf(1)).error, "conversation-open");
   for (const resume of [idOf(2), "", "--dangerously-skip-permissions", { id: idOf(1) }, [idOf(1)], true]) {
-    assert.match(resumeIn(registry, resume).error, /não está entre as recentes/);
+    assert.equal(resumeIn(registry, resume).error, "unknown-conversation");
   }
   assert.equal(claude.processes.length, 0);
 });

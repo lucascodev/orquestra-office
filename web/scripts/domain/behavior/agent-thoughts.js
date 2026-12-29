@@ -1,4 +1,4 @@
-import { THOUGHTS } from "../../data/thoughts.js";
+import { THOUGHTS } from "../../data/text/thoughts.js";
 import { ownValueOf } from "../shared/own-value.js";
 import { hashOf, rng } from "../shared/seeded-random.js";
 

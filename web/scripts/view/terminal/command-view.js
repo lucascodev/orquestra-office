@@ -1,5 +1,5 @@
 import { LINE_PREVIEWS } from "../../data/terminal-previews.js";
-import { HISTORY_TEXT } from "../../data/text/pt-br/terminal-history.js";
+import { HISTORY_TEXT } from "../../data/text/terminal-history.js";
 import { fileOutputOf } from "../../domain/terminal/file-output.js";
 import { linesOf } from "../../domain/terminal/line-preview.js";
 import { isDiffOutput, outputLinesOf } from "../../domain/terminal/output-lines.js";

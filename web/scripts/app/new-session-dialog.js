@@ -1,4 +1,4 @@
-import { NEW_SESSION_TEXT } from "../data/text/pt-br/new-session.js";
+import { NEW_SESSION_TEXT } from "../data/text/new-session.js";
 import { agentKeyOfSession } from "../domain/office/live-sessions.js";
 import { renderRecentSessions } from "../view/office/recent-sessions-view.js";
 
